@@ -64,7 +64,9 @@ const PRICE_BOOKLET_A2        = 'price_1U3rtBPab8Hr1KXa0NTRd2JM';
 // Tous les envois déclenchés via /newsletter/test-send partent vers cette
 // adresse (jamais vers la vraie liste de contacts) — c'est un destinataire
 // de test, pas un secret, donc pas besoin de variable d'environnement.
-const NEWSLETTER_TEST_RECIPIENT = 'justinetilleul27@gmail.com';
+// Destinataire des envois de test : variable d'environnement Cloudflare NEWSLETTER_TEST_RECIPIENT
+// (jamais une adresse personnelle dans ce dépôt public). Repli : la boîte de contact du site.
+function testRecipient(env) { return (env && env.NEWSLETTER_TEST_RECIPIENT) || 'contact@koreanstories.fr'; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ⚠️  À REMPLIR DANS L'ÉDITEUR CLOUDFLARE — JAMAIS ICI, JAMAIS SUR GITHUB.
@@ -163,8 +165,8 @@ export default {
       /* &date=AAAA-MM-JJ : force l'édition programmée de ce jour-là, pour
          relire à l'avance un numéro de la quinzaine sans attendre sa date. */
       const dateForcee = url.searchParams.get('date');
-      await sendNewsletterEdition(theme, env, NEWSLETTER_TEST_RECIPIENT, dateForcee);
-      return json({ success: true, message: `Édition ${theme}${dateForcee ? ' du ' + dateForcee : ''} envoyée en test à ${NEWSLETTER_TEST_RECIPIENT}.` });
+      await sendNewsletterEdition(theme, env, testRecipient(env), dateForcee);
+      return json({ success: true, message: `Édition ${theme}${dateForcee ? ' du ' + dateForcee : ''} envoyée en test à ${testRecipient(env)}.` });
     }
 
     // Déclenchement manuel des e-mails licence/résiliation (normalement
@@ -174,15 +176,15 @@ export default {
       const token = url.searchParams.get('token');
       if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
       if (type === 'license') {
-        await sendLicenseEmail(NEWSLETTER_TEST_RECIPIENT, 'TEST-DEMO-0000-KSFR', env);
+        await sendLicenseEmail(testRecipient(env), 'TEST-DEMO-0000-KSFR', env);
       } else if (type === 'cancellation') {
-        await sendCancellationEmail(NEWSLETTER_TEST_RECIPIENT, env, Math.floor(Date.now() / 1000) + 15 * 24 * 3600);
+        await sendCancellationEmail(testRecipient(env), env, Math.floor(Date.now() / 1000) + 15 * 24 * 3600);
       } else if (type === 'trial-ended') {
-        await sendCancellationEmail(NEWSLETTER_TEST_RECIPIENT, env, null, true);
+        await sendCancellationEmail(testRecipient(env), env, null, true);
       } else {
         return json({ success: false, message: 'Type inconnu (license/cancellation/trial-ended)' }, 400);
       }
-      return json({ success: true, message: `E-mail ${type} envoyé en test à ${NEWSLETTER_TEST_RECIPIENT}.` });
+      return json({ success: true, message: `E-mail ${type} envoyé en test à ${testRecipient(env)}.` });
     }
 
     // Marqueur de version, lisible sans aucune authentification.

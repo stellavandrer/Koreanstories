@@ -27,8 +27,9 @@ import zlib
 import fitz
 from PIL import Image, ImageChops, ImageStat
 
-SRC = ('/Users/justinetilleul/Desktop/DesignbyStelva/Projet perso/'
-       'Korean Stories Fichier/Livret/A1/A1-koreanstories.pdf')
+import os, pathlib
+SRC = os.environ.get('KS_LIVRET_A1_PDF') or str(
+    pathlib.Path(__file__).resolve().parent.parent / 'Korean Stories Fichier' / 'Livret' / 'A1' / 'A1-koreanstories.pdf')
 
 ERREUR_MAX = 0.8      # au-delà, une palette ne représente plus l'image
 JPEG_Q = 82           # les pages photo sont rares : autant ne pas les brader
