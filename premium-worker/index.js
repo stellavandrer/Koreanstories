@@ -149,6 +149,13 @@ export default {
       return handleReviewNotify(request, env);
     }
 
+    // Conformité : rétractation en ligne et accord parental (voir bloc dédié plus bas).
+    if (request.method === 'POST' && url.pathname === '/retractation') { return handleRetractation(request, env); }
+    if (request.method === 'POST' && url.pathname === '/parental/request') { return handleParentalRequest(request, env, url); }
+    if (request.method === 'GET'  && url.pathname === '/parental') { return handleParentalPage(url, env); }
+    if (request.method === 'POST' && url.pathname === '/parental/decide') { return handleParentalDecide(request, env); }
+    if (request.method === 'GET'  && url.pathname === '/parental/status') { return handleParentalStatus(url, env); }
+
     if ((request.method === 'GET' || request.method === 'POST') && url.pathname === '/newsletter/unsubscribe') {
       return handleNewsletterUnsubscribeLink(request, env);
     }
@@ -2629,6 +2636,224 @@ const CORS_ALLOW_HEADERS = 'Content-Type, X-License-Key, X-Firebase-Token, Range
 // Content-Length, la page de téléchargement ne peut afficher aucune
 // progression — juste un bouton figé pendant une minute sur 53 Mo.
 const CORS_EXPOSE_HEADERS = 'Content-Length, Content-Range, Accept-Ranges, ETag';
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CONFORMITÉ (2026-11-30) : rétractation en ligne et accord parental
+// ─────────────────────────────────────────────────────────────────────────────
+// • POST /retractation : fonction de rétractation en ligne (article L221-21 du
+//   Code de la consommation). Enregistre la demande, prévient l'éditeur, envoie
+//   un ACCUSÉ DE RÉCEPTION au consommateur sur support durable (e-mail).
+// • Accord parental des moins de 15 ans (loi Informatique et Libertés, art. 45) :
+//     POST /parental/request  (jeton Firebase) : écrit au parent
+//     GET  /parental?t=…      : page avec deux boutons (le GET ne décide rien :
+//                               un anti-virus de messagerie qui « clique » sur
+//                               le lien ne doit pas accorder ni refuser à la place du parent)
+//     POST /parental/decide   : enregistre la décision
+//     GET  /parental/status   : lu par le site pour (dés)activer les fonctions publiques
+// • Variable à créer dans Cloudflare : PARENTAL_SECRET (chaîne aléatoire longue,
+//   jamais dans le dépôt). Sans elle, les routes parentales répondent 503.
+// • Rien n'est stocké de l'adresse du parent : elle sert à envoyer l'e-mail, puis disparaît.
+// ═════════════════════════════════════════════════════════════════════════════
+const PARENTAL_VALIDITE_JOURS = 14;
+const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const escHtml = (v) => String(v == null ? '' : v)
+  .replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function hmacHex(secret, message) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function tokenB64(str) {
+  return btoa(String.fromCharCode(...new TextEncoder().encode(str)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function tokenUnB64(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
+}
+function egalConstant(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+async function signerJetonParental(payload, env) {
+  const corps = tokenB64(JSON.stringify(payload));
+  return corps + '.' + await hmacHex(env.PARENTAL_SECRET, corps);
+}
+async function lireJetonParental(token, env) {
+  try {
+    if (!env.PARENTAL_SECRET || !token) return null;
+    const [corps, sig] = String(token).split('.');
+    if (!corps || !sig) return null;
+    if (!egalConstant(sig, await hmacHex(env.PARENTAL_SECRET, corps))) return null;
+    const p = JSON.parse(tokenUnB64(corps));
+    if (!p || !p.u || !/^[A-Za-z0-9]{10,64}$/.test(p.u)) return null;
+    if (typeof p.exp !== 'number' || p.exp < Math.floor(Date.now() / 1000)) return null;
+    return p;
+  } catch (e) { return null; }
+}
+
+function pageHtml(titre, corpsHtml) {
+  return new Response(
+    '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="noindex"><title>' + escHtml(titre) + ' · Korean Stories</title>' +
+    '<style>body{font-family:system-ui,sans-serif;background:#EEF2FB;color:#0F1B2D;margin:0;padding:24px;line-height:1.6}' +
+    'main{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 28px rgba(15,27,45,.12)}' +
+    'h1{font-family:Georgia,serif;font-size:1.4rem;margin:0 0 .6rem}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:.85rem 1.2rem;cursor:pointer;margin:.3rem .3rem .3rem 0}' +
+    '.oui{background:#0F1B2D;color:#fff}.non{background:#fff;color:#0F1B2D;border:2px solid #0F1B2D}a{color:#71582B;font-weight:600}</style></head><body><main>' +
+    corpsHtml + '</main></body></html>',
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+// ── Accord parental : demande ────────────────────────────────────────────────
+async function handleParentalRequest(request, env, url) {
+  if (!env.PARENTAL_SECRET) return corsResponse(JSON.stringify({ ok: false, error: 'not_configured' }), 503);
+  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const user = await verifyFirebaseToken(tok);
+  if (!user) return corsResponse(JSON.stringify({ ok: false, error: 'unauthorized' }), 401);
+  if (await rateLimited(request, env, 'parental', 6, 3600)) {
+    return corsResponse(JSON.stringify({ ok: false, error: 'rate_limited' }), 429);
+  }
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  const parentEmail = String(body.parentEmail || '').trim().toLowerCase().slice(0, 120);
+  const enfant = escHtml(String(body.childName || '').trim().slice(0, 40)) || 'Un·e apprenant·e';
+  if (!RE_EMAIL.test(parentEmail) || parentEmail === user.email) {
+    return corsResponse(JSON.stringify({ ok: false, error: 'invalid_email' }), 400);
+  }
+
+  const cle = 'parental:' + user.uid;
+  let etat = null;
+  try { etat = JSON.parse(await env.KS_LICENSES.get(cle) || 'null'); } catch (e) {}
+  if (etat && etat.status === 'granted') return corsResponse(JSON.stringify({ ok: true, status: 'granted' }), 200);
+  // Pas de nouvelle demande à moins de 10 minutes de la précédente (évite d'écrire en boucle à un parent).
+  if (etat && etat.requestedAt && Date.now() - Date.parse(etat.requestedAt) < 10 * 60 * 1000) {
+    return corsResponse(JSON.stringify({ ok: true, status: 'pending', already: true }), 200);
+  }
+  await env.KS_LICENSES.put(cle, JSON.stringify({ status: 'pending', requestedAt: new Date().toISOString() }));
+
+  const exp = Math.floor(Date.now() / 1000) + PARENTAL_VALIDITE_JOURS * 24 * 3600;
+  const jeton = await signerJetonParental({ u: user.uid, exp }, env);
+  const lien = url.origin + '/parental?t=' + encodeURIComponent(jeton);
+
+  const html =
+    '<div style="font-family:system-ui,sans-serif;max-width:540px;color:#0F1B2D;line-height:1.6">' +
+    '<h2 style="font-family:Georgia,serif;margin:0 0 8px">Accord d\'un parent : Korean Stories</h2>' +
+    '<p>Bonjour,</p>' +
+    '<p><strong>' + enfant + '</strong> a créé un compte sur <strong>Korean Stories</strong> (koreanstories.fr), une plateforme gratuite d\'apprentissage du coréen, en indiquant avoir moins de 15 ans. La loi demande l\'accord d\'un parent ou responsable légal pour certaines fonctions.</p>' +
+    '<p><strong>Sans votre accord</strong>, votre enfant peut apprendre normalement. Restent désactivés : le classement public (prénom et points affichés), les avis publics et la newsletter.</p>' +
+    '<p><strong>Avec votre accord</strong>, ces fonctions deviennent disponibles. Vous pouvez le retirer à tout moment en nous écrivant, et votre enfant peut supprimer son compte depuis ses réglages.</p>' +
+    '<p style="margin:20px 0"><a href="' + lien + '" style="background:#0F1B2D;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">Répondre à la demande</a></p>' +
+    '<p style="font-size:13px;color:#475E78">Ce lien est valable ' + PARENTAL_VALIDITE_JOURS + ' jours. Il ouvre une page où vous choisissez d\'autoriser ou de refuser. Si vous n\'êtes pas concerné·e, ignorez simplement ce message : rien ne sera activé. Votre adresse e-mail n\'est pas conservée.</p>' +
+    '<p style="font-size:13px;color:#475E78">Données personnelles : <a href="https://koreanstories.fr/confidentialite.html#mineurs">politique de confidentialité</a>. Contact : contact@koreanstories.fr</p></div>';
+  try {
+    await sendEmail(parentEmail, 'Accord parental demandé pour Korean Stories', html, env);
+  } catch (e) {
+    console.log('[KS] parental email error', e);
+    return corsResponse(JSON.stringify({ ok: false, error: 'email_failed' }), 502);
+  }
+  return corsResponse(JSON.stringify({ ok: true, status: 'pending' }), 200);
+}
+
+// ── Accord parental : page de décision (le GET ne décide rien) ──────────────
+async function handleParentalPage(url, env) {
+  const t = url.searchParams.get('t') || '';
+  const p = await lireJetonParental(t, env);
+  if (!p) return pageHtml('Lien invalide', '<h1>Lien invalide ou expiré</h1><p>Ce lien n\'est plus valable. Demandez à votre enfant de relancer la demande depuis son compte, ou écrivez-nous : <a href="mailto:contact@koreanstories.fr">contact@koreanstories.fr</a>.</p>');
+  const champ = '<input type="hidden" name="t" value="' + escHtml(t) + '">';
+  return pageHtml('Accord parental',
+    '<h1>Accord d\'un parent</h1>' +
+    '<p>Votre enfant a créé un compte sur Korean Stories et a indiqué avoir moins de 15 ans. Souhaitez-vous autoriser le <strong>classement public</strong>, les <strong>avis publics</strong> et la <strong>newsletter</strong> pour ce compte ?</p>' +
+    '<p style="font-size:.9rem">Dans tous les cas, votre enfant peut continuer à apprendre. Vous pourrez changer d\'avis en écrivant à <a href="mailto:contact@koreanstories.fr">contact@koreanstories.fr</a>.</p>' +
+    '<form method="POST" action="/parental/decide">' + champ +
+    '<button class="oui" name="choix" value="granted" type="submit">J\'autorise</button>' +
+    '<button class="non" name="choix" value="refused" type="submit">Je refuse</button></form>');
+}
+
+async function handleParentalDecide(request, env) {
+  let t = '', choix = '';
+  try { const f = await request.formData(); t = String(f.get('t') || ''); choix = String(f.get('choix') || ''); } catch (e) {}
+  const p = await lireJetonParental(t, env);
+  if (!p || (choix !== 'granted' && choix !== 'refused')) {
+    return pageHtml('Lien invalide', '<h1>Lien invalide ou expiré</h1><p>Rien n\'a été enregistré. Écrivez-nous : <a href="mailto:contact@koreanstories.fr">contact@koreanstories.fr</a>.</p>');
+  }
+  await env.KS_LICENSES.put('parental:' + p.u, JSON.stringify({ status: choix, at: new Date().toISOString() }));
+  return pageHtml('Merci',
+    choix === 'granted'
+      ? '<h1>Merci, c\'est enregistré</h1><p>Le classement public, les avis publics et la newsletter pourront être activés par votre enfant. Vous pouvez retirer cet accord à tout moment : <a href="mailto:contact@koreanstories.fr">contact@koreanstories.fr</a>.</p>'
+      : '<h1>C\'est noté</h1><p>Ces fonctions resteront désactivées. Votre enfant peut continuer à apprendre. Pour faire supprimer son compte, il peut le faire depuis ses réglages, ou écrivez-nous : <a href="mailto:contact@koreanstories.fr">contact@koreanstories.fr</a>.</p>');
+}
+
+async function handleParentalStatus(url, env) {
+  const uid = url.searchParams.get('uid') || '';
+  if (!/^[A-Za-z0-9]{10,64}$/.test(uid)) return corsResponse(JSON.stringify({ status: 'none' }), 200);
+  let etat = null;
+  try { etat = JSON.parse(await env.KS_LICENSES.get('parental:' + uid) || 'null'); } catch (e) {}
+  return corsResponse(JSON.stringify({ status: (etat && etat.status) || 'none' }), 200);
+}
+
+// ── Rétractation en ligne ────────────────────────────────────────────────────
+async function handleRetractation(request, env) {
+  if (await rateLimited(request, env, 'retract', 5, 3600)) {
+    return corsResponse(JSON.stringify({ ok: false, error: 'rate_limited' }), 429);
+  }
+  let b = {};
+  try { b = await request.json(); } catch (e) {}
+  if (b.site) return corsResponse(JSON.stringify({ ok: true, recu: '' }), 200);          // champ piège rempli par un robot
+
+  const nom = String(b.nom || '').trim().slice(0, 80);
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+  const offre = String(b.offre || '').trim();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || '')) ? String(b.date) : '';
+  const message = String(b.message || '').trim().slice(0, 800);
+  if (!nom || !RE_EMAIL.test(email) || !['Premium mensuel', 'Premium à vie'].includes(offre)) {
+    return corsResponse(JSON.stringify({ ok: false, error: 'invalid' }), 400);
+  }
+
+  const maintenant = new Date();
+  const recu = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(maintenant);
+  const limite = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' })
+    .format(new Date(maintenant.getTime() + 14 * 24 * 3600 * 1000));
+
+  // Trace durable de la demande (3 ans maximum, comme annoncé dans la politique de confidentialité).
+  try {
+    await env.KS_LICENSES.put('retract:' + maintenant.toISOString() + ':' + crypto.randomUUID().slice(0, 8),
+      JSON.stringify({ nom, email, offre, date, message, recu }), { expirationTtl: 3 * 365 * 24 * 3600 });
+  } catch (e) { console.log('[KS] retract kv error', e); }
+
+  // 1. L'éditeur est prévenu (c'est aussi la trace de la date de réception).
+  let prevenu = false;
+  try {
+    await sendEmail(env.RETRACTATION_NOTIFY_TO || 'contact@koreanstories.fr', 'Rétractation reçue : ' + offre,
+      '<div style="font-family:system-ui,sans-serif;max-width:540px"><h2>Rétractation reçue le ' + escHtml(recu) + '</h2>' +
+      '<p><strong>Nom :</strong> ' + escHtml(nom) + '<br><strong>E-mail de la commande :</strong> ' + escHtml(email) +
+      '<br><strong>Offre :</strong> ' + escHtml(offre) + '<br><strong>Date de commande :</strong> ' + escHtml(date || 'non précisée') + '</p>' +
+      (message ? '<p><strong>Message :</strong><br>' + escHtml(message) + '</p>' : '') +
+      '<p>Rembourser au plus tard le <strong>' + escHtml(limite) + '</strong> (14 jours après réception), avec le même moyen de paiement (Stripe). ' +
+      'Pour le mensuel avec accès immédiat déjà utilisé : montant proportionnel possible (L221-25). Résilier l\'abonnement dans Stripe.</p></div>',
+      env, { 'Reply-To': email });
+    prevenu = true;
+  } catch (e) { console.log('[KS] retract notify error', e); }
+
+  // 2. Accusé de réception au consommateur, sur support durable, sans délai.
+  let ack = false;
+  try {
+    const r = await sendEmail(email, 'Accusé de réception de ta rétractation',
+      '<div style="font-family:system-ui,sans-serif;max-width:540px;color:#0F1B2D;line-height:1.6">' +
+      '<h2 style="font-family:Georgia,serif">Nous avons bien reçu ta rétractation</h2>' +
+      '<p>Bonjour ' + escHtml(nom) + ',</p>' +
+      '<p>Ta demande de rétractation du contrat « <strong>' + escHtml(offre) + '</strong> » a été reçue le <strong>' + escHtml(recu) + '</strong>.</p>' +
+      '<p>Nous te remboursons <strong>au plus tard le ' + escHtml(limite) + '</strong> (14 jours après réception de ta décision), avec le même moyen de paiement que celui de ta commande, sans frais.</p>' +
+      '<p style="font-size:14px;color:#475E78">Pour l\'abonnement mensuel, si tu avais demandé l\'accès immédiat et utilisé le service, un montant proportionnel à la part déjà utilisée peut être retenu (article L221-25 du Code de la consommation). Ton accès Premium prendra fin.</p>' +
+      '<p style="font-size:14px;color:#475E78">Tu n\'es pas à l\'origine de cette demande ? Écris-nous vite : contact@koreanstories.fr.</p></div>', env);
+    ack = !!(r && r.id);
+  } catch (e) { console.log('[KS] retract ack error', e); }
+
+  if (!prevenu && !ack) return corsResponse(JSON.stringify({ ok: false, error: 'mail_failed' }), 502);
+  return corsResponse(JSON.stringify({ ok: true, recu, ack }), 200);
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {

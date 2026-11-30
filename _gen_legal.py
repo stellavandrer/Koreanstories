@@ -723,7 +723,10 @@ RETRACTATION_EXTRA = """<script>
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
       .then(function(x){
         if(!x.ok||!x.j||!x.j.ok) throw new Error('echec');
-        ok.innerHTML='<strong>Ta rétractation est enregistrée</strong> le '+(x.j.recu||new Date().toLocaleString('fr-FR'))+'. Un accusé de réception vient de t’être envoyé par e-mail. Nous te rembourserons au plus tard 14 jours après avoir reçu ta décision.';
+        var recu=(x.j.recu||new Date().toLocaleString('fr-FR'));
+        ok.innerHTML = (x.j.ack===false)
+          ? '<strong>Ta rétractation est enregistrée</strong> le '+recu+'. L’e-mail d’accusé de réception n’a pas pu partir : garde cette page (ou une capture d’écran) comme preuve, nous te répondrons par e-mail. Remboursement au plus tard 14 jours après réception de ta décision.'
+          : '<strong>Ta rétractation est enregistrée</strong> le '+recu+'. Un accusé de réception vient de t’être envoyé par e-mail. Nous te rembourserons au plus tard 14 jours après avoir reçu ta décision.';
         ok.hidden=false; f.hidden=true; ok.focus();
       })
       .catch(function(){
