@@ -139,11 +139,10 @@ document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')
    Pose ici plutot que dans les 449 fichiers HTML : une seule ligne couvre
    tout le site, et il n'y a qu'un endroit a corriger le jour ou ca change.
 
-   Sans cookie, sans identifiant persistant, sans donnee personnelle : ce
-   traceur n'entre donc pas dans le bandeau de consentement (art. 82 loi
-   Informatique et Libertes, exemption « mesure d'audience »). Il est
-   neanmoins declare dans confidentialite.html, §4 et §8 — la transparence
-   reste due meme quand le consentement ne l'est pas.
+   Depuis la refonte (2026-11-30), ce traceur n'est charge QU'AVEC l'accord du
+   visiteur : l'exemption CNIL « mesure d'audience » exige des conditions
+   (duree du traceur, conservation, information, opposition) qu'on ne peut pas
+   demontrer pour cet outil. Dans le doute, on demande. Voir cookies.html.
 
    Le jeton n'est pas un secret : il est lu dans le code source de chaque
    page. Il identifie le site, il n'ouvre aucun acces au compte Cloudflare.
@@ -151,16 +150,28 @@ document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')
    Jamais sur localhost ni sur file:// — sinon les essais en developpement
    se melangent aux vrais visiteurs et faussent les chiffres. */
 (function ksAudience(){
-  try{
-    var h = location.hostname;
-    if (location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '') return;
-    if (document.querySelector('script[data-cf-beacon]')) return;   // deja pose
-    var s = document.createElement('script');
-    s.type = 'module';
-    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-    s.setAttribute('data-cf-beacon', '{"token": "752d04b9a1ed440da30c7c49ee1680ae"}');
-    (document.body || document.head).appendChild(s);
-  }catch(e){}
+  /* Chargé UNIQUEMENT si le visiteur a accepté la mesure d'audience
+     (bandeau, ks-cookie-consent.js). Sans accord : aucun script, aucune requête. */
+  function charger(){
+    try{
+      var h = location.hostname;
+      if (location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '') return;
+      if (document.querySelector('script[data-cf-beacon]')) return;   // deja pose
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      s.setAttribute('data-cf-beacon', '{"token": "752d04b9a1ed440da30c7c49ee1680ae"}');
+      (document.body || document.head).appendChild(s);
+    }catch(e){}
+  }
+  function verifier(){
+    if (window.KSCookieConsent && KSCookieConsent.hasAudience && KSCookieConsent.hasAudience()) charger();
+  }
+  document.addEventListener('ks-cookie-consent-changed', verifier);
+  /* le module de consentement est injecté après coup : on revérifie quelques fois */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(verifier, 0); });
+  else setTimeout(verifier, 0);
+  setTimeout(verifier, 800); setTimeout(verifier, 2500);
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -404,4 +415,53 @@ if (typeof window !== 'undefined' && typeof window.ksLireDe !== 'function') {
   else passe();
   /* le menu est construit après coup : on repasse une fois qu'il existe */
   setTimeout(passe, 600);
+})();
+
+
+/* ═════════════════════════════════════════════════════════════════
+   KSMinor : accord parental des moins de 15 ans.
+   Statuts : 'no' (15 ans ou plus, ou non renseigné) · 'pending' ·
+             'granted' · 'refused'.
+   Tant que l'accord n'est pas 'granted', les fonctions fondées sur le
+   consentement et visibles par d'autres (classement, avis, newsletter)
+   restent coupées. Le statut est relu depuis le Worker, qui seul enregistre
+   la réponse du parent. Limite assumée : cette règle protège l'enfant qui joue
+   le jeu ; elle n'est pas un verrou contre quelqu'un qui contournerait volontairement
+   les limites de son propre navigateur (la loi demande des « efforts raisonnables »).
+   ═════════════════════════════════════════════════════════════════ */
+(function(){
+  var BASE = 'https://ks-premium.delicate-voice-1d19.workers.dev';
+  function get(){ try{ return localStorage.getItem('ks_minor') || 'no'; }catch(e){ return 'no'; } }
+  function set(v){ try{ localStorage.setItem('ks_minor', v); }catch(e){} }
+  var api = {
+    status: get,
+    publicBlocked: function(){ var s = get(); return s === 'pending' || s === 'refused'; },
+    message: function(){
+      var s = get();
+      if (s === 'refused') return 'Ton parent a refusé cette fonction. Elle reste désactivée.';
+      return 'Cette fonction sera disponible quand un parent ou responsable légal aura donné son accord (un e-mail lui a été envoyé).';
+    },
+    refresh: function(){
+      if (get() !== 'pending') return;
+      try{
+        var last = parseInt(sessionStorage.getItem('ks_minor_chk') || '0', 10);
+        if (Date.now() - last < 600000) return;           /* au plus une fois / 10 min */
+        sessionStorage.setItem('ks_minor_chk', String(Date.now()));
+        var u = JSON.parse(localStorage.getItem('ks_user') || 'null');
+        if (!u || !u.uid) return;
+        fetch(BASE + '/parental/status?uid=' + encodeURIComponent(u.uid))
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){
+            if (!d || !d.status || d.status === get() || d.status === 'none') return;
+            if (d.status === 'granted' || d.status === 'refused'){
+              set(d.status);
+              try{ document.dispatchEvent(new CustomEvent('ks-minor-changed', { detail: d.status })); }catch(e){}
+            }
+          }).catch(function(){});
+      }catch(e){}
+    }
+  };
+  window.KSMinor = api;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', api.refresh);
+  else api.refresh();
 })();

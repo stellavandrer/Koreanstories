@@ -776,7 +776,7 @@
       if(nlSubLbl){
         nlSubLbl.textContent = optedIn
           ? 'Inscrit·e avec ' + (user.email||'') + ', clique pour te désinscrire.'
-          : 'Nouvelles leçons, ressources gratuites, conseils : 1 à 2 fois par mois';
+          : 'Nouvelles histoires, astuces et bons plans coréen : environ trois e-mails par semaine';
       }
     }
   }
@@ -786,6 +786,7 @@
   window.toggleNewsletter=function(){
     if(isGuest) return;
     var optedIn = ls('ks_newsletter_opt')==='yes';
+    if(!optedIn && window.KSMinor && KSMinor.publicBlocked()){ alert(KSMinor.message()); return; }
     if(optedIn){
       try{ localStorage.setItem('ks_newsletter_opt','no'); }catch(e){}
       syncNewsletterUI();
@@ -970,6 +971,7 @@
     if(isGuest) return;
     var optedIn = ls('ks_leaderboard_opt')==='yes';
     var newVal = !optedIn;
+    if(newVal && window.KSMinor && KSMinor.publicBlocked()){ alert(KSMinor.message()); return; }
     /* Mise à jour locale immédiate */
     try{ localStorage.setItem('ks_leaderboard_opt', newVal ? 'yes' : 'no'); }catch(e){}
     syncLeaderboardUI();

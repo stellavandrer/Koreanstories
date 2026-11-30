@@ -1,41 +1,46 @@
-/* ═══════════════════════════════════════════════════════════════════
-   ks-cookie-consent.js — Bandeau de consentement RGPD / ePrivacy.
-   ──────────────────────────────────────────────────────────────────
-   Depuis l'auto-hébergement des polices (fonts/ks-fonts.css), le site
-   ne charge plus AUCUNE ressource tierce sur la majorité des pages.
-   Il reste des appels tiers ponctuels et documentés (confidentialite.html) :
-     • Firebase Auth (cookie de session) — strictement nécessaire, exempté
-       de consentement (art. 82 loi Informatique et Libertés).
-     • DiceBear (api.dicebear.com) — rendu de l'avatar (SVG, sans cookie
-       propre) : affiché automatiquement pour un visiteur qui n'a rien
-       choisi lui-même (ex. avatars d'autrui sur le classement).
-     • Stripe — uniquement sur les pages hébergées par Stripe lui-même
-       lors du paiement, jamais embarqué sur koreanstories.fr.
+/* ═══════════════════════════════════════════════════════
+   ks-cookie-consent.js : bandeau de consentement (RGPD, ePrivacy, CNIL).
+   ───────────────────────────────────────────────────────
+   Principes :
+   • Refuser est aussi simple et aussi visible qu'accepter (mêmes boutons).
+   • Aucun traceur n'est chargé avant ton accord. Le seul traceur
+     facultatif du site est la mesure d'audience (Cloudflare Web Analytics),
+     désactivée par défaut.
+   • Le choix est mémorisé 6 mois, puis le site le redemande (recommandation
+     de la CNIL). Il se modifie à tout moment : KSCookieConsent.open(),
+     bouton « Gérer mes cookies » de la page cookies.html.
+   • Les éléments strictement nécessaires (progression et préférences sur
+     l'appareil, connexion) n'ont pas besoin de consentement : ils sont
+     listés dans cookies.html.
 
-   Ce module gère le recueil du consentement (case "Fonctionnel"),
-   persiste le choix, et expose une API pour que d'autres scripts
-   (ex. classement.html) n'affichent les avatars tiers d'autrui que si
-   le visiteur a accepté.
-
-   API exposée : window.KSCookieConsent = { get(), hasFunctional(), open() }
-   ═══════════════════════════════════════════════════════════════════ */
+   Stockage : localStorage.ks_cookie_consent = { necessary, audience, date }
+   API : window.KSCookieConsent = { get(), hasAudience(), hasFunctional(), open() }
+   Événement : « ks-cookie-consent-changed » (document) à chaque changement.
+   ═══════════════════════════════════════════════════════ */
 (function(){
   'use strict';
   var KEY = 'ks_cookie_consent';
 
+  var SIX_MOIS = 183 * 24 * 3600 * 1000;
+
   function read(){
-    try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; }
+    var d = null;
+    try{ d = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; }
+    if (!d || typeof d !== 'object') return null;
+    /* Ancien format (catégorie « fonctionnels ») : on redemande avec les nouvelles catégories. */
+    if (typeof d.audience === 'undefined') return null;
+    var t0 = Date.parse(d.date || '');
+    if (!t0 || (Date.now() - t0) > SIX_MOIS) return null;   /* choix expiré : on redemande */
+    return d;
   }
-  function write(functional){
-    var data = { necessary: true, functional: !!functional, date: new Date().toISOString() };
+  function write(audience){
+    var data = { necessary: true, audience: !!audience, date: new Date().toISOString() };
     try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
     return data;
   }
-
-  function hasFunctional(){
-    var d = read();
-    return !!(d && d.functional);
-  }
+  function hasAudience(){ var d = read(); return !!(d && d.audience); }
+  /* Conservé pour compatibilité : plus aucune fonction du site ne dépend d'un traceur tiers « fonctionnel ». */
+  function hasFunctional(){ return false; }
 
   function injectCSS(){
     if (document.getElementById('ks-cookie-css')) return;
@@ -90,6 +95,12 @@
       '.ks-ck-sw.off{background:var(--bd2,#C7D2E3);cursor:not-allowed}',
       '.ks-ck-sw.on{background:var(--gold,#C9A96E)}',
       '.ks-ck-sw.on::after{transform:translateX(16px)}',
+      '.ks-ck-sw2{position:relative;flex-shrink:0;display:inline-block}',
+      '.ks-ck-sw2 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}',
+      '.ks-ck-sw2 input:checked + .ks-ck-sw{background:var(--gold,#C9A96E)}',
+      '.ks-ck-sw2 input:checked + .ks-ck-sw::after{transform:translateX(16px)}',
+      '.ks-ck-sw2 input:focus-visible + .ks-ck-sw{outline:3px solid var(--gold-text,#71582B);outline-offset:2px}',
+      '.ks-ck-btn:focus-visible,.ks-ck-link:focus-visible{outline:3px solid var(--gold-text,#71582B);outline-offset:2px}',
       '[data-theme="dark"] .ks-ck{background:var(--surf,#141e30)}',
       '@media(max-width:420px){.ks-ck-btns{flex-direction:column}.ks-ck-btn{width:100%}.ks-ck-link{order:3;text-align:center}}'
     ].join('');
@@ -101,49 +112,42 @@
   function render(){
     injectCSS();
     if (wrapEl) wrapEl.remove();
+    var cur = read();
     wrapEl = document.createElement('div');
     wrapEl.className = 'ks-ck-wrap';
     wrapEl.innerHTML =
-      '<div class="ks-ck" role="dialog" aria-label="Préférences de cookies">' +
-        '<div class="ks-ck-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M9 15.5h.01"/></svg>Ton choix sur les cookies</div>' +
-        /* « ni traceur analytique » est tombé le 2026-08-12 : le site mesure
-           desormais son audience (Cloudflare Web Analytics). Cet outil ne pose
-           aucun cookie et ne cree aucun identifiant, il n'a donc rien a faire
-           dans ce bandeau — mais laisser ecrit qu'il n'existe pas serait un
-           mensonge affiche a chaque premiere visite. */
-        '<div class="ks-ck-txt">Korean Stories n\'utilise <strong>aucun cookie publicitaire</strong>. La mesure d\'audience se fait sans cookie et sans vous identifier. Un service ponctuel (DiceBear, avatars) peut afficher une ressource externe. Tu choisis. Détails dans la <a href="confidentialite.html">politique de confidentialité</a>.</div>' +
+      '<div class="ks-ck" role="dialog" aria-labelledby="ksCkT" aria-describedby="ksCkD">' +
+        '<div class="ks-ck-title" id="ksCkT"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M9 15.5h.01"/></svg>Ton choix sur les cookies</div>' +
+        '<div class="ks-ck-txt" id="ksCkD">Korean Stories n\'a <strong>aucune publicité</strong> et ne te suit pas. Une seule chose demande ton accord : la <strong>mesure d\'audience anonyme</strong>, sans cookie ni profil. Elle reste désactivée tant que tu ne dis pas oui. <a href="cookies.html">En savoir plus</a></div>' +
         '<div class="ks-ck-detail" id="ksCkDetail">' +
-          '<div class="ks-ck-row"><div><div class="ks-ck-row-t">Nécessaires</div><div class="ks-ck-row-s">Connexion à ton compte (session Firebase Auth), sauvegarde locale de ta progression. Toujours actifs.</div></div><div class="ks-ck-sw on off" aria-hidden="true"></div></div>' +
-          '<div class="ks-ck-row"><div><div class="ks-ck-row-t">Fonctionnels</div><div class="ks-ck-row-s">Affichage des avatars DiceBear d\'autres membres (ex. classement). Refusé par défaut.</div></div><div class="ks-ck-sw" id="ksCkFuncSw" role="switch" tabindex="0"></div></div>' +
-          '<button type="button" class="ks-ck-btn primary" id="ksCkSave" style="width:100%;margin-top:10px">Enregistrer mes choix</button>' +
+          '<div class="ks-ck-row"><div><div class="ks-ck-row-t" id="ksCkN">Nécessaires</div><div class="ks-ck-row-s">Ta progression et tes préférences sur cet appareil, la connexion à ton compte. Toujours actifs : ils font marcher le service.</div></div><span class="ks-ck-sw on" aria-hidden="true"></span></div>' +
+          '<div class="ks-ck-row"><div><div class="ks-ck-row-t" id="ksCkA">Mesure d\'audience anonyme</div><div class="ks-ck-row-s">Cloudflare Web Analytics compte les pages vues pour améliorer les leçons. Refusée par défaut.</div></div><label class="ks-ck-sw2"><input type="checkbox" id="ksCkAud" aria-labelledby="ksCkA"' + (cur && cur.audience ? ' checked' : '') + '><span class="ks-ck-sw" aria-hidden="true"></span></label></div>' +
+          '<button type="button" class="ks-ck-btn" id="ksCkSave" style="width:100%;margin-top:10px">Enregistrer mes choix</button>' +
         '</div>' +
         '<div class="ks-ck-btns" style="margin-top:12px" id="ksCkMainBtns">' +
-          '<button type="button" class="ks-ck-link" id="ksCkMore">Personnaliser</button>' +
-          '<button type="button" class="ks-ck-btn" id="ksCkRefuse">Refuser</button>' +
-          '<button type="button" class="ks-ck-btn primary" id="ksCkAccept">Tout accepter</button>' +
+          '<button type="button" class="ks-ck-link" id="ksCkMore" aria-expanded="false" aria-controls="ksCkDetail">Personnaliser</button>' +
+          '<button type="button" class="ks-ck-btn" id="ksCkRefuse">Tout refuser</button>' +
+          '<button type="button" class="ks-ck-btn" id="ksCkAccept">Tout accepter</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrapEl);
 
-    var funcOn = false;
-    var swEl = wrapEl.querySelector('#ksCkFuncSw');
-    function syncSw(){ swEl.className = 'ks-ck-sw' + (funcOn ? ' on' : ''); }
-    syncSw();
-    function toggleFunc(){ funcOn = !funcOn; syncSw(); }
-    swEl.addEventListener('click', toggleFunc);
-    swEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleFunc(); } });
-
-    wrapEl.querySelector('#ksCkMore').addEventListener('click', function(){
+    var more = wrapEl.querySelector('#ksCkMore');
+    more.addEventListener('click', function(){
       var d = wrapEl.querySelector('#ksCkDetail');
-      d.classList.toggle('show');
+      var open = d.classList.toggle('show');
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     wrapEl.querySelector('#ksCkAccept').addEventListener('click', function(){ close(write(true)); });
     wrapEl.querySelector('#ksCkRefuse').addEventListener('click', function(){ close(write(false)); });
-    wrapEl.querySelector('#ksCkSave').addEventListener('click', function(){ close(write(funcOn)); });
+    wrapEl.querySelector('#ksCkSave').addEventListener('click', function(){
+      close(write(wrapEl.querySelector('#ksCkAud').checked));
+    });
+    wrapEl.addEventListener('keydown', function(e){ if (e.key === 'Escape') { /* fermer sans choisir : le bandeau reviendra */ wrapEl.remove(); wrapEl = null; } });
 
     function close(){
-      wrapEl.style.animation = 'ksCkIn .25s ease reverse both';
-      setTimeout(function(){ if (wrapEl){ wrapEl.remove(); wrapEl = null; } }, 240);
+      var w = wrapEl;
+      if (w) { w.style.animation = 'ksCkIn .25s ease reverse both'; setTimeout(function(){ w.remove(); if (wrapEl === w) wrapEl = null; }, 240); }
       document.dispatchEvent(new CustomEvent('ks-cookie-consent-changed'));
     }
   }
@@ -151,11 +155,10 @@
   function open(){ render(); }
 
   function init(){
-    var existing = read();
-    if (!existing) render();
+    if (!read()) render();
   }
 
-  window.KSCookieConsent = { get: read, hasFunctional: hasFunctional, open: open };
+  window.KSCookieConsent = { get: read, hasAudience: hasAudience, hasFunctional: hasFunctional, open: open };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

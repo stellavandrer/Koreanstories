@@ -618,6 +618,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <input type="email" id="nlEmail" placeholder="Ton e-mail" aria-label="Ton e-mail" autocomplete="email" required>
         <button type="submit" id="nlBtn"><span id="nlBtnLabel">OK</span></button>
       </form>
+      <p class="nl-legal" style="font-size:.78rem;line-height:1.5;margin:.5rem 0 0;opacity:.9">En saisissant ton e-mail, tu acceptes de recevoir la newsletter de Korean Stories (environ trois e-mails par semaine). Désinscription en un clic dans chaque e-mail. Réservé aux personnes de 15 ans ou plus (en dessous, demande l'accord d'un parent). <a href="confidentialite.html">Données personnelles</a>.</p>
       <div class="nl-msg" id="nlMsg" role="alert"></div>
     </div>
     <div class="pied-haut">
@@ -735,6 +736,7 @@ document.documentElement.classList.add('js');
     e.preventDefault();
     var email=(input.value||'').trim();
     if(!RE.test(email)){setMsg('err','E-mail invalide.');input.focus();return;}
+    if(window.KSMinor&&KSMinor.publicBlocked()){setMsg('err',KSMinor.message());return;}
     btn.disabled=true; lbl.textContent='…'; setMsg('','');
     try{var l=JSON.parse(localStorage.getItem('ks_newsletter')||'[]');
         if(l.indexOf(email)<0)l.push(email);

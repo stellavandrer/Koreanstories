@@ -154,7 +154,7 @@
 
       <div style="margin-top:.9rem">
         <label style="display:flex;align-items:center;gap:.5rem;font-weight:400;font-size:.88rem;color:var(--tx)">
-          <input type="checkbox" id="revPublic" checked style="margin:0"> Afficher mon avis publiquement sur cette page
+          <input type="checkbox" id="revPublic" style="margin:0"> Afficher mon avis publiquement sur cette page
         </label>
       </div>
 
@@ -166,6 +166,17 @@
       <!-- Piège à robots : champ invisible, jamais rempli par un humain -->
       <div class="frm-hp" aria-hidden="true"><label for="revWebsite">Site web</label><input type="text" id="revWebsite" tabindex="-1" autocomplete="off"></div>
 
+
+      <details class="rev-how" style="margin-top:1.2rem;font-size:.88rem;line-height:1.6">
+        <summary style="cursor:pointer;font-weight:700">Comment fonctionnent les avis ?</summary>
+        <ul style="margin:.5rem 0 0;padding-left:1.2rem">
+          <li>Chaque personne peut déposer un avis volontairement. <strong>Nous ne vérifions pas</strong> qu'elle a utilisé le site avant d'écrire.</li>
+          <li><strong>Aucune contrepartie</strong> n'est offerte en échange d'un avis, et nous n'en rédigeons ni n'en achetons.</li>
+          <li>Les avis sont <strong>relus avant publication</strong> pour écarter ce qui est illicite, injurieux, publicitaire ou hors sujet. Un avis n'est <strong>jamais retiré parce qu'il est négatif</strong>.</li>
+          <li>Seul le prénom est affiché, avec la <strong>date</strong> de l'avis. Pour faire retirer le tien : <a href="mailto:contact@koreanstories.fr">contact@koreanstories.fr</a> (sous 72 heures ouvrées).</li>
+          <li>La note moyenne affichée est calculée sur les avis publiés, sans pondération.</li>
+        </ul>
+      </details>
       <button type="submit" class="btn-submit" id="revBtn">Envoyer mon avis</button>
       <div class="frm-msg" id="revMsg"></div>
     </form>
@@ -404,6 +415,7 @@
     if (!name) { setMsg('err','Ton prénom est requis.'); return; }
     if (!selected) { setMsg('err','Choisis une note de 1 à 5 étoiles.'); return; }
     if (!consent) { setMsg('err','Merci de cocher la case de consentement.'); return; }
+    if (window.KSMinor && KSMinor.publicBlocked()) { setMsg('err', KSMinor.message()); return; }
     if (!db) { setMsg('err','Service indisponible pour le moment, réessaie plus tard.'); return; }
 
     btn.disabled = true; setMsg('','Envoi…');

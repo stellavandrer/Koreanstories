@@ -225,13 +225,18 @@
       </div>
     </div>
 
-    <!-- ACCEPTATION CGV -->
+    <!-- ACCEPTATION CGV + ACCÈS IMMÉDIAT (articles L221-25 et L221-28 du Code de la consommation) -->
     <div class="pm-cgv">
       <label>
-        <input type="checkbox" id="cgvCheck" style="width:20px;height:20px;flex-shrink:0">
-        <span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">Conditions Générales de Vente</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>.</span>
+        <input type="checkbox" id="cgvCheck">
+        <span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions générales d'utilisation et de vente</a>. J'ai lu la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span>
+      </label>
+      <label style="margin-top:10px">
+        <input type="checkbox" id="accesCheck">
+        <span><strong>Je demande l'accès immédiat</strong> au Premium et je reconnais que : pour l'<em>offre à vie</em>, je perds mon droit de rétractation dès que l'accès m'est fourni ; pour l'<em>abonnement mensuel</em>, si je me rétracte dans les 14 jours je paie seulement la part du service déjà utilisée, et je n'ai plus de droit de rétractation une fois le service entièrement exécuté. Voir <a href="remboursement.html" target="_blank" rel="noopener">Remboursement et rétractation</a>.</span>
       </label>
       <div class="pm-cgv-err" id="cgvErr" role="alert"></div>
+      <p style="font-size:.8rem;color:var(--tx-muted);margin:8px 4px 0;line-height:1.5">Prix nets, sans frais supplémentaires (TVA non applicable, art. 293 B du CGI). Le paiement se fait sur la page sécurisée de Stripe, où le bouton de validation indique que ta commande t'oblige à payer. Tu peux résilier l'abonnement à tout moment, en ligne.</p>
     </div>
 
     <!-- PLANS -->
@@ -332,19 +337,27 @@ document.getElementById('licInput').addEventListener('keydown', function(e){
   if(e.key==='Enter') document.getElementById('licBtn').click();
 });
 
-/* Bloque les boutons d'achat tant que les CGV ne sont pas acceptées */
+/* Bloque les boutons d'achat tant que les deux cases ne sont pas cochées */
+function ksCasesOk(){
+  return document.getElementById('cgvCheck').checked && document.getElementById('accesCheck').checked;
+}
 document.querySelectorAll('a[data-buy]').forEach(function(a){
   a.addEventListener('click', function(e){
-    if(!document.getElementById('cgvCheck').checked){
+    if(!ksCasesOk()){
       e.preventDefault();
-      document.getElementById('cgvErr').textContent = 'Merci d\'accepter les CGV avant de continuer.';
-      var box = document.querySelector('.pm-cgv label');
-      if(box){ box.style.borderColor = '#dc2626'; box.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){ box.style.borderColor=''; }, 1800); }
+      var manque = !document.getElementById('cgvCheck').checked ? 'cgvCheck' : 'accesCheck';
+      document.getElementById('cgvErr').textContent = manque === 'cgvCheck'
+        ? 'Merci d\'accepter les conditions avant de continuer.'
+        : 'Merci de confirmer ta demande d\'accès immédiat avant de continuer.';
+      var box = document.getElementById(manque).closest('label');
+      if(box){ box.style.borderColor = '#dc2626'; box.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){ box.style.borderColor=''; }, 1800); document.getElementById(manque).focus({preventScroll:true}); }
     }
   });
 });
-document.getElementById('cgvCheck').addEventListener('change', function(){
-  if(this.checked) document.getElementById('cgvErr').textContent = '';
+['cgvCheck','accesCheck'].forEach(function(id){
+  document.getElementById(id).addEventListener('change', function(){
+    if(ksCasesOk()) document.getElementById('cgvErr').textContent = '';
+  });
 });
 </script>
 <script src="ks-menu.js" defer></script>

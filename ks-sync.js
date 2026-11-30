@@ -209,6 +209,7 @@
      ───────────────────────────────────────────────────────────────── */
 
   function leaderboardOptedIn() {
+    if (window.KSMinor && KSMinor.publicBlocked()) return false;   /* moins de 15 ans sans accord */
     try { return localStorage.getItem('ks_leaderboard_opt') === 'yes'; }
     catch (e) { return false; }
   }

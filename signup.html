@@ -222,7 +222,17 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-heig
     [data-theme="dark"] .btn-submit:hover:not(:disabled){background:var(--gold2)}
     [data-theme="dark"] .free-badge{background:rgba(34,197,94,.15);color:#4ade80}
     [data-theme="dark"] .terms-row label{color:#7a9ab8}
-  </style>
+  
+    .field-help{font-size:12px;color:var(--tx-muted,#475E78);margin-top:5px;line-height:1.45}
+    .age-set{border:1.5px solid var(--bd,#DAE3F2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+    .age-set legend{font-size:12px;font-weight:600;color:var(--t);padding:0 6px;letter-spacing:.02em}
+    .age-opt{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;color:var(--t);cursor:pointer}
+    .age-opt input{width:18px;height:18px;accent-color:var(--gold-text)}
+    .parent-box{margin-top:8px;padding-top:10px;border-top:1px dashed var(--bd,#DAE3F2);font-size:13px;line-height:1.5;color:var(--t)}
+    .parent-box label{display:block;font-size:12px;font-weight:600;margin:10px 0 6px}
+    .parent-box input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--bd,#DAE3F2);background:var(--surf,#fff);color:var(--t);font:inherit}
+    .age-set input:focus-visible,.parent-box input:focus-visible,.terms-row input:focus-visible{outline:3px solid var(--gold-text);outline-offset:2px}
+</style>
   <script src="ks.js" defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -333,15 +343,10 @@ window.ksFirestore = function () {
       <!-- Form -->
       <form id="signupForm" onsubmit="return false">
 
-        <div class="name-row">
-          <div class="field">
-            <label for="firstName">Prénom</label>
-            <input type="text" id="firstName" placeholder="Léa" autocomplete="given-name" required/>
-          </div>
-          <div class="field">
-            <label for="lastName">Nom</label>
-            <input type="text" id="lastName" placeholder="Martin" autocomplete="family-name"/>
-          </div>
+        <div class="field">
+          <label for="firstName">Prénom ou pseudo</label>
+          <input type="text" id="firstName" placeholder="Léa" autocomplete="given-name" aria-describedby="firstNameHelp" required maxlength="40"/>
+          <div class="field-help" id="firstNameHelp">Seul ton prénom est utilisé. Nous ne te demandons pas ton nom de famille.</div>
         </div>
 
         <div class="field">
@@ -381,11 +386,22 @@ window.ksFirestore = function () {
           <div class="field-ok" id="pw2Ok"><svg viewBox="0 0 24 24" style="width:12px;height:12px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round"><polyline points="20 6 9 17 4 12"/></svg> Les mots de passe correspondent</div>
         </div>
 
+        <fieldset class="age-set">
+          <legend>Ton âge</legend>
+          <label class="age-opt"><input type="radio" name="age" value="15plus" required/> J'ai 15 ans ou plus</label>
+          <label class="age-opt"><input type="radio" name="age" value="under15"/> J'ai moins de 15 ans</label>
+          <div class="parent-box" id="parentBox" hidden>
+            <p>La loi demande l'accord d'un parent ou responsable légal pour les moins de 15 ans. Nous lui écrivons pour qu'il donne son accord ou le refuse. En attendant, tu peux apprendre ; le classement, les avis publics et la newsletter restent désactivés.</p>
+            <label for="parentEmail">E-mail d'un parent ou responsable légal</label>
+            <input type="email" id="parentEmail" autocomplete="off" placeholder="parent@email.com" maxlength="120"/>
+          </div>
+        </fieldset>
+
         <div class="terms-row">
           <input type="checkbox" id="terms" required/>
           <label for="terms">
-            J'accepte les <a href="#" onclick="return false">Conditions d'utilisation</a> et la
-            <a href="#" onclick="return false">Politique de confidentialité</a> de Korean Stories.
+            J'accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions d'utilisation</a>.
+            J'ai lu la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.
           </label>
         </div>
 
@@ -440,16 +456,22 @@ window.ksFirestore = function () {
 
   window.signUpEmail = function() {
     const firstName = document.getElementById('firstName').value.trim();
-    const lastName  = document.getElementById('lastName').value.trim();
     const email     = document.getElementById('email').value.trim().toLowerCase();
     const pw        = document.getElementById('pw').value;
     const pw2       = document.getElementById('pw2').value;
     const terms     = document.getElementById('terms').checked;
+    const ageEl     = document.querySelector('input[name="age"]:checked');
+    const minor     = !!ageEl && ageEl.value === 'under15';
+    const parentEmail = (document.getElementById('parentEmail').value || '').trim().toLowerCase();
 
     if (!firstName)     { showErr('Entre ton prénom.'); return; }
     if (!email)         { showErr('Entre ton adresse email.'); return; }
     if (pw.length < 6)  { showErr('Le mot de passe doit faire au moins 6 caractères.'); return; }
     if (pw !== pw2)     { showErr('Les mots de passe ne correspondent pas.'); return; }
+    if (!ageEl)         { showErr('Indique si tu as 15 ans ou plus.'); return; }
+    if (minor && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(parentEmail) || parentEmail === email)) {
+      showErr('Entre l\'adresse e-mail d\'un parent ou responsable légal (différente de la tienne).'); return;
+    }
     if (!terms)         { showErr('Tu dois accepter les conditions d\'utilisation.'); return; }
 
     if (typeof firebase === 'undefined' || !firebase.auth) {
@@ -457,7 +479,7 @@ window.ksFirestore = function () {
       return;
     }
 
-    const fullName = lastName ? firstName + ' ' + lastName : firstName;
+    const fullName = firstName; /* prénom seul : on ne collecte pas le nom de famille */
     setLoading(true);
 
     /* Lancé MAINTENANT, pas plus bas : le téléchargement de Firestore court
@@ -484,7 +506,7 @@ window.ksFirestore = function () {
         return fsPret.then(function(){
           return firebase.firestore().collection('users').doc(cred.user.uid).set({
             name: fullName,
-            email: email,
+            minor: minor,
             data: snap,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -509,6 +531,23 @@ window.ksFirestore = function () {
            L'envoi est volontairement silencieux et non bloquant : personne
            n'est empêché d'apprendre parce qu'un e-mail n'est pas parti. */
         try { cred.user.sendEmailVerification(); } catch(e) {}
+
+        /* Moins de 15 ans : le compte fonctionne mais les fonctions publiques
+           restent coupées tant qu'un parent n'a pas donné son accord (voir
+           KSMinor dans ks.js). La demande part vers le Worker, qui écrit au
+           parent ; l'adresse du parent n'est PAS stockée dans nos bases. */
+        if (minor) {
+          try { localStorage.setItem('ks_minor', 'pending'); } catch(e) {}
+          try {
+            cred.user.getIdToken().then(function(tok){
+              return fetch('https://ks-premium.delicate-voice-1d19.workers.dev/parental/request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+                body: JSON.stringify({ parentEmail: parentEmail, childName: firstName })
+              });
+            }).catch(function(){});
+          } catch(e) {}
+        }
         showOk('Compte créé ! Bienvenue ' + firstName + 'Synchronisation activée. Redirection…');
         setTimeout(() => { window.location.href = ksNextUrl('onboarding.html'); }, 1100);
       })
@@ -528,6 +567,12 @@ window.ksFirestore = function () {
         }
       });
   };
+
+  document.addEventListener('change', function(e){
+    if (!e.target || e.target.name !== 'age') return;
+    var box = document.getElementById('parentBox');
+    if (box) box.hidden = (e.target.value !== 'under15');
+  });
 
   window.signUpGoogle = function() {
     showErr('L\'inscription Google nécessite Firebase. Utilise ton email ci-dessous.');
