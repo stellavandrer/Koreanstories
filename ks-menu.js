@@ -94,13 +94,8 @@
       ['heure-coreen.html','L\u2019heure en coréen',IC.refresh],
       ['date-coreen.html','La date en coréen',IC.cards]
     ]},
-    { title:'Ma progression', grid:true, items:[
-      /* Statistiques, Trophées, Records et Album sont devenus les quatre
-         onglets de progression.html le 2026-10-28 : une seule ligne de menu
-         pour une seule question, « où j'en suis ». */
-      ['progression.html','Ma progression',IC.chart]
-    ]},
     { title:'Mon compte', grid:true, items:[
+      ['progression.html','Ma progression',IC.chart],
       ['mes-mots.html','Bibliothèque',IC.star],
       ['profil.html','Profil',IC.user],
       ['reglages.html','Réglages',IC.gear],
