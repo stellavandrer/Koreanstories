@@ -89,7 +89,7 @@
     {"key": "ks_a37", "href": "histoire33-bd.html", "t": "histoire", "title": "Le matin de Mina", "sub": "Routine matinale · Petit-déj 김치찌개 · Formules 잘 다녀올게요 · 2 voix féminines · Mode écoute", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a35", "href": "histoire32-bd.html", "t": "histoire", "title": "Au café avec Mina", "sub": "Mina retrouve Jiwoo au café · Commander en coréen · 3 voix différenciées · Mode écoute complète", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a43", "href": "histoire31-bd.html", "t": "histoire", "title": "Bienvenue chez moi", "sub": "Mina invite Emma chez elle · Visite salon + cuisine · Réutilise le vocab Maison & objets · Mode écoute", "lvl": "a1", "lvlName": "A1 : Débutant"},
-    {"key": "ks_a12", "href": "lecon-couleurs.html", "t": "lecon", "title": "Couleurs & Adjectifs essentiels", "sub": "빨간·파란·노란·하얀·검은·예쁜·크다·작다·좋다·싫다 : 30 adjectifs du quotidien", "lvl": "a1", "lvlName": "A1 : Débutant"},
+    {"key": "ks_a12", "href": "lecon-couleurs.html", "t": "lecon", "title": "Couleurs & Adjectifs essentiels", "sub": "빨간색·파란색·노란색 · 12 couleurs · 15 adjectifs du quotidien", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a13", "href": "exercice5.html", "t": "exercice", "title": "Décris ce que tu vois", "sub": "Photos de Séoul · Décris en coréen · 10 exercices progressifs avec feedback instantané", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a63", "href": "lecon65.html", "t": "lecon", "title": "Décrire quelqu'un", "sub": "Apparence & personnalité · 키가 커요 · 친절해요 · 귀여워요 · adjectif + nom (친절한 사람)", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a64", "href": "exercice26.html", "t": "exercice", "title": "Décris les gens", "sub": "8 questions · Adjectifs d'apparence et de caractère · Forme adjectif + nom · Choix mélangés", "lvl": "a1", "lvlName": "A1 : Débutant"},
@@ -621,7 +621,6 @@
      "Bientôt" au lieu de laisser l'utilisateur tomber sur un 404.
      À chaque page créée, retirer son nom de cette liste. */
   var COMING_SOON = {
-    'lecon-couleurs.html':1,
     /* Curriculum 100 % livré — plus aucune activité en attente.
        Si une nouvelle page est ajoutée à cours.html mais pas encore
        créée, ajoute-la ici sous la forme : 'maPage.html':1, */
