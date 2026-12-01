@@ -1059,7 +1059,7 @@ const LEVELS=[
    desc:'Salutations, chiffres, famille, nourriture, lieux, verbes, tout pour communiquer dans la vie quotidienne coréenne.',
    color:'var(--blue-text)',bg:'rgba(37,99,235,.07)',border:'rgba(37,99,235,.22)',time:'~6h',free:true,
    acts:[
-     {id:'a01',t:'lecon',        group:'Salutations',title:'Salutations & Se présenter',       sub:'안녕하세요 · 저는 …이에요 · 만나서 반가워요, les formules incontournables du quotidien',      dur:'~20 min',xp:15,href:'lecon5.html',    key:'ks_a01'},
+     {id:'a01',t:'lecon',        group:'Salutations',title:'Toutes les salutations coréennes',       sub:'Matin · soir · téléphone · rencontre · séparation · formel vs informel, en 5 petites étapes avec une vérification à chaque fois',      dur:'~13 min',xp:15,href:'etapes.html?l=6.1&k=ks_a01',    key:'ks_a01'},
      {id:'a02',t:'prononciation',title:'Prononciation au micro',           sub:"Pratique tes premiers mots au micro · L'IA évalue ton accent (90% = excellent) · 51 phrases essentielles",  dur:'~10 min',xp:15,href:'prononciation.html', key:'ks_a02'},
      {id:'a03',t:'histoire',     title:'Au café : Première rencontre',   sub:'Ji-woo rencontre Emma · Dialogue naturel complet · 15 expressions du quotidien à retenir',  dur:'~10 min',xp:12,href:'histoire1-bd.html', key:'ks_a03'},
      {id:'a04',t:'anecdote',     title:'La révérence en Corée',          sub:"Angle 15°, 45° ou 90°, saluer selon l'âge et le statut · Les erreurs que font les étrangers", dur:'~5 min', xp:8, href:'anecdote2.html', key:'ks_a04'},
@@ -2015,7 +2015,7 @@ const LEVELS=[
 
 /* ── UTILS ──────────────────────────────────── */
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
-const KEY_ALIAS={'ks_a01':'ks_l5','ks_a05':'ks_l6','ks_a09':'ks_l7','ks_a12':'ks_l8','ks_a14':'ks_l10','ks_a22':'ks_l9','ks_a03':'ks_h1','ks_a15':'ks_h2','ks_a27':'ks_h3','ks_h01':'ks_l1','ks_h04':'ks_l2','ks_h07':'ks_l3','ks_h09':'ks_l4','ks_d30':'ks_jeu11','ks_a45':'ks_jeu12'};
+const KEY_ALIAS={'ks_a05':'ks_l6','ks_a09':'ks_l7','ks_a12':'ks_l8','ks_a14':'ks_l10','ks_a22':'ks_l9','ks_a03':'ks_h1','ks_a15':'ks_h2','ks_a27':'ks_h3','ks_h01':'ks_l1','ks_h04':'ks_l2','ks_h07':'ks_l3','ks_h09':'ks_l4','ks_d30':'ks_jeu11','ks_a45':'ks_jeu12'};
 function isDone(k){const v=ls(k);if(v==='done'||v==='1'||v==='true')return true;const alt=KEY_ALIAS[k];if(alt){const v2=ls(alt);return v2==='done'||v2==='1'||v2==='true';}return false;}
 function count(el,to,ms){
   if(!el||!to)return;

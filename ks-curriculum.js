@@ -27,7 +27,7 @@
     {"key": "ks_h11", "href": "hangeul.html", "t": "flashcards", "title": "Flashcards Hangeul complet", "sub": "40 caractères · Recto-verso · Spaced Repetition · Audio coréen", "lvl": "hangeul", "lvlName": "Hangeul : L'alphabet"},
     {"key": "ks_h12", "href": "jeu2.html", "t": "jeu", "title": "Speed Round Hangeul", "sub": "Lis le plus vite possible · Chronomètre · Bats ton record !", "lvl": "hangeul", "lvlName": "Hangeul : L'alphabet"},
     {"key": "ks_h13", "href": "quiz1.html", "t": "quiz", "title": "Checkpoint Hangeul", "sub": "20 questions · Validation · Badge Hangeul officiel", "lvl": "hangeul", "lvlName": "Hangeul : L'alphabet"},
-    {"key": "ks_a01", "href": "lecon5.html", "t": "lecon", "title": "Salutations & Se présenter", "sub": "안녕하세요 · 저는 …이에요 · 만나서 반가워요, les formules incontournables du quotidien", "lvl": "a1", "lvlName": "A1 : Débutant"},
+    {"key": "ks_a01", "href": "etapes.html?l=6.1&k=ks_a01", "t": "lecon", "title": "Toutes les salutations coréennes", "sub": "Matin · soir · téléphone · rencontre · séparation · formel vs informel, en 5 petites étapes avec une vérification à chaque fois", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a02", "href": "prononciation.html", "t": "prononciation", "title": "Prononciation au micro", "sub": "Pratique tes premiers mots au micro · L'IA évalue ton accent (90% = excellent) · 51 phrases essentielles", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a03", "href": "histoire1-bd.html", "t": "histoire", "title": "Au café : Première rencontre", "sub": "Ji-woo rencontre Emma · Dialogue naturel complet · 15 expressions du quotidien à retenir", "lvl": "a1", "lvlName": "A1 : Débutant"},
     {"key": "ks_a04", "href": "anecdote2.html", "t": "anecdote", "title": "La révérence en Corée", "sub": "Angle 15°, 45° ou 90°, saluer selon l'âge et le statut · Les erreurs que font les étrangers", "lvl": "a1", "lvlName": "A1 : Débutant"},
@@ -559,7 +559,7 @@
   ];
 
   /* Alias de clés (une activité peut avoir été validée sous une ancienne clé) */
-  var KEY_ALIAS = {'ks_a01':'ks_l5','ks_a05':'ks_l6','ks_a09':'ks_l7','ks_a12':'ks_l8','ks_a14':'ks_l10','ks_a22':'ks_l9','ks_a03':'ks_h1','ks_a15':'ks_h2','ks_a27':'ks_h3','ks_h01':'ks_l1','ks_h04':'ks_l2','ks_h07':'ks_l3','ks_h09':'ks_l4','ks_d30':'ks_jeu11','ks_a45':'ks_jeu12'};
+  var KEY_ALIAS = {'ks_a05':'ks_l6','ks_a09':'ks_l7','ks_a12':'ks_l8','ks_a14':'ks_l10','ks_a22':'ks_l9','ks_a03':'ks_h1','ks_a15':'ks_h2','ks_a27':'ks_h3','ks_h01':'ks_l1','ks_h04':'ks_l2','ks_h07':'ks_l3','ks_h09':'ks_l4','ks_d30':'ks_jeu11','ks_a45':'ks_jeu12'};
 
   /* Activités annoncées mais dont la page n'existe pas encore.
      On les expose pour que cours.html / app.html puissent les marquer
