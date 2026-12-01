@@ -78,7 +78,7 @@
        portait le nom le plus vague pour l'outil le plus precis ; elle
        reprend celui qu'elle se donne elle-meme, « Revision
        intelligente ». Les libelles viennent des pages, pas d'ici. */
-    { title:'Pratiquer', items:[
+    { title:'Pratiquer', sub:true, items:[
       ['challenge.html','Défi du jour',IC.bolt],
       ['speaking.html','Speaking Practice',IC.speak],
       ['topik.html','Examen blanc TOPIK',IC.medaille],
@@ -86,6 +86,13 @@
       ['exercice.html','Exercices',IC.check],
       ['revision.html','Révision intelligente',IC.refresh],
       ['ecriture.html','Écriture',IC.pen]
+    ]},
+    { title:'Outils gratuits', sub:true, items:[
+      ['prenom-coreen.html','Ton prénom en coréen',IC.user],
+      ['age-coreen.html','Ton âge coréen',IC.chart],
+      ['nombres-coreen.html','Un nombre en coréen',IC.mix],
+      ['heure-coreen.html','L\u2019heure en coréen',IC.refresh],
+      ['date-coreen.html','La date en coréen',IC.cards]
     ]},
     { title:'Ma progression', grid:true, items:[
       /* Statistiques, Trophées, Records et Album sont devenus les quatre
@@ -159,6 +166,12 @@
     '.ksm-streak svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}',
     '.ksm-streak[hidden]{display:none}',
     '.ksm-streak i{margin-left:auto;font-style:normal;font-weight:600;opacity:.78;white-space:nowrap}',
+    '.ksm-acc{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;font:inherit;text-align:left;padding:6px 10px;margin:0 0 2px;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t3,#465E79)}',
+    '.ksm-acc:hover{background:var(--s2,#F5F7FF);color:var(--gold-text,#806238)}',
+    '.ksm-acc .ksm-n{font-weight:700;letter-spacing:0;text-transform:none;font-size:11px;opacity:.75;margin-left:8px}',
+    '.ksm-acc svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;flex-shrink:0}',
+    '.ksm-acc[aria-expanded=true] svg{transform:rotate(180deg)}',
+    '.ksm-sub[hidden]{display:none}',
     '.ksm-more{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 10px 4px}',
     '.ksm-more a{font-size:12.5px;font-weight:600;color:var(--t3,#465E79);text-decoration:none;padding:5px 0;min-height:24px;display:inline-flex;align-items:center}',
     '.ksm-more a:hover{color:var(--gold-text,#806238);text-decoration:underline}',
@@ -204,7 +217,9 @@
     + '<a class="ksm-streak" id="ksmStreak" href="progression.html" hidden></a>';
   SECTIONS.forEach(function(sec){
     var cls = sec.grid ? 'ksm-tile' : 'ksm-link';
-    html += '<div class="ksm-sec"><div class="ksm-sec-t">'+sec.title+'</div>'
+    html += '<div class="ksm-sec">'
+          + (sec.sub ? '<button type="button" class="ksm-acc" aria-expanded="false"><span>'+sec.title+'<span class="ksm-n">'+sec.items.length+'</span></span>'+svg('<polyline points="6 9 12 15 18 9"/>')+'</button><div class="ksm-sub" hidden>'
+                      : '<div class="ksm-sec-t">'+sec.title+'</div>')
           + (sec.grid ? '<div class="ksm-grid">' : '');
     sec.items.forEach(function(it){
       var on  = (it[0].toLowerCase() === here) ? ' on' : '';
@@ -220,13 +235,13 @@
         html += '<a class="'+cls+on+or+'" href="'+it[0]+'">'+svg(it[2])+'<span>'+it[1]+'</span>'+tag+'</a>';
       }
     });
-    html += (sec.grid ? '</div>' : '') + '</div>';
+    html += (sec.grid ? '</div>' : '') + (sec.sub ? '</div>' : '') + '</div>';
   });
-  html += '<div class="ksm-sec"><div class="ksm-sec-t">Le site</div><div class="ksm-more">';
+  html += '<div class="ksm-sec"><button type="button" class="ksm-acc" aria-expanded="false"><span>Le site<span class="ksm-n">'+SECONDARY.length+'</span></span>'+svg('<polyline points="6 9 12 15 18 9"/>')+'</button><div class="ksm-sub" hidden><div class="ksm-more">';
   SECONDARY.forEach(function(it){
     html += '<a href="'+it[0]+'">'+it[1]+'</a>';
   });
-  html += '</div></div>';
+  html += '</div></div></div>';
   /* Rendu masque par defaut : c'est ksmOutSync() qui l'allume, et seulement
      pour un vrai compte. Un visiteur sans compte ne doit pas lire
      « Se deconnecter » — il n'est connecte a rien. */
@@ -257,6 +272,23 @@
       }
     }
   }
+
+  /* Rubriques repliables : fermées par défaut pour raccourcir le tiroir,
+     sauf celle qui contient la page courante. Le choix est mémorisé. */
+  (function(){
+    var KEY='ks_menu_open', mem={};
+    try{ mem=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){}
+    function reglage(btn,ouvert){ btn.setAttribute('aria-expanded',ouvert?'true':'false'); btn.nextElementSibling.hidden=!ouvert; }
+    Array.prototype.forEach.call(document.querySelectorAll('.ksm-acc'),function(btn){
+      var nom=btn.firstChild.firstChild.textContent, sub=btn.nextElementSibling;
+      var contientCourante=!!sub.querySelector('.on')||Array.prototype.some.call(sub.querySelectorAll('a'),function(a){return (a.getAttribute('href')||'').toLowerCase()===here;});
+      reglage(btn, contientCourante || !!mem[nom]);
+      btn.addEventListener('click',function(){
+        var o=btn.getAttribute('aria-expanded')!=='true'; reglage(btn,o); mem[nom]=o;
+        try{ localStorage.setItem(KEY,JSON.stringify(mem)); }catch(e){}
+      });
+    });
+  })();
 
   var overlay = document.getElementById('ksmOverlay');
   var drawer = document.getElementById('ksmDrawer');
