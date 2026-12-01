@@ -2688,6 +2688,7 @@ function rPdfs(lv){
       }
     });
 
+    unites.forEach(u=>{u.lvl=lv.id;});   /* sert aux tests de fin d'unité (bloc en bas de page) */
     plierUnites(unites);
 
     lvBody.appendChild(rMs(lv,lvDone>=acts.length));
@@ -2830,5 +2831,34 @@ function toggleTheme(){
 </script>
   <script src="ks-menu.js" defer></script>
 <script src="ks-review-prompt.js" defer></script>
+<script>
+/* ── Tests de fin d'unité ────────────────────────────────────────────────
+   Une ligne « Test de fin d'unité » est ajoutée à la fin de chaque unité pour
+   laquelle des questions existent (ks-unit-bank.json, construit à partir des
+   exercices, quiz, jeux et cartes déjà présents : aucune question inventée).
+   Le test est facultatif et ne verrouille rien ; il n'entre pas dans les
+   compteurs « 3/9 » ni dans la progression du parcours. */
+(function testsDeFinDUnite(){
+  function poser(bank){
+    if(typeof _unitesParNiveau==='undefined'||typeof rNode!=='function') return;
+    _unitesParNiveau.forEach(function(unites){
+      unites.forEach(function(u){
+        var k=u.lvl+'|'+u.nom, b=bank[k];
+        if(!b||!b.q||b.q.length<8||!u.rows.length) return;
+        var cle='ks_ut_'+b.s;
+        var fait=false; try{fait=isDone(cle);}catch(e){}
+        var row=rNode({t:'quiz',title:"Test de fin d'unité",sub:"8 questions pour vérifier « "+u.nom+" ». Facultatif, à refaire quand tu veux.",
+                       xp:10,dur:'~3 min',href:'test-unite.html?u='+encodeURIComponent(k),key:cle}, fait?'done':'todo', 'L', 0);
+        row.classList.add('nrow-test');
+        var nn=row.querySelector('.node-num'); if(nn&&!fait) nn.textContent='?';   /* pas de numéro d'étape : le test est facultatif */
+        row.classList.toggle('u-close', u.hdr.getAttribute('aria-expanded')==='false');
+        u.rows[u.rows.length-1].after(row);
+        u.rows.push(row);
+      });
+    });
+  }
+  fetch('ks-unit-bank.json').then(function(r){return r.ok?r.json():null;}).then(function(b){if(b)poser(b);}).catch(function(){});
+})();
+</script>
 </body>
 </html>
