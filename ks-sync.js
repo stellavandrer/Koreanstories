@@ -85,7 +85,7 @@
   var watcher = null;
 
   function pushNow(uid) {
-    if (!uid || SYNCING) return Promise.resolve(false);
+    if (!uid || SYNCING || window.__ksDeleting) return Promise.resolve(false);   /* suppression de compte en cours : on n'écrit plus rien */
     var snap = snapshot();
     var json = JSON.stringify(snap);
     if (json === LAST_PUSHED) return Promise.resolve(false);
@@ -254,7 +254,7 @@
   function pushPublic(uid) {
     var u = auth.currentUser;
     if (!u) return Promise.resolve('no-user');
-    if (!leaderboardOptedIn()) return Promise.resolve('opted-out');
+    if (!leaderboardOptedIn() || window.__ksDeleting) return Promise.resolve('opted-out');
     var snap = publicSnapshot(u);
     return db.collection('leaderboard').doc(uid).set(snap, { merge: true })
       .then(function () { return 'pushed-public'; })

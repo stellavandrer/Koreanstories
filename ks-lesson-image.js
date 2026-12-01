@@ -2,10 +2,8 @@
    ks-lesson-image.js — Bannière illustrée au-dessus de chaque leçon.
    ──────────────────────────────────────────────────────────────────
    Style Busuu / Bunpo : illustrations vectorielles SVG par scène.
-   Source : unDraw.co (1000+ illustrations, MIT licensed, gratuit
-   commercial). Servies via GitHub raw depuis le mirror :
-   https://raw.githubusercontent.com/balazser/undraw-svg-collection/master/svgs/
-   (jsDelivr renvoyait 503 sur ce repo → bannière bloquée sur « Chargement… »).
+   Source : unDraw.co (licence libre, usage commercial autorisé). Les fichiers sont
+   COPIÉS dans img/undraw/ (conformité : aucun appel à un service tiers).
 
    On ne peut pas changer la couleur de la marque (gris #f2f2f2 fixe
    dans ces SVGs publics) mais le rendu est propre et cohérent.
@@ -17,7 +15,7 @@
   'use strict';
 
   /* unDraw via GitHub raw (jsDelivr renvoyait 503 sur ce repo) */
-  var BASE = 'https://raw.githubusercontent.com/balazser/undraw-svg-collection/master/svgs/';
+  var BASE = '/img/undraw/';   /* copiées sur le site : plus d'appel à GitHub à l'affichage */
 
   /* ── Mapping page → nom de fichier unDraw ─────────────────────── */
   var CURATED = {

@@ -928,6 +928,7 @@ window.ksTrOpen=openM; window.ksTrClose=closeM; window.ksTrRefresh=refresh;
 </script>
 
 <!-- Onglet Records -->
+<script src="ks-avatar.js"></script>
 <script>
 (function(){
   function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -1101,7 +1102,7 @@ window.ksTrOpen=openM; window.ksTrClose=closeM; window.ksTrRefresh=refresh;
         params.set('facialHairProbability', '0');
       }
     }
-    return 'https://api.dicebear.com/9.x/personas/svg?' + params.toString();
+    return window.ksDicebear(params);
   }
 
   function escapeHtml(s) {

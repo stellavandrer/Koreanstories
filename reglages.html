@@ -537,6 +537,43 @@
     <p class="rg-note">Ta progression est enregistrée sur cet appareil uniquement. Exporte-la régulièrement pour la sauvegarder ou la transférer sur un autre téléphone / ordinateur.</p>
     <div class="rg-msg" id="rgMsg"></div>
 
+    <!-- MES DONNEES (RGPD : accès, portabilité, effacement) -->
+    <span class="rg-sec-lbl">Mes données</span>
+    <div class="rg-card">
+      <div class="rg-row">
+        <div class="rg-ic" style="color:var(--accent-blue)">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div class="rg-row-body">
+          <div class="rg-row-t">Télécharger mes données</div>
+          <div class="rg-row-s">Un fichier avec tout ce que nous gardons sur toi</div>
+        </div>
+        <div class="rg-act"><button class="rg-btn" id="myDataBtn" onclick="exportMyData()">Télécharger</button></div>
+      </div>
+      <div class="rg-row js-auth-row" style="display:none">
+        <div class="rg-ic" style="color:var(--red-text)">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </div>
+        <div class="rg-row-body">
+          <div class="rg-row-t">Supprimer mon compte</div>
+          <div class="rg-row-s">Efface ton compte et tes données, définitivement</div>
+        </div>
+        <div class="rg-act"><button class="rg-btn danger" onclick="toggleDeleteForm()">Supprimer</button></div>
+      </div>
+      <div class="rg-form" id="delForm">
+        <p class="rg-note" style="margin:0 0 10px">Sont effacés : ton compte, ta progression en ligne, ta ligne au classement. Ta progression sur cet appareil est aussi vidée. Cette action est <strong>irréversible</strong> : pense à télécharger tes données avant.</p>
+        <p class="rg-note" style="margin:0 0 10px">Si tu as un abonnement Premium, résilie-le d'abord depuis le portail de facturation (section Premium plus haut) : supprimer le compte n'arrête pas un abonnement. Les avis que tu as laissés sont anonymes : pour en retirer un, écris-nous.</p>
+        <label class="rg-form-lbl" for="delPwd">Ton mot de passe, pour confirmer</label>
+        <input type="password" id="delPwd" placeholder="••••••••" autocomplete="current-password"/>
+        <div class="rg-form-actions">
+          <button class="rg-btn" onclick="toggleDeleteForm()">Annuler</button>
+          <button class="rg-btn danger" id="delGo" onclick="deleteAccount()">Supprimer définitivement</button>
+        </div>
+        <div class="rg-form-msg" id="delMsg"></div>
+      </div>
+    </div>
+    <p class="rg-note">Tu peux aussi nous écrire à <a href="mailto:contact@koreanstories.fr" style="color:var(--gold-text);font-weight:600">contact@koreanstories.fr</a> pour exercer tes droits (accès, rectification, effacement). Détails : <a href="confidentialite.html" style="color:var(--gold-text);font-weight:600">politique de confidentialité</a>.</p>
+
     <!-- ZONE SENSIBLE -->
     <span class="rg-sec-lbl">Réinitialisation</span>
     <div class="rg-card">
@@ -1096,6 +1133,86 @@
     reader.onerror=function(){ msg('Impossible de lire ce fichier.',false); };
     reader.readAsText(file);
     document.getElementById('rgFile').value='';
+  };
+
+  function fbUser(){ return (typeof firebase!=='undefined' && firebase.auth) ? firebase.auth().currentUser : null; }
+  function setFormMsg(id, kind, text){ var m=document.getElementById(id); if(!m) return; m.className='rg-form-msg '+kind; m.textContent=text; }
+  function fbErrMessage(err){
+    var c=(err && err.code)||'';
+    if(c==='auth/wrong-password'||c==='auth/invalid-credential') return 'Mot de passe incorrect.';
+    if(c==='auth/too-many-requests') return 'Trop de tentatives. Réessaie dans quelques minutes.';
+    if(c==='auth/network-request-failed') return 'Pas de connexion internet.';
+    if(c==='auth/requires-recent-login') return 'Pour ta sécurité, reconnecte-toi puis recommence.';
+    return (err && err.message) ? err.message : 'Une erreur est survenue.';
+  }
+  function reauth(pwd){
+    var u=fbUser();
+    if(!u || !u.email) return Promise.reject({code:'auth/user-not-found'});
+    return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pwd));
+  }
+  /* ── Mes données : télécharger tout ce qui est gardé (appareil + cloud) ── */
+  function stamp(){ return new Date().toISOString().slice(0,10); }
+  function saveJSON(obj, name){
+    var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+  }
+  window.exportMyData=function(){
+    var btn=document.getElementById('myDataBtn'); btn.disabled=true;
+    var out={ app:'Korean Stories', exporte_le:new Date().toISOString(), sur_cet_appareil:{}, compte:null, cloud:null, classement:null };
+    try{
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('ks_')===0) out.sur_cet_appareil[k]=localStorage.getItem(k); }
+    }catch(e){}
+    var u=(typeof firebase!=='undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+    function done(){ btn.disabled=false; saveJSON(out,'korean-stories-mes-donnees-'+stamp()+'.json'); msg('Fichier téléchargé.',true); }
+    if(!u || !firebase.firestore){ done(); return; }
+    out.compte={ adresse_email:u.email||null, identifiant:u.uid, cree_le:(u.metadata&&u.metadata.creationTime)||null, derniere_connexion:(u.metadata&&u.metadata.lastSignInTime)||null };
+    var db=firebase.firestore();
+    Promise.all([
+      db.collection('users').doc(u.uid).get().then(function(d){ out.cloud=d.exists?d.data():null; }).catch(function(){}),
+      db.collection('leaderboard').doc(u.uid).get().then(function(d){ out.classement=d.exists?d.data():null; }).catch(function(){})
+    ]).then(done,done);
+  };
+
+  /* ── Supprimer mon compte ── */
+  window.toggleDeleteForm=function(){
+    var f=document.getElementById('delForm'); f.classList.toggle('on');
+    setFormMsg('delMsg','','');
+    if(f.classList.contains('on')) setTimeout(function(){ document.getElementById('delPwd').focus(); },50);
+  };
+  window.deleteAccount=function(){
+    var u=fbUser();
+    if(!u){ setFormMsg('delMsg','err','Tu dois être connecté·e.'); return; }
+    var pwd=document.getElementById('delPwd').value||'';
+    if(!pwd){ setFormMsg('delMsg','err','Entre ton mot de passe pour confirmer.'); return; }
+    if(!confirm('Supprimer définitivement ton compte et tes données ? Cette action est irréversible.')) return;
+    var go=document.getElementById('delGo'); go.disabled=true;
+    setFormMsg('delMsg','','Suppression en cours…');
+    window.__ksDeleting=true;   /* coupe la synchronisation pour qu'elle ne recrée rien */
+    reauth(pwd).then(function(){
+      var db=firebase.firestore ? firebase.firestore() : null;
+      var jobs=[];
+      if(db){
+        jobs.push(db.collection('leaderboard').doc(u.uid).delete().catch(function(){}));
+        jobs.push(db.collection('users').doc(u.uid).delete());
+      }
+      return Promise.all(jobs);
+    }).then(function(){
+      return u.delete();   /* en dernier : après, plus aucune écriture n'est possible */
+    }).then(function(){
+      try{
+        var rm=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('ks_')===0) rm.push(k); }
+        rm.forEach(function(k){ localStorage.removeItem(k); });
+        sessionStorage.clear();
+      }catch(e){}
+      try{ if(window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ if(k.indexOf('ks-')===0) caches.delete(k); }); }); }catch(e){}
+      setFormMsg('delMsg','ok','Compte supprimé. À bientôt peut-être.');
+      setTimeout(function(){ location.href='index.html'; },1800);
+    }).catch(function(err){
+      window.__ksDeleting=false; go.disabled=false;
+      setFormMsg('delMsg','err', fbErrMessage(err));
+    });
   };
 
   /* ── Reset ── */

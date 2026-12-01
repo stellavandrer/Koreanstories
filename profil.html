@@ -602,6 +602,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-heig
 </div>
 <div class="badge-toast" id="badgeToast"></div>
 
+<script src="ks-avatar.js"></script>
 <script>
 // ═══ AVATAR — DiceBear Personas (illustrations professionnelles) ═══
 // On utilise l'API DiceBear (open source, gratuit, CDN mondial) pour
@@ -613,7 +614,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-heig
 // (https://api.dicebear.com/9.x/personas/svg?...). On expose 6 axes
 // de personnalisation au créateur de personnage.
 
-const DICEBEAR_BASE = 'https://api.dicebear.com/9.x/personas/svg';
 
 /* Toutes les valeurs ci-dessous sont issues du schéma officiel
    https://api.dicebear.com/9.x/personas/schema.json — les valeurs
@@ -667,7 +667,7 @@ function buildAvatarURL(cfg){
   } else {
     params.set('facialHairProbability', '0');
   }
-  return DICEBEAR_BASE + '?' + params.toString();
+  return window.ksDicebear(params);   /* généré dans le navigateur (ks-avatar.js) : aucun appel à un service tiers */
 }
 
 function getInitial(){
