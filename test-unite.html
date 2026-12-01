@@ -52,6 +52,7 @@
     </div>
   </main>
 </div>
+<script src="ks-metrics.js" defer></script>
 <script src="ks.js"></script>
 <script>
 (function(){
@@ -92,6 +93,7 @@
     var total=qs.length, i=0, score=0, rates=[];
     var zone=$('zone');
     function afficher(){
+      try{ if(window.ksMetric) ksMetric('q','test:'+key,i); }catch(e){}
       var it=qs[i], q=it.q;
       var ordreO=shuffle(q.o.map(function(t,k){return {t:t,ok:k===q.a};}));
       barre(i,total);

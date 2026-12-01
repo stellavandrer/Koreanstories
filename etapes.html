@@ -38,6 +38,7 @@
     </div>
   </main>
 </div>
+<script src="ks-metrics.js" defer></script>
 <script src="ks.js"></script>
 <script src="ks-lecture-fr.js"></script>
 <script>
@@ -98,6 +99,7 @@
     }
     function snd(kr){return '<button type="button" class="e-say" data-say="'+esc(kr)+'" aria-label="Écouter '+esc(kr)+'">'+SND+'</button>';}
     function rendre(){
+      try{ if(window.ksMetric&&cur<steps.length) ksMetric('step','etapes:'+(new URLSearchParams(location.search).get('l')||''),cur); }catch(e){}
       barre(); try{sessionStorage.setItem(memo,String(cur));}catch(e){}
       var zone=$('zone');
       if(cur>=steps.length) return fin();

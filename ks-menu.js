@@ -285,6 +285,9 @@
     });
   })();
 
+  /* compteurs anonymes du parcours : ne font rien tant que l'adresse n'est pas renseignée dans ks-metrics.js */
+  if(!window.ksMetric && !document.querySelector('script[src*="ks-metrics.js"]')){ var ms=document.createElement('script'); ms.src='ks-metrics.js'; ms.defer=true; document.body.appendChild(ms); }
+
   var overlay = document.getElementById('ksmOverlay');
   var drawer = document.getElementById('ksmDrawer');
   var menuTriggers = [];
