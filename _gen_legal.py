@@ -154,7 +154,7 @@ LINKS = """
     <a href="cgv.html">CGU et CGV</a>
     <a href="confidentialite.html">Confidentialité</a>
     <a href="cookies.html">Cookies</a>
-    <a href="remboursement.html">Remboursement et rétractation</a>
+    <a href="retractation.html">Rétractation</a>
     <a href="credits.html">Crédits et licences</a>
     <a href="index.html">Accueil</a>
   </nav>
@@ -586,11 +586,11 @@ CGV = """
       <li>pour l'<strong>abonnement mensuel</strong> (service), si tu te rétractes après avoir demandé l'accès immédiat, tu paies seulement la part du service déjà utilisée, proportionnelle au prix (article L221-25) ; une fois le service entièrement exécuté, tu n'as plus de droit de rétractation ;</li>
       <li>pour l'<strong>offre à vie</strong> (contenu numérique fourni sans support matériel), une fois l'accès fourni avec ton accord exprès, tu perds ton droit de rétractation (article L221-28, 13°).</li>
     </ul>
-    <p>Ce consentement est recueilli avant le paiement (case à cocher) puis confirmé par e-mail. Les détails sont sur la page <a href="remboursement.html">Remboursement et rétractation</a>, qui contient aussi le formulaire type de rétractation.</p>
+    <p>Ce consentement est recueilli avant le paiement (case à cocher) puis confirmé par e-mail. Les détails sont sur la page <a href="retractation.html">Rétractation</a>, qui contient aussi le formulaire type de rétractation.</p>
   </div>
 
   <h3>B8. Remboursement</h3>
-  <div class="card"><p>En cas de rétractation valable, tu es remboursé·e au plus tard 14 jours après que nous avons reçu ta décision, avec le même moyen de paiement, sans frais. Même hors rétractation, écris-nous en cas de paiement en double, de problème technique grave ou d'erreur : nous étudions chaque demande de bonne foi. Voir <a href="remboursement.html">Remboursement et rétractation</a>.</p></div>
+  <div class="card"><p>En cas de rétractation valable, tu es remboursé·e au plus tard 14 jours après que nous avons reçu ta décision, avec le même moyen de paiement, sans frais. Même hors rétractation, écris-nous en cas de paiement en double, de problème technique grave ou d'erreur : nous étudions chaque demande de bonne foi. Voir <a href="retractation.html">Rétractation</a>.</p></div>
 
   <h3 id="b9">B9. Garantie légale de conformité</h3>
   <div class="box">
@@ -697,7 +697,7 @@ RETRACTATION = """
       <label class="fld"><span>Date de la commande (facultatif)</span><input id="r-date" name="date" type="date"></label>
       <label class="fld"><span>Message (facultatif)</span><textarea id="r-msg" name="message" rows="3" maxlength="800"></textarea></label>
       <div class="hp" aria-hidden="true"><label>Ne pas remplir <input id="r-hp" name="site" tabindex="-1" autocomplete="off"></label></div>
-      <p style="font-size:.85rem;color:var(--tx-muted)">En envoyant ce formulaire, je notifie ma rétractation du contrat. Tu recevras immédiatement un accusé de réception par e-mail. Voir <a href="remboursement.html">Remboursement et rétractation</a> et la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+      <p style="font-size:.85rem;color:var(--tx-muted)">En envoyant ce formulaire, je notifie ma rétractation du contrat. Tu recevras immédiatement un accusé de réception par e-mail. Voir <a href="retractation.html">Rétractation</a> et la <a href="confidentialite.html">politique de confidentialité</a>.</p>
       <p><button type="submit" class="btn-p" id="r-send">Je me rétracte</button></p>
     </form>
     <div id="r-ok" class="ok" role="status" tabindex="-1" hidden></div>
