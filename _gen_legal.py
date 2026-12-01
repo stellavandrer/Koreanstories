@@ -405,7 +405,7 @@ CONFIDENTIALITE = """
         <tr><td><strong>Achat Premium</strong> : e-mail, offre, date, montant, identifiant Stripe, clé de licence, statut</td><td>Te livrer l'accès, te facturer, gérer ton abonnement</td><td>Contrat ; obligation légale (comptabilité)</td><td>10 ans pour les pièces comptables ; clé et statut le temps de l'accès</td></tr>
         <tr><td><strong>Demande de rétractation ou message</strong> : nom, e-mail, contenu</td><td>Traiter ta demande, te répondre</td><td>Contrat ; obligation légale ; intérêt légitime</td><td>Le temps du traitement puis 3 ans maximum</td></tr>
         <tr><td><strong>Données techniques</strong> : adresse IP, date, page demandée</td><td>Servir le site et le protéger</td><td>Intérêt légitime</td><td>Selon l'hébergeur et nos prestataires (journaux courts). L'éditeur n'y a pas accès</td></tr>
-        <tr><td><strong>Mesure d'audience</strong> (facultative) : pages vues, pays, navigateur, sans cookie</td><td>Savoir quelles pages améliorer</td><td>Consentement</td><td>Selon Cloudflare ; rien n'est collecté sans ton accord</td></tr>
+        <tr><td><strong>Mesure d'audience</strong> (facultative) : pages vues, pays, navigateur, et passage aux étapes des leçons (compteurs sans identifiant), sans cookie</td><td>Savoir quelles pages améliorer</td><td>Consentement</td><td>Selon Cloudflare ; rien n'est collecté sans ton accord</td></tr>
       </tbody>
     </table>
     </div>

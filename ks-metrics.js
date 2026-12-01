@@ -6,7 +6,7 @@
    À activer : déployer metrics-worker/ (voir son LISEZ-MOI), puis coller son adresse ici. */
 (function () {
   'use strict';
-  var ENDPOINT = '';
+  var ENDPOINT = 'https://ks-metrics.delicate-voice-1d19.workers.dev/m';
   function autorise() {
     try { return !!ENDPOINT && window.KSCookieConsent && KSCookieConsent.hasAudience(); } catch (e) { return false; }
   }
