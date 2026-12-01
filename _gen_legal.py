@@ -341,12 +341,14 @@ CREDITS = """
   <h2 id="images">2. Images et photographies</h2>
   <div class="card">
     <p><strong>Wikimedia Commons.</strong> Les articles du blog illustrent des lieux et des objets avec des images de Wikimedia Commons, publiées sous licences Creative Commons ou dans le domaine public. Chaque image est créditée sous sa légende, avec un lien vers sa page d'origine qui indique l'auteur et la licence. Les images sont copiées sur ce site : elles ne sont pas chargées depuis les serveurs de Wikimedia.</p>
+    <p><strong>Avatars.</strong> Les avatars du profil sont générés dans ton navigateur avec la bibliothèque DiceBear (licence MIT) et le style « Personas » de Draftbot (licence Creative Commons BY 4.0, <a href="https://www.dicebear.com/styles/personas/" rel="noopener">source</a>). Aucune donnée n'est envoyée à DiceBear.</p>
+    <p><strong>unDraw.</strong> Les petites illustrations vectorielles des bannières de leçons viennent d'unDraw (licence libre, usage commercial autorisé, sans obligation de mention). Les fichiers sont copiés sur ce site.</p>
     <p><strong>Unsplash.</strong> Les photographies des pages « 한국 소식 » viennent d'Unsplash, sous licence Unsplash (usage libre, y compris commercial). Le photographe est cité sous chaque image.</p>
   </div>
 
   <h2 id="ia">3. Illustrations générées avec l'IA</h2>
   <div class="card">
-    <p>Une partie des illustrations du site (notamment les images qui accompagnent le vocabulaire) est produite avec l'aide d'outils d'intelligence artificielle générative, puis sélectionnée et retravaillée par l'éditeur. Ces images représentent des objets et des scènes de la vie courante, jamais des personnes réelles. Le statut de droit d'auteur de telles images étant encore débattu, l'éditeur ne revendique sur elles que ce que la loi lui reconnaît.</p>
+    <p>Une partie des illustrations du site est produite avec l'aide d'outils d'intelligence artificielle générative, puis sélectionnée et relue par l'éditeur : les planches des histoires en BD (Mina, Joon et les autres personnages sont fictifs), les images qui accompagnent le vocabulaire et les illustrations des histoires-textes. Ces images représentent des scènes et des personnages imaginaires, jamais des personnes réelles. Le statut de droit d'auteur de telles images étant encore débattu, l'éditeur ne revendique sur elles que ce que la loi lui reconnaît.</p>
   </div>
 
   <h2 id="voix">4. Voix de synthèse</h2>
