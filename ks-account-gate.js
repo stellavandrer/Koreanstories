@@ -64,6 +64,8 @@
     'nombres-coreen.html': 1,
     'heure-coreen.html': 1,
     'date-coreen.html': 1,
+    /* Extraits des 42 histoires (2026-12-01) : pages publiques generees par _gen_extraits.py, pour etre trouvees. */
+    'histoire1-extrait.html': 1, 'histoire2-extrait.html': 1, 'histoire3-extrait.html': 1, 'histoire4-extrait.html': 1, 'histoire5-extrait.html': 1, 'histoire6-extrait.html': 1, 'histoire7-extrait.html': 1, 'histoire8-extrait.html': 1, 'histoire9-extrait.html': 1, 'histoire10-extrait.html': 1, 'histoire11-extrait.html': 1, 'histoire12-extrait.html': 1, 'histoire13-extrait.html': 1, 'histoire14-extrait.html': 1, 'histoire15-extrait.html': 1, 'histoire16-extrait.html': 1, 'histoire17-extrait.html': 1, 'histoire18-extrait.html': 1, 'histoire19-extrait.html': 1, 'histoire20-extrait.html': 1, 'histoire21-extrait.html': 1, 'histoire22-extrait.html': 1, 'histoire23-extrait.html': 1, 'histoire24-extrait.html': 1, 'histoire25-extrait.html': 1, 'histoire26-extrait.html': 1, 'histoire27-extrait.html': 1, 'histoire28-extrait.html': 1, 'histoire29-extrait.html': 1, 'histoire30-extrait.html': 1, 'histoire31-extrait.html': 1, 'histoire32-extrait.html': 1, 'histoire33-extrait.html': 1, 'histoire34-extrait.html': 1, 'histoire35-extrait.html': 1, 'histoire36-extrait.html': 1, 'histoire37-extrait.html': 1, 'histoire38-extrait.html': 1, 'histoire39-extrait.html': 1, 'histoire40-extrait.html': 1, 'histoire41-extrait.html': 1, 'histoire42-extrait.html': 1, 'histoires-extraits.html': 1,
 
     /* Le vocabulaire par theme et son index (2026-11-03). Meme raison
        que la grammaire et les conjugaisons : tout le vocabulaire thematique
