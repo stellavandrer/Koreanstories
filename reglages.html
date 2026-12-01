@@ -302,6 +302,38 @@
     </div>
     <p class="rg-note" id="nlNote">Pas de spam, désabonnement en un clic. Adresse conservée via notre prestataire d'e-mail (Resend), voir la <a href="confidentialite.html#donnees" style="color:var(--gold-text);text-decoration:none;font-weight:600">politique de confidentialité</a>.</p>
 
+    <!-- RÉCAPITULATIF HEBDOMADAIRE (caché tant que le Worker n'est pas activé : voir recap-worker/LISEZ-MOI.md) -->
+    <div id="recapBlock" style="display:none">
+    <span class="rg-sec-lbl">Récapitulatif</span>
+    <div class="rg-card">
+      <div class="rg-row">
+        <div class="rg-ic" style="color:var(--gold-text)">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="rg-row-body">
+          <div class="rg-row-t">Récapitulatif de ma semaine</div>
+          <div class="rg-row-s" id="recapSub">Chaque lundi par e-mail : activités, minutes, XP et série de la semaine passée</div>
+        </div>
+        <div class="rg-act"><button class="rg-switch" id="recapSwitch" aria-label="Récapitulatif hebdomadaire"></button></div>
+      </div>
+    </div>
+    <p class="rg-note">Facultatif. En l'activant, tu acceptes que ton adresse e-mail, ton prénom et ces quatre chiffres soient transmis à notre prestataire d'envoi (Resend) pour t'écrire une fois par semaine. Désinscription en un clic dans chaque e-mail, ou ici.</p>
+    </div>
+    <script src="ks-recap.js"></script>
+    <script>
+    (function(){
+      var R=window.ksRecap, b=document.getElementById('recapBlock'), sw=document.getElementById('recapSwitch');
+      if(!R||!R.disponible()) return;
+      var u=null; try{u=JSON.parse(localStorage.getItem('ks_user')||'null');}catch(e){}
+      if(!u||!u.email) return;
+      b.style.display='block'; sw.classList.toggle('on',R.actif());
+      sw.onclick=function(){ sw.disabled=true;
+        var p=R.actif()?R.desactiver():R.activer();
+        Promise.resolve(p).then(function(){},function(){ alert("Impossible pour l'instant, réessaie plus tard."); }).then(function(){ sw.classList.toggle('on',R.actif()); sw.disabled=false; });
+      };
+    })();
+    </script>
+
     <!-- APPARENCE -->
     <span class="rg-sec-lbl">Apparence</span>
     <div class="rg-card">
