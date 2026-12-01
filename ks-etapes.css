@@ -1,0 +1,92 @@
+/* ks-etapes.css : habillage de etapes.html (leçon en étapes) et test-unite.html (test de fin d'unité).
+   Même langage que les planches de BD : papier crème, encre marine, or, traits francs de 2,5 px, ombre dure.
+   Pas de vert, pas de pastilles, pas de dégradés : le bon et le mauvais se distinguent par le signe (✓ / ✗) et le trait,
+   jamais par la seule couleur. */
+:root{
+  --e-paper:#F6F0E2; --e-card:#FFFDF8; --e-ink:#0F1B2D; --e-soft:#3B4F66; --e-gold:#B8924E; --e-gold-text:#71582B;
+  --e-gold-hi:#EBC866; --e-tint:#FBEFCF; --e-shadow:4px 4px 0 rgba(15,27,45,.22); --e-line:rgba(15,27,45,.18);
+}
+[data-theme="dark"]{
+  --e-paper:#0F1B2D; --e-card:#16263D; --e-ink:#F3EBDB; --e-soft:#B7C3D3; --e-gold:#D5BA8A; --e-gold-text:#D5BA8A;
+  --e-gold-hi:#EBC866; --e-tint:#22395A; --e-shadow:4px 4px 0 rgba(0,0,0,.45); --e-line:rgba(243,235,219,.22);
+}
+body.e-page{background:var(--e-paper);color:var(--e-ink);font-family:"Spectral",Georgia,serif;line-height:1.55;
+  background-image:radial-gradient(rgba(15,27,45,.06) 1px,transparent 1.3px);background-size:7px 7px}
+[data-theme="dark"] body.e-page{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px)}
+.e-wrap{max-width:720px;margin:0 auto;padding:22px 16px 90px}
+
+.e-kicker{font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--e-gold-text);margin:0 0 10px}
+.e-title{font:800 clamp(28px,7vw,40px)/1.08 "Playfair Display",Georgia,serif;margin:0 0 8px;color:var(--e-ink)}
+.e-sub{font:italic 500 17px/1.4 Spectral,Georgia,serif;color:var(--e-gold-text);margin:0 0 18px}
+
+/* progression : une case par étape, comme les cases d'une planche */
+.e-prog{display:flex;gap:5px;margin:0 0 8px}
+.e-seg{flex:1;height:10px;border:2px solid var(--e-ink);background:transparent}
+.e-seg.on{background:var(--e-ink)}.e-seg.cur{background:var(--e-gold-hi)}
+.e-label{font:600 13px/1.4 Inter,system-ui,sans-serif;color:var(--e-soft);margin:0 0 18px}
+
+.e-card{background:var(--e-card);border:2.5px solid var(--e-ink);border-radius:6px;box-shadow:var(--e-shadow);padding:18px 18px 8px;margin:0 0 22px}
+.e-card h2{font:800 22px/1.2 "Playfair Display",Georgia,serif;margin:0 0 6px;color:var(--e-ink)}
+.e-intro{font-size:17px;color:var(--e-soft);margin:0 0 16px}
+
+/* mots : le coréen est le héros, grand ; lecture en dessous, sens à droite */
+.e-row{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:14px 0;border-top:1.5px solid var(--e-line)}
+.e-row:first-of-type{border-top:0}
+.e-kr{font:800 clamp(24px,6.4vw,30px)/1.15 "Noto Sans KR",sans-serif;color:var(--e-ink);word-break:keep-all}
+.e-read{font:italic 500 14px/1.3 Spectral,Georgia,serif;color:var(--e-gold-text)}
+.e-fr{font:500 17px/1.35 Spectral,Georgia,serif;color:var(--e-ink)}
+.e-say{grid-row:1 / span 3;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--e-ink);background:var(--e-paper);color:var(--e-ink);
+  display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .12s,background .15s}
+.e-say svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.e-say:hover{background:var(--e-tint)}.e-say:active{transform:translate(2px,2px)}
+.e-say:focus-visible,.e-opt:focus-visible,.e-btn:focus-visible{outline:3px solid var(--e-gold);outline-offset:3px}
+
+.e-rule{padding:14px 0;border-top:1.5px solid var(--e-line)}.e-rule:first-of-type{border-top:0}
+.e-rule b{display:block;font:800 17px/1.3 Inter,system-ui,sans-serif;margin-bottom:4px}
+.e-rule p{margin:4px 0;font-size:17px}
+.e-rule .e-kr{font-size:22px;display:block;margin-top:6px}
+.e-tip{margin:6px 0 14px;padding:12px 14px;background:var(--e-tint);border-left:5px solid var(--e-gold);font-size:16px;line-height:1.5}
+.e-ex{padding:14px 0;border-top:1.5px solid var(--e-line)}.e-ex:first-of-type{border-top:0}
+.e-ex .e-kr{font-size:22px;display:block}
+
+/* vérification */
+.e-check{border:2.5px dashed var(--e-ink);border-radius:6px;padding:16px 16px 6px;margin:0 0 22px}
+.e-check h3{font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--e-gold-text);margin:0 0 14px}
+.e-q{margin:0 0 20px}
+.e-qc{font:800 26px/1.2 "Noto Sans KR",sans-serif;margin:0 0 4px}
+.e-qp{font:700 18px/1.4 Spectral,Georgia,serif;margin:0 0 12px}
+.e-opts{display:grid;gap:9px}
+.e-opt{display:flex;gap:10px;align-items:baseline;text-align:left;width:100%;min-height:50px;padding:12px 14px;border:2.5px solid var(--e-ink);border-radius:6px;
+  background:var(--e-card);color:var(--e-ink);font:600 17px/1.35 Spectral,Georgia,serif;cursor:pointer;transition:transform .1s,background .15s}
+.e-opt:hover:not(:disabled){background:var(--e-tint)}.e-opt:active:not(:disabled){transform:translate(2px,2px)}
+.e-opt:disabled{cursor:default}
+.e-opt.ok{background:var(--e-gold-hi);color:#0F1B2D;font-weight:800}
+.e-opt.ok::before{content:"✓";font-weight:900}
+.e-opt.ko{border-style:dashed;text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
+.e-opt.ko::before{content:"✗";font-weight:900;text-decoration:none;display:inline-block}
+.e-fb{margin:8px 0 0;font:500 15px/1.45 Spectral,Georgia,serif;color:var(--e-soft);min-height:1.3em}
+
+/* boutons */
+.e-nav{display:flex;gap:12px;margin:8px 0 0}
+.e-btn{flex:1;min-height:52px;padding:0 20px;border:2.5px solid var(--e-ink);border-radius:6px;background:var(--e-ink);color:var(--e-paper);
+  font:800 16px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--e-gold);transition:transform .1s,box-shadow .1s;text-align:center;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.e-btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--e-gold)}
+.e-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.e-btn.alt{background:transparent;color:var(--e-ink);box-shadow:none;flex:0 0 auto}
+.e-btn.alt:active{transform:translate(2px,2px)}
+[data-theme="dark"] .e-btn{background:var(--e-gold-hi);color:#0F1B2D;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+
+/* résultat */
+.e-score{text-align:center;padding:10px 0 6px}
+.e-score .e-big{font:800 clamp(56px,16vw,84px)/1 "Playfair Display",Georgia,serif;color:var(--e-ink)}
+.e-score .e-msg{font:italic 600 21px/1.35 Spectral,Georgia,serif;color:var(--e-gold-text);margin:6px 0 4px}
+.e-list h2{font:800 18px/1.2 "Playfair Display",Georgia,serif;margin:22px 0 8px}
+.e-err{border:2px solid var(--e-ink);border-radius:6px;padding:12px 14px;margin:0 0 10px;background:var(--e-card);font-size:16px;line-height:1.45}
+.e-err b{background:var(--e-gold-hi);color:#0F1B2D;padding:0 4px}
+.e-link{display:block;padding:14px;border:2.5px solid var(--e-ink);border-radius:6px;margin:0 0 10px;color:var(--e-ink);text-decoration:none;font:600 17px/1.3 Spectral,Georgia,serif;background:var(--e-card)}
+.e-link:hover{background:var(--e-tint)}
+.e-note{font:500 15px/1.5 Spectral,Georgia,serif;color:var(--e-soft);margin:26px 0 0}
+.e-rev{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--e-gold-text);margin-left:8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -11,50 +11,15 @@
 <link rel="canonical" href="https://koreanstories.fr/test-unite.html"/>
 <meta name="description" content="Un court test de 8 questions pour vérifier ce que tu as appris dans une unité du parcours."/>
   <link rel="stylesheet" href="design.css">
-  <style>
-    body{font-family:'Segoe UI',system-ui,sans-serif;margin:0;background:var(--bg);color:var(--tx)}
-    h1{color:var(--t);margin:0 0 .4rem;font-size:1.35rem}
-    .pill{display:inline-block;background:rgba(22,163,74,.12);color:var(--green-text);border-radius:20px;padding:.2rem .7rem;font-size:.82rem;font-weight:600}
-    .xp-badge{background:rgba(22,163,74,.12);color:var(--green-text);padding:.15rem .5rem;border-radius:8px;font-size:.8rem;font-weight:700}
-    .prog-bar{height:6px;background:var(--bd);border-radius:6px;margin:1rem 0}
-    .prog-fill{height:100%;background:#16A34A;border-radius:6px;transition:width .4s;width:0}
-    .q-card{background:var(--surf);border:1px solid var(--bd);border-radius:16px;padding:1.4rem;margin:.8rem 0}
-    .q-num{font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--tx-muted);letter-spacing:.06em;margin-bottom:.4rem}
-    .q-rev{display:inline-block;margin-left:.5rem;padding:.05rem .5rem;border-radius:20px;background:rgba(184,146,78,.18);color:var(--gold-text,#71582B);font-size:.7rem;letter-spacing:0;text-transform:none}
-    .q-prompt{font-size:1.05rem;font-weight:600;color:var(--t);margin:.4rem 0 .3rem;line-height:1.5}
-    .q-context{background:rgba(22,163,74,.06);border-radius:8px;padding:.6rem .8rem;font-size:1.15rem;font-weight:700;color:var(--t);margin:.4rem 0 .8rem;border-left:3px solid #16A34A}
-    .opts{display:flex;flex-direction:column;gap:.5rem}
-    .opt{padding:.8rem .9rem;min-height:48px;border:1.5px solid var(--bd);border-radius:10px;cursor:pointer;font-size:1rem;background:var(--bg);text-align:left;color:var(--t);transition:border-color .15s}
-    .opt:hover:not(:disabled),.opt:focus-visible{border-color:#16A34A}
-    .opt.ok{border-color:#16A34A;background:rgba(22,163,74,.1);color:var(--green-text);font-weight:600}
-    .opt.ko{border-color:var(--red-text);background:rgba(239,68,68,.08);color:var(--red-text)}
-    .feedback{margin-top:.7rem;padding:.6rem .8rem;border-radius:8px;font-size:.9rem;display:none;line-height:1.45}
-    .feedback.show{display:block}
-    .feedback.ok{background:rgba(22,163,74,.1);color:var(--green-text)}
-    .feedback.ko{background:rgba(239,68,68,.08);color:var(--red-text)}
-    .btn-next,.btn-done,.btn-alt{display:block;width:100%;padding:.9rem;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:.8rem;text-align:center;text-decoration:none;box-sizing:border-box}
-    .btn-next,.btn-done{background:#16A34A;color:#0D1823}
-    .btn-alt{background:transparent;border:1.5px solid var(--bd);color:var(--t)}
-    .btn-next{display:none}.btn-next.show{display:block}
-    .score-panel{text-align:center;padding:1.2rem 0}
-    .score-big{font-size:3rem;font-weight:800;color:var(--green-text)}
-    .score-msg{font-size:1.1rem;font-weight:600;color:var(--t);margin:.4rem 0}
-    .score-sub{font-size:.9rem;color:var(--tx-muted);margin-bottom:1rem;line-height:1.5}
-    .erreurs{text-align:left;margin:1rem 0}
-    .erreurs h2,.revoir h2{font-size:1rem;margin:0 0 .5rem;color:var(--t)}
-    .err{border:1px solid var(--bd);border-radius:12px;padding:.7rem .9rem;margin:.5rem 0;background:var(--surf);font-size:.92rem;line-height:1.45}
-    .err b{color:var(--green-text)}
-    .revoir{text-align:left;margin:1rem 0}
-    .revoir a{display:block;padding:.7rem .9rem;border:1.5px solid var(--bd);border-radius:10px;margin:.4rem 0;text-decoration:none;color:var(--t);min-height:44px;box-sizing:border-box}
-    .note{font-size:.8rem;color:var(--tx-muted);line-height:1.5;margin-top:1rem}
-    [hidden]{display:none!important}
-  </style>
+  <link rel="stylesheet" href="ks-etapes.css">
+<link rel="preload" href="fonts/ks-fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts.css"/></noscript>
+<link rel="preload" href="fonts/ks-fonts-kr.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts-kr.css"/></noscript>
 <style>.bnav{padding-left:2px;padding-right:2px}.bni{padding:6px 4px;min-width:0}.bni span{font-size:8px;letter-spacing:.02em}</style>
 <link rel="icon" type="image/png" href="Logo/Logo - KoreanStories_logo_4x4_bleu.png"/>
 <link rel="apple-touch-icon" href="Logo/Logo - KoreanStories_logo_4x4_bleu.png"/>
 <script defer src="ks-boot-sync.js"></script>
 </head>
-<body>
+<body class="e-page">
   <nav class="bar">
     <button class="back-btn" aria-label="Retour au parcours" onclick="location.href='cours.html'">←</button>
     <span class="bar-title">Test de fin d'unité</span>
@@ -62,26 +27,28 @@
   </nav>
 <div class="shell">
   <main class="main">
-    <div style="padding:1rem;max-width:720px;margin:0 auto">
-      <h1 id="titre">Test de fin d'unité</h1>
-      <span class="pill" id="pill">8 questions</span>
-      <p id="intro" style="color:var(--tx-muted);font-size:.9rem;margin:.5rem 0">Chargement…</p>
-      <div class="prog-bar" aria-hidden="true"><div class="prog-fill" id="progFill"></div></div>
-      <p id="progLabel" style="font-size:.8rem;color:var(--tx-muted);text-align:right;margin-top:-.4rem" aria-live="polite"></p>
+    <div class="e-wrap">
+      <p class="e-kicker" id="pill">Test de fin d'unité</p>
+      <h1 class="e-title" id="titre">Test</h1>
+      <p class="e-sub" id="intro">Chargement…</p>
+      <div class="e-prog" id="prog" aria-hidden="true"></div>
+      <p class="e-label" id="progLabel" aria-live="polite"></p>
 
       <div id="zone"></div>
 
-      <div class="score-panel" id="scorePanel" hidden>
-        <div class="score-big" id="scoreBig"></div>
-        <div class="score-msg" id="scoreMsg"></div>
-        <div class="score-sub" id="scoreSub"></div>
-        <div class="erreurs" id="erreurs" hidden></div>
-        <div class="revoir" id="revoir" hidden></div>
-        <button class="btn-done" id="doneBtn" type="button" hidden></button>
-        <button class="btn-alt" id="retryBtn" type="button" hidden>Réessayer avec d'autres questions</button>
-        <a class="btn-alt" href="cours.html">Retour au parcours</a>
+      <div class="e-score" id="scorePanel" hidden>
+        <div class="e-big" id="scoreBig"></div>
+        <div class="e-msg" id="scoreMsg"></div>
+        <p class="e-intro" id="scoreSub"></p>
+        <div class="e-list" id="erreurs" hidden></div>
+        <div class="e-list" id="revoir" hidden></div>
+        <div class="e-nav" style="flex-direction:column">
+          <button class="e-btn" id="doneBtn" type="button" hidden></button>
+          <button class="e-btn alt" id="retryBtn" type="button" hidden>Réessayer avec d'autres questions</button>
+          <a class="e-btn alt" href="cours.html">Retour au parcours</a>
+        </div>
       </div>
-      <p class="note">Ce test reprend des questions des exercices de l'unité, avec, quand il y en a, deux questions d'une unité précédente : se tester, puis revoir ce qui a été vu plus tôt, aide à retenir plus longtemps. Tu peux le refaire autant de fois que tu veux.</p>
+      <p class="e-note">Ce test reprend des questions des exercices de l'unité, avec, quand il y en a, deux questions d'une unité précédente : se tester, puis revoir ce qui a été vu plus tôt, aide à retenir plus longtemps. Tu peux le refaire autant de fois que tu veux.</p>
     </div>
   </main>
 </div>
@@ -94,8 +61,9 @@
   var $=function(id){return document.getElementById(id);};
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function barre(i,total){var h='';for(var k=0;k<total;k++)h+='<span class="e-seg '+(k<i?'on':k===i?'cur':'')+'"></span>';$('prog').innerHTML=h;if(i<total)$('progLabel').textContent='Question '+(i+1)+' sur '+total;}
   function fail(msg){$('intro').textContent=msg;$('pill').hidden=true;$('progLabel').textContent='';
-    $('zone').innerHTML='<a class="btn-alt" href="cours.html">Retour au parcours</a>';}
+    $('zone').innerHTML='<a class="e-btn alt" href="cours.html">Retour au parcours</a>';}
 
   fetch('ks-unit-bank.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(bank){
     var unit=bank[key];
@@ -118,7 +86,7 @@
   function demarrer(bank,unit){
     $('titre').textContent='Test : '+unit.u;
     $('intro').textContent='Niveau '+unit.l+'. Réponds aux '+N+' questions, une à la fois. Il faut '+PASS+' bonnes réponses pour valider l’unité.';
-    $('pill').textContent=N+' questions · environ 3 min';
+    $('pill').textContent='Test de fin d\u2019unité · '+N+' questions · environ 3 min';
     var qs=tirage(bank,unit);
     if(qs.length<4){fail("Pas assez de questions pour cette unité.");return;}
     var total=qs.length, i=0, score=0, rates=[];
@@ -126,31 +94,30 @@
     function afficher(){
       var it=qs[i], q=it.q;
       var ordreO=shuffle(q.o.map(function(t,k){return {t:t,ok:k===q.a};}));
-      $('progFill').style.width=Math.round(i/total*100)+'%';
-      $('progLabel').textContent=(i+1)+' / '+total;
-      var h='<div class="q-card"><div class="q-num">Question '+(i+1)+' / '+total+(it.rev?'<span class="q-rev">révision d’une unité précédente</span>':'')+'</div>';
-      if(q.c) h+='<div class="q-context" lang="ko">'+esc(q.c)+'</div>';
-      h+='<p class="q-prompt">'+esc(q.q)+'</p><div class="opts" role="group" aria-label="Réponses">';
-      ordreO.forEach(function(o,k){h+='<button type="button" class="opt" lang="ko" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>';});
-      h+='</div><div class="feedback" id="fb" aria-live="polite"></div>';
-      h+='<button type="button" class="btn-next" id="nb">'+(i===total-1?'Voir mon résultat →':'Question suivante →')+'</button></div>';
+      barre(i,total);
+      var h='<div class="e-card"><p class="e-kicker" style="margin-bottom:12px">Question '+(i+1)+' sur '+total+(it.rev?'<span class="e-rev">révision d’une unité précédente</span>':'')+'</p>';
+      if(q.c) h+='<div class="e-qc" lang="ko">'+esc(q.c)+'</div>';
+      h+='<p class="e-qp">'+esc(q.q)+'</p><div class="e-opts" role="group" aria-label="Réponses">';
+      ordreO.forEach(function(o,k){h+='<button type="button" class="e-opt" lang="ko" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>';});
+      h+='</div><p class="e-fb" id="fb" aria-live="polite"></p>';
+      h+='</div><div class="e-nav"><button type="button" class="e-btn" id="nb" hidden>'+(i===total-1?'Voir mon résultat':'Question suivante')+'</button></div>';
       zone.innerHTML=h;
-      var opts=zone.querySelectorAll('.opt'), fb=$('fb'), nb=$('nb');
+      var opts=zone.querySelectorAll('.e-opt'), fb=$('fb'), nb=$('nb');
       Array.prototype.forEach.call(opts,function(b){
         b.addEventListener('click',function(){
           var ok=b.getAttribute('data-ok')==='1';
           Array.prototype.forEach.call(opts,function(o){o.disabled=true;if(o.getAttribute('data-ok')==='1')o.classList.add('ok');});
           if(ok)score++; else{b.classList.add('ko');rates.push({q:q,choisi:b.textContent});}
-          fb.className='feedback show '+(ok?'ok':'ko');
+          
           var bonne=q.o[q.a];
           fb.innerHTML=(ok?'Bonne réponse.':'Pas tout à fait. La bonne réponse : <b lang="ko">'+esc(bonne)+'</b>.')+(q.e?' '+esc(q.e):'');
-          nb.classList.add('show');nb.focus();
+          nb.hidden=false;nb.focus();
         });
       });
       nb.addEventListener('click',function(){i++;if(i<total)afficher();else resultat();});
     }
     function resultat(){
-      zone.innerHTML='';$('progFill').style.width='100%';$('progLabel').textContent='';
+      zone.innerHTML='';barre(total,total);$('progLabel').textContent='';
       var p=$('scorePanel');p.hidden=false;
       $('scoreBig').textContent=score+'/'+total;
       var reussi=score>=Math.min(PASS,total), parfait=score===total;
@@ -158,12 +125,12 @@
       $('scoreSub').textContent=reussi?'Ce que tu as appris est bien en place. Les questions ratées sont à relire ci-dessous.':'Relis les leçons de l’unité (ci-dessous), puis réessaie : le test tire d’autres questions à chaque fois.';
       if(rates.length){
         var h='<h2>À retenir</h2>';
-        rates.forEach(function(r){h+='<div class="err">'+(r.q.c?'<span lang="ko">'+esc(r.q.c)+'</span> — ':'')+esc(r.q.q)+'<br>Bonne réponse : <b lang="ko">'+esc(r.q.o[r.q.a])+'</b>'+(r.q.e?'<br><small>'+esc(r.q.e)+'</small>':'')+'</div>';});
+        rates.forEach(function(r){h+='<div class="e-err">'+(r.q.c?'<span lang="ko">'+esc(r.q.c)+'</span> — ':'')+esc(r.q.q)+'<br>Bonne réponse : <b lang="ko">'+esc(r.q.o[r.q.a])+'</b>'+(r.q.e?'<br><small>'+esc(r.q.e)+'</small>':'')+'</div>';});
         $('erreurs').innerHTML=h.replace(/— /g,'· ');$('erreurs').hidden=false;
       }
       if(!reussi&&unit.r&&unit.r.length){
         var r='<h2>À revoir</h2>';
-        unit.r.forEach(function(x){r+='<a href="'+esc(x.h)+'">'+esc(x.t)+'</a>';});
+        unit.r.forEach(function(x){r+='<a class="e-link" href="'+esc(x.h)+'">'+esc(x.t)+'</a>';});
         $('revoir').innerHTML=r;$('revoir').hidden=false;
       }
       var ukey='ks_ut_'+unit.s, deja=(typeof ksIsDone==='function')&&ksIsDone(ukey);

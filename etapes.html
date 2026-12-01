@@ -11,59 +11,15 @@
 <link rel="canonical" href="https://koreanstories.fr/etapes.html"/>
 <meta name="description" content="Une leçon de coréen découpée en petites étapes de 3 à 4 minutes, avec une mini-vérification après chaque série de mots."/>
   <link rel="stylesheet" href="design.css">
-  <style>
-    body{font-family:'Segoe UI',system-ui,sans-serif;margin:0;background:var(--bg);color:var(--tx)}
-    h1{color:var(--t);margin:0 0 .3rem;font-size:1.3rem}
-    .pill{display:inline-block;background:rgba(22,163,74,.12);color:var(--green-text);border-radius:20px;padding:.2rem .7rem;font-size:.82rem;font-weight:600}
-    .xp-badge{background:rgba(22,163,74,.12);color:var(--green-text);padding:.15rem .5rem;border-radius:8px;font-size:.8rem;font-weight:700}
-    .prog-bar{display:flex;gap:4px;margin:1rem 0 .3rem}
-    .prog-seg{flex:1;height:6px;background:var(--bd);border-radius:6px}
-    .prog-seg.on{background:#16A34A}.prog-seg.cur{background:var(--gold,#B8924E)}
-    #progLabel{font-size:.8rem;color:var(--tx-muted);margin:0 0 .6rem}
-    .card{background:var(--surf);border:1px solid var(--bd);border-radius:16px;padding:1.2rem;margin:.8rem 0}
-    .card h2{font-size:1.05rem;margin:0 0 .6rem;color:var(--t)}
-    .intro{color:var(--tx-muted);line-height:1.55;font-size:.95rem;margin:0 0 .6rem}
-    .row{display:flex;align-items:center;gap:.7rem;padding:.65rem 0;border-top:1px solid var(--bd)}
-    .row:first-of-type{border-top:0}
-    .row .kr{font-size:1.2rem;font-weight:700;color:var(--t);min-width:7.5rem}
-    .row .tx{flex:1;min-width:0}
-    .row .lec{font-size:.82rem;color:var(--tx-muted);font-style:italic}
-    .row .fr{font-size:.95rem;color:var(--t);line-height:1.35}
-    .snd{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--bd);background:var(--bg);color:var(--t);cursor:pointer;display:grid;place-items:center}
-    .snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    .snd:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--gold,#B8924E);outline-offset:2px}
-    .rule{padding:.7rem 0;border-top:1px solid var(--bd)}.rule:first-of-type{border-top:0}
-    .rule b{display:block;color:var(--t);margin-bottom:.2rem}
-    .rule p{margin:.2rem 0;color:var(--tx);line-height:1.5;font-size:.95rem}
-    .rule .ko{font-size:1.05rem;font-weight:600;color:var(--t)}
-    .tip{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;background:rgba(184,146,78,.14);font-size:.9rem;line-height:1.5}
-    .ex{padding:.7rem 0;border-top:1px solid var(--bd)}.ex:first-of-type{border-top:0}
-    .ex .ko{font-size:1.1rem;font-weight:600;color:var(--t)}.ex .rom{font-size:.82rem;color:var(--tx-muted);font-style:italic}.ex .fr{font-size:.92rem;margin-top:.15rem}
-    .check{border:1.5px dashed var(--bd);border-radius:14px;padding:1rem;margin:1rem 0 .2rem}
-    .check h3{margin:0 0 .5rem;font-size:.95rem;color:var(--t)}
-    .qp{font-weight:600;color:var(--t);margin:.2rem 0 .6rem;line-height:1.45}
-    .qc{font-size:1.15rem;font-weight:700;margin:.2rem 0 .5rem;color:var(--t)}
-    .opts{display:flex;flex-direction:column;gap:.45rem}
-    .opt{padding:.75rem .9rem;min-height:46px;border:1.5px solid var(--bd);border-radius:10px;font-size:.98rem;background:var(--bg);text-align:left;cursor:pointer;color:var(--t)}
-    .opt:hover:not(:disabled){border-color:#16A34A}
-    .opt.ok{border-color:#16A34A;background:rgba(22,163,74,.1);color:var(--green-text);font-weight:600}
-    .opt.ko{border-color:var(--red-text);background:rgba(239,68,68,.08);color:var(--red-text)}
-    .fb{margin:.5rem 0 0;font-size:.88rem;line-height:1.45;min-height:1.2em}
-    .qwrap{margin:.8rem 0;padding-top:.8rem;border-top:1px solid var(--bd)}.qwrap:first-of-type{border-top:0;padding-top:0}
-    .nav{display:flex;gap:.6rem;margin:1rem 0}
-    .btn{flex:1;padding:.9rem;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;min-height:48px;text-align:center;text-decoration:none;box-sizing:border-box}
-    .btn.main{background:#16A34A;color:#0D1823}.btn.main:disabled{opacity:.45;cursor:not-allowed}
-    .btn.alt{background:transparent;border:1.5px solid var(--bd);color:var(--t);flex:0 0 auto;padding:.9rem 1.1rem}
-    .done{text-align:center;padding:1.2rem 0}.done .big{font-size:2.4rem;font-weight:800;color:var(--green-text)}
-    .note{font-size:.82rem;color:var(--tx-muted);line-height:1.5}
-    [hidden]{display:none!important}
-  </style>
+  <link rel="stylesheet" href="ks-etapes.css">
+<link rel="preload" href="fonts/ks-fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts.css"/></noscript>
+<link rel="preload" href="fonts/ks-fonts-kr.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts-kr.css"/></noscript>
 <style>.bnav{padding-left:2px;padding-right:2px}.bni{padding:6px 4px;min-width:0}.bni span{font-size:8px;letter-spacing:.02em}</style>
 <link rel="icon" type="image/png" href="Logo/Logo - KoreanStories_logo_4x4_bleu.png"/>
 <link rel="apple-touch-icon" href="Logo/Logo - KoreanStories_logo_4x4_bleu.png"/>
 <script defer src="ks-boot-sync.js"></script>
 </head>
-<body>
+<body class="e-page">
   <nav class="bar">
     <button class="back-btn" aria-label="Retour au parcours" onclick="location.href='cours.html'">←</button>
     <span class="bar-title">Leçon en étapes</span>
@@ -71,13 +27,14 @@
   </nav>
 <div class="shell">
   <main class="main">
-    <div style="padding:1rem;max-width:720px;margin:0 auto">
-      <h1 id="titre">Leçon</h1>
-      <span class="pill" id="pill"></span>
-      <div class="prog-bar" id="prog" aria-hidden="true"></div>
-      <p id="progLabel" aria-live="polite"></p>
-      <div id="zone"><p class="intro">Chargement…</p></div>
-      <p class="note">Une leçon courte, étape par étape : après chaque série de mots, une petite vérification. Se tester tout de suite, c'est ce qui aide le plus à retenir.</p>
+    <div class="e-wrap">
+      <p class="e-kicker" id="kicker">Leçon en étapes</p>
+      <h1 class="e-title" id="titre">Leçon</h1>
+      <p class="e-sub" id="pill"></p>
+      <div class="e-prog" id="prog" aria-hidden="true"></div>
+      <p class="e-label" id="progLabel" aria-live="polite"></p>
+      <div id="zone"><p class="e-intro">Chargement…</p></div>
+      <p class="e-note">Une leçon courte, étape par étape : après chaque série de mots, une petite vérification. Se tester tout de suite, c'est ce qui aide le plus à retenir.</p>
     </div>
   </main>
 </div>
@@ -94,9 +51,9 @@
   function lire(kr,rom){try{return window.ksLireDe?ksLireDe({kr:kr,rom:rom}):rom;}catch(e){return rom;}}
 
   fetch('ks-lecons-a1.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(all){
-    var L=all[LID]; if(!L){ $('zone').innerHTML='<p class="intro">Cette leçon n\u2019existe pas.</p><a class="btn main" href="cours.html" style="display:block">Retour au parcours</a>'; return; }
+    var L=all[LID]; if(!L){ $('zone').innerHTML='<p class="e-intro">Cette leçon n\u2019existe pas.</p><a class="e-btn" href="cours.html" style="display:block">Retour au parcours</a>'; return; }
     start(L,all);
-  }).catch(function(){ $('zone').innerHTML='<p class="intro">Impossible de charger la leçon. Vérifie ta connexion et réessaie.</p>'; });
+  }).catch(function(){ $('zone').innerHTML='<p class="e-intro">Impossible de charger la leçon. Vérifie ta connexion et réessaie.</p>'; });
 
   /* Découpage : une étape = une série de 8 mots au plus, une règle, des exemples, le quiz final.
      Après chaque série de mots : 2 questions faites avec ces mêmes mots (rien d'inventé). */
@@ -126,51 +83,52 @@
     return q;
   }
 
+  function steps0(L){return construire(L).length;}
   function start(L,all){
-    $('titre').textContent=L.title; $('pill').textContent=L.sub||'';
+    $('titre').textContent=L.title; $('pill').textContent=L.sub||''; $('kicker').textContent='Leçon A1 · en '+steps0(L)+' étapes';
     var steps=construire(L), cur=0, bons=0, essais=0;
     var memo='ks_step_'+LID;
     try{var m=parseInt(sessionStorage.getItem(memo)||'0',10); if(m>0&&m<steps.length) cur=m;}catch(e){}
     var total=steps.length+1;  /* + écran final */
     var duree=steps.reduce(function(a,s){return a+s.min;},0);
     function barre(){
-      var h=''; for(var i=0;i<total;i++) h+='<span class="prog-seg '+(i<cur?'on':i===cur?'cur':'')+'"></span>';
+      var h=''; for(var i=0;i<total;i++) h+='<span class="e-seg '+(i<cur?'on':i===cur?'cur':'')+'"></span>';
       $('prog').innerHTML=h;
       $('progLabel').textContent=cur<steps.length?('Étape '+(cur+1)+' sur '+steps.length+' · environ '+steps[cur].min+' min (leçon : '+duree+' min en tout)'):'Leçon terminée';
     }
-    function snd(kr){return '<button type="button" class="snd" data-say="'+esc(kr)+'" aria-label="Écouter '+esc(kr)+'">'+SND+'</button>';}
+    function snd(kr){return '<button type="button" class="e-say" data-say="'+esc(kr)+'" aria-label="Écouter '+esc(kr)+'">'+SND+'</button>';}
     function rendre(){
       barre(); try{sessionStorage.setItem(memo,String(cur));}catch(e){}
       var zone=$('zone');
       if(cur>=steps.length) return fin();
       var s=steps[cur], h='';
-      if(s.intro) h+='<p class="intro">'+esc(s.intro)+'</p>';
-      h+='<div class="card"><h2>'+esc(s.title)+'</h2>';
+      if(s.intro) h+='<p class="e-intro">'+esc(s.intro)+'</p>';
+      h+='<div class="e-card"><h2>'+esc(s.title)+'</h2>';
       if(s.k==='vocab'){
-        s.rows.forEach(function(r){h+='<div class="row">'+snd(r[0])+'<div class="kr" lang="ko">'+esc(r[0])+'</div><div class="tx"><div class="lec">'+esc(lire(r[0],r[1]))+'</div><div class="fr">'+esc(r[2])+'</div></div></div>';});
+        s.rows.forEach(function(r){h+='<div class="e-row">'+snd(r[0])+'<div class="e-kr" lang="ko">'+esc(r[0])+'</div><div class="e-read">'+esc(lire(r[0],r[1]))+'</div><div class="e-fr">'+esc(r[2])+'</div></div>';});
       } else if(s.k==='rule'){
-        s.rules.forEach(function(r){h+='<div class="rule"><b>'+esc(r.label)+'</b><p>'+esc(r.text)+'</p>'+(r.ko?'<p class="ko" lang="ko">'+esc(r.ko)+'</p>':'')+'</div>';});
-        if(s.tip) h+='<div class="tip">'+esc(typeof s.tip==='string'?s.tip:(s.tip.text||''))+'</div>';
+        s.rules.forEach(function(r){h+='<div class="e-rule"><b>'+esc(r.label)+'</b><p>'+esc(r.text)+'</p>'+(r.ko?'<p class="e-kr" lang="ko">'+esc(r.ko)+'</p>':'')+'</div>';});
+        if(s.tip) h+='<div class="e-tip">'+esc(typeof s.tip==='string'?s.tip:(s.tip.text||''))+'</div>';
       } else if(s.k==='ex'){
-        s.items.forEach(function(r){h+='<div class="ex">'+(r.ko?snd(r.ko.replace(/^[AB]:\s*/,'').split(/\s+B:\s*/)[0]):'')+'<div class="ko" lang="ko">'+esc(r.ko)+'</div>'+(r.rom?'<div class="rom">'+esc(lire(r.ko,r.rom))+'</div>':'')+'<div class="fr">'+esc(r.fr)+'</div></div>';});
+        s.items.forEach(function(r){h+='<div class="e-ex">'+(r.ko?snd(r.ko.replace(/^[AB]:\s*/,'').split(/\s+B:\s*/)[0]):'')+'<div class="e-kr" lang="ko">'+esc(r.ko)+'</div>'+(r.rom?'<div class="e-read">'+esc(lire(r.ko,r.rom))+'</div>':'')+'<div class="e-fr">'+esc(r.fr)+'</div></div>';});
       } else if(s.k==='quiz'){
-        s.qs.forEach(function(q,qi){h+='<div class="qwrap" data-q="'+qi+'"><p class="qp">'+esc(q.q)+'</p><div class="opts">'+q.opts.map(function(o,oi){return '<button type="button" class="opt" lang="ko" data-oi="'+oi+'">'+esc(o)+'</button>';}).join('')+'</div><p class="fb" aria-live="polite"></p></div>';});
+        s.qs.forEach(function(q,qi){h+='<div class="e-q" data-q="'+qi+'"><p class="e-qp">'+esc(q.q)+'</p><div class="e-opts">'+q.opts.map(function(o,oi){return '<button type="button" class="e-opt" lang="ko" data-oi="'+oi+'">'+esc(o)+'</button>';}).join('')+'</div><p class="e-fb" aria-live="polite"></p></div>';});
       }
       h+='</div>';
       if(s.k==='vocab'&&s.check&&s.check.length){
-        h+='<div class="check"><h3>Vérifie ce que tu viens de voir</h3>';
+        h+='<div class="e-check"><h3>Vérifie ce que tu viens de voir</h3>';
         s.check.forEach(function(q,qi){var o=shuffle(q.o.map(function(t,k){return {t:t,ok:k===0};}));
-          h+='<div class="qwrap" data-c="'+qi+'"><div class="qc" lang="ko">'+esc(q.c)+'</div><p class="qp">'+esc(q.q)+'</p><div class="opts">'+o.map(function(x){return '<button type="button" class="opt" data-ok="'+(x.ok?1:0)+'">'+esc(x.t)+'</button>';}).join('')+'</div><p class="fb" aria-live="polite"></p></div>';});
+          h+='<div class="e-q" data-c="'+qi+'"><div class="e-qc" lang="ko">'+esc(q.c)+'</div><p class="e-qp">'+esc(q.q)+'</p><div class="e-opts">'+o.map(function(x){return '<button type="button" class="e-opt" data-ok="'+(x.ok?1:0)+'">'+esc(x.t)+'</button>';}).join('')+'</div><p class="e-fb" aria-live="polite"></p></div>';});
         h+='</div>';
       }
-      h+='<div class="nav">'+(cur>0?'<button type="button" class="btn alt" id="prev">Retour</button>':'')+'<button type="button" class="btn main" id="next">'+(cur===steps.length-1?'Terminer la leçon':'Continuer')+'</button></div>';
+      h+='<div class="e-nav">'+(cur>0?'<button type="button" class="e-btn alt" id="prev">Retour</button>':'')+'<button type="button" class="e-btn" id="next">'+(cur===steps.length-1?'Terminer la leçon':'Continuer')+'</button></div>';
       zone.innerHTML=h; window.scrollTo(0,0);
       var next=$('next'), restants=0;
-      Array.prototype.forEach.call(zone.querySelectorAll('.snd'),function(b){b.addEventListener('click',function(){try{window.speak(b.getAttribute('data-say'),b);}catch(e){}});});
+      Array.prototype.forEach.call(zone.querySelectorAll('.e-say'),function(b){b.addEventListener('click',function(){try{window.speak(b.getAttribute('data-say'),b);}catch(e){}});});
       /* mini-vérifications : il faut avoir répondu (juste ou faux) pour continuer */
-      var ck=zone.querySelectorAll('.check .qwrap'); restants=ck.length; if(restants) next.disabled=true;
+      var ck=zone.querySelectorAll('.e-check .e-q'); restants=ck.length; if(restants) next.disabled=true;
       Array.prototype.forEach.call(ck,function(w){
-        var opts=w.querySelectorAll('.opt'), fb=w.querySelector('.fb');
+        var opts=w.querySelectorAll('.e-opt'), fb=w.querySelector('.e-fb');
         Array.prototype.forEach.call(opts,function(b){b.addEventListener('click',function(){
           var ok=b.getAttribute('data-ok')==='1';
           Array.prototype.forEach.call(opts,function(o){o.disabled=true;if(o.getAttribute('data-ok')==='1')o.classList.add('ok');});
@@ -181,9 +139,9 @@
       });
       /* quiz final de la leçon */
       if(s.k==='quiz'){
-        var qs=zone.querySelectorAll('.qwrap'), r2=qs.length; next.disabled=true;
+        var qs=zone.querySelectorAll('.e-q[data-q]'), r2=qs.length; next.disabled=true;
         Array.prototype.forEach.call(qs,function(w){
-          var q=s.qs[parseInt(w.getAttribute('data-q'),10)], opts=w.querySelectorAll('.opt'), fb=w.querySelector('.fb');
+          var q=s.qs[parseInt(w.getAttribute('data-q'),10)], opts=w.querySelectorAll('.e-opt'), fb=w.querySelector('.e-fb');
           Array.prototype.forEach.call(opts,function(b){b.addEventListener('click',function(){
             var oi=parseInt(b.getAttribute('data-oi'),10), ok=oi===q.ans;
             Array.prototype.forEach.call(opts,function(o,k){o.disabled=true;if(k===q.ans)o.classList.add('ok');});
@@ -199,8 +157,8 @@
     function fin(){
       var zone=$('zone'), cle=PKEY, deja=false;
       try{deja=cle&&typeof ksIsDone==='function'&&ksIsDone(cle);}catch(e){}
-      zone.innerHTML='<div class="card done"><div class="big">'+bons+'/'+essais+'</div><p class="qp">'+(bons>=Math.ceil(essais*0.7)?'Bien joué : ces mots commencent à rester.':'Tu as vu de nouveaux mots, ils vont revenir dans tes révisions.')+'</p><p class="note">Revenir dessus demain, même 2 minutes, les fixera bien plus que tout relire aujourd\u2019hui.</p></div>'
-        +'<div class="nav"><button type="button" class="btn main" id="fin">'+(deja?'Retour au parcours':'Terminer, +15 XP')+'</button></div>';
+      zone.innerHTML='<div class="e-card"><div class="e-score"><div class="e-big">'+bons+'/'+essais+'</div><p class="e-qp">'+(bons>=Math.ceil(essais*0.7)?'Bien joué : ces mots commencent à rester.':'Tu as vu de nouveaux mots, ils vont revenir dans tes révisions.')+'</p><p class="e-note" style="margin-top:10px">Revenir dessus demain, même 2 minutes, les fixera bien plus que tout relire aujourd\u2019hui.</p></div></div>'
+        +'<div class="e-nav"><button type="button" class="e-btn" id="fin">'+(deja?'Retour au parcours':'Terminer, +15 XP')+'</button></div>';
       try{sessionStorage.removeItem(memo);}catch(e){}
       try{if(L.lk)localStorage.setItem(L.lk,'1');}catch(e){}
       $('fin').addEventListener('click',function(){
