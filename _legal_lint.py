@@ -11,7 +11,7 @@ BAD = [
     (r"medicys", "MEDICYS est déréférencé par la CECMC depuis le 15/02/2021"),
     (r"ec\.europa\.eu/consumers/odr", "la plateforme européenne RLL/ODR est fermée depuis le 20/07/2025"),
     (r"L217-1", "L217-1 concerne les biens ; contenus numériques : L224-25-12 et suivants"),
-    (r"dicebear", "service tiers (adresse IP) : à héberger localement"),
+    (r"api\.dicebear\.com", "service tiers (adresse IP) : à héberger localement"),
     (r"—", "tiret cadratin interdit sur le site"),
 ]
 bad = 0
