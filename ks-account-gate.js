@@ -61,6 +61,9 @@
        ramene vers le parcours. La fermer la viderait de son unique raison
        d'exister : accueillir des inconnus. */
     'age-coreen.html': 1,
+    'nombres-coreen.html': 1,
+    'heure-coreen.html': 1,
+    'date-coreen.html': 1,
 
     /* Le vocabulaire par theme et son index (2026-11-03). Meme raison
        que la grammaire et les conjugaisons : tout le vocabulaire thematique
