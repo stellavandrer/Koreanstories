@@ -1015,6 +1015,19 @@
   
 /* ── BNAV DOT NOTIFICATION ── */
 
+.plan-jour{margin:0 0 22px;padding:18px 18px 14px;border:1.5px solid var(--bd);border-radius:18px;background:var(--surf)}
+.plan-jour-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.plan-jour-head h2{font-size:17px;font-weight:800;color:var(--t);margin:0}
+.plan-jour-min{font-size:13px;font-weight:700;color:var(--t2)}
+.plan-jour-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:pj}
+.plan-jour-list li{counter-increment:pj}
+.plan-jour-list a{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--t)}
+.plan-jour-list a::before{content:counter(pj);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#0F1B2D;font-weight:800;font-size:14px}
+.plan-jour-list a:hover,.plan-jour-list a:focus-visible{border-color:var(--gold)}
+.plan-jour-list b{display:block;font-size:15px}
+.plan-jour-list small{display:block;font-size:13px;color:var(--t2);margin-top:2px}
+.plan-jour-why{margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:var(--t2)}
+#planJour:not([hidden]) ~ #revCard{display:none!important}
 </style>
   <script src="ks.js" defer></script>
   <script src="ks-srs.js"></script>
@@ -1607,6 +1620,13 @@
 
     <!-- DÉFI COMMUNAUTAIRE DE LA SEMAINE (ks-challenge.js, le même pour tous) -->
     <div id="ksCommunityChallenge" style="margin-bottom:22px"></div>
+
+    <!-- PLAN DU JOUR : revoir d'abord, apprendre ensuite, pratiquer à la fin (rempli par le script en bas de page) -->
+    <section class="plan-jour" id="planJour" aria-labelledby="planJourT" hidden>
+      <div class="plan-jour-head"><h2 id="planJourT">Ton plan du jour</h2><span class="plan-jour-min" id="planJourMin"></span></div>
+      <ol class="plan-jour-list" id="planJourList"></ol>
+      <p class="plan-jour-why">Revoir avant d'apprendre, c'est ce qui fixe le mieux les mots dans la mémoire. Les durées sont des estimations.</p>
+    </section>
 
     <!-- RÉVISION DU JOUR (affichée uniquement si des mots sont dus) -->
     <a class="rev-card" id="revCard" href="revision.html">
@@ -4323,6 +4343,49 @@ document.addEventListener('keydown',function(e){
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boucle);
   else boucle();
+})();
+</script>
+<script>
+/* ── Plan du jour ─────────────────────────────────────────────────────────
+   Logique : 1) revoir ce qui est dû (se tester avant d'apprendre, révision
+   espacée), 2) la prochaine étape du parcours, 3) l'étape d'après.
+   Aucun chiffre inventé : le nombre de mots dus vient du module de révision,
+   les étapes viennent du parcours ; les durées sont des estimations prudentes
+   par type d'activité. Bloc autonome (les modules arrivent en différé). */
+(function planDuJour(){
+  var essais = 0;
+  var MIN = {lecon:15, exercice:8, quiz:6, jeu:5, histoire:6, prononciation:8, flashcards:6, chanson:5, conseil:3, anecdote:3};
+  var NOM = {lecon:'Leçon', exercice:'Exercice', quiz:'Quiz', jeu:'Jeu', histoire:'Histoire', prononciation:'Prononciation',
+             flashcards:'Flashcards', chanson:'Chanson', conseil:'Conseil', anecdote:'Anecdote'};
+  function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function remplir(){
+    var box = document.getElementById('planJour');
+    if (!box) return true;
+    if (!window.KSCurriculum || !KSCurriculum.next || !KSCurriculum.suivantDe || !window.KSSRS) return false;
+    var nxt = KSCurriculum.next();
+    if (!nxt) return true;                       /* parcours terminé : on ne touche à rien */
+    var due = 0; try { due = (KSSRS.stats() || {}).due || 0; } catch (e) {}
+    if (due <= 0) return true;                   /* rien à revoir : la carte « Continuer » suffit, on ne répète pas */
+    var steps = [], total = 0;
+    if (due > 0) {
+      var m = Math.max(2, Math.ceil(due / 6)); total += m;
+      steps.push({href:'revision.html', t:'Réviser ' + due + ' mot' + (due > 1 ? 's' : ''), s:'Révision espacée · environ ' + m + ' min'});
+    }
+    var cur = nxt;
+    for (var i = 0; i < 2 && cur; i++) {
+      var mm = MIN[cur.t] || 8; total += mm;
+      steps.push({href:cur.href, t:(NOM[cur.t] || 'Activité') + ' : ' + cur.title, s:(i === 0 ? 'Prochaine étape du parcours' : 'Ensuite') + ' · environ ' + mm + ' min'});
+      cur = KSCurriculum.suivantDe(cur.href);
+    }
+    document.getElementById('planJourList').innerHTML = steps.map(function (x) {
+      return '<li><a href="' + esc(x.href) + '"><span><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span></a></li>';
+    }).join('');
+    document.getElementById('planJourMin').textContent = 'environ ' + total + ' min';
+    box.hidden = false;
+    return true;
+  }
+  function boucle(){ if (remplir()) return; if (++essais > 40) return; setTimeout(boucle, 150); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boucle); else boucle();
 })();
 </script>
 </body>
