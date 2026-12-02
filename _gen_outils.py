@@ -154,7 +154,7 @@ el('xIn').addEventListener('input',rendre); rendre();
             ("Comment dit-on les jours de la semaine ?", "Avec 요일 après un idéogramme : 월요일 (lundi), 화요일 (mardi), 수요일 (mercredi), 목요일 (jeudi), 금요일 (vendredi), 토요일 (samedi), 일요일 (dimanche)."),
             ("Comment écrit-on une date en coréen ?", "En allant de l'année au jour : 2026년 12월 1일. L'année vient en premier, le contraire du français."),
         ],
-        nxt=("Tu sais dire l'heure et la date.", "hangeul.html", "Apprendre l'alphabet coréen →", "lecon42.html", "La leçon sur l'heure, les jours et les mois"),
+        nxt=("Tu sais dire la date. Et les prix ?", "prix-coreen.html", "Lire un prix en wons →", "lecon42.html", "La leçon sur l'heure, les jours et les mois"),
         js=r'''
 var SD=['','일','이','삼','사','오','육','칠','팔','구'];
 var SR={'일':'il','이':'i','삼':'sam','사':'sa','오':'o','육':'yuk','칠':'chil','팔':'pal','구':'gu','십':'sip','백':'baek','천':'cheon','영':'yeong'};
@@ -174,6 +174,63 @@ function rendre(){var v=el('xIn').value; if(!v){el('xEmpty').hidden=false;el('xR
   el('xLu').textContent=ys+'년 '+mois+' '+ds+'일 '+JOURS[wd];
   el('xLuRom').textContent=rom(ys)+'-nyeon '+moisR+' '+rom(ds)+'-il '+JR[wd];
   el('xNote').textContent=(m===6||m===10)?'Attention : '+(m===6?'juin = 유월':'octobre = 시월')+', une exception.':'';
+}
+el('xIn').addEventListener('input',rendre); rendre();
+''',
+    ),
+    dict(
+        slug="prix-coreen",
+        title="Lire un prix en wons · dire combien ça coûte en coréen · Korean Stories",
+        desc="Entre un prix en wons : tu obtiens comment le lire en coréen, la phrase à dire en boutique et le détail en billets et pièces coréens. Gratuit, sans inscription.",
+        ogt="Un prix en wons : lis-le en coréen comme au marché",
+        kicker="Gratuit · sans inscription",
+        h1="Un prix <em>en wons</em>",
+        lead="Tape un prix. Tu vois comment le dire en coréen, et avec quels billets le payer.",
+        form='<form class="ag-form" id="xForm" autocomplete="off" onsubmit="return false"><input type="number" id="xIn" inputmode="numeric" min="1" max="9999999999" step="10" placeholder="Par exemple : 12500" aria-label="Un prix en wons"></form>',
+        hint="Rien n'est envoyé nulle part : le calcul se fait dans ton navigateur.",
+        empty="Ton prix en coréen apparaîtra ici.",
+        res='''<div class="ag-label">Le prix · <span lang="ko" class="kr">가격</span></div>
+        <div class="ag-kr"><div class="ag-kr-big" id="xKr" lang="ko"></div><div class="ag-kr-rom" id="xRom"></div></div>
+        <div class="ag-rep"><div class="ag-rep-l">En boutique</div><div class="ag-rep-kr" id="xPh" lang="ko"></div><div class="ag-rep-fr" id="xPhFr"></div></div>
+        <div class="ag-rep"><div class="ag-rep-l">Pour payer juste</div><div class="ag-rep-kr" id="xBil" lang="ko"></div><div class="ag-rep-fr" id="xBilFr"></div></div>
+        <div class="ag-copie" id="xNote"></div>''',
+        sections=[
+            ("Un prix se lit en <em>sino-coréen</em>", '''<p>Les prix se disent avec les nombres sino-coréens (<span lang="ko" class="kr">일, 이, 삼…</span>), suivis de <span lang="ko" class="kr">원</span>, le won. On compte par blocs de quatre chiffres : <span lang="ko" class="kr">만</span> vaut 10 000, si bien que 35 000 wons se lisent <span lang="ko" class="kr">삼만 오천 원</span>, « trois dix-mille, cinq mille wons ».</p>
+<p>Devant <span lang="ko" class="kr">십, 백, 천, 만</span>, on ne dit pas « un » : 1 000 wons, c'est <span lang="ko" class="kr">천 원</span>, et 10 000 wons, <span lang="ko" class="kr">만 원</span>.</p>'''),
+            ("Les billets et les pièces", '''<p>Il existe quatre billets : <span lang="ko" class="kr">오만 원</span> (50 000), <span lang="ko" class="kr">만 원</span> (10 000), <span lang="ko" class="kr">오천 원</span> (5 000) et <span lang="ko" class="kr">천 원</span> (1 000). Les pièces courantes valent 500, 100, 50 et 10 wons : c'est pourquoi un prix coréen se termine presque toujours par un zéro.</p>
+<p>Pour parler d'un billet, on ajoute <span lang="ko" class="kr">짜리</span> : <span lang="ko" class="kr">만 원짜리</span>, « un billet de 10 000 wons », ou un article qui coûte 10 000 wons.</p>'''),
+        ],
+        faq=[
+            ("Comment demande-t-on le prix en coréen ?", "On dit 얼마예요 ?, « combien est-ce ? ». En montrant l'objet : 이거 얼마예요 ?"),
+            ("Comment dit-on « c'est trop cher » ?", "너무 비싸요. Sur un marché traditionnel, on peut ajouter 좀 깎아 주세요, « faites-moi un petit prix » ; dans les magasins, les prix sont fixes."),
+            ("Pourquoi dit-on 만 원 et pas 일만 원 ?", "Parce que devant 십, 백, 천 et 만, le chiffre un ne se prononce pas : 천 원, 만 원. On le garde en revanche devant 억 : 일억 원."),
+            ("Que veut dire 짜리 ?", "짜리 indique la valeur d'un billet ou d'un article : 오천 원짜리 est un billet de 5 000 wons, ou une chose qui coûte 5 000 wons."),
+        ],
+        nxt=("Prêt pour le marché ?", "histoire2-extrait.html", "Lire l'histoire « Au marché » →", "nombres-coreen.html", "Écrire n'importe quel nombre en coréen"),
+        js=r'''
+var SD=['영','일','이','삼','사','오','육','칠','팔','구'];
+var SR={'영':'yeong','일':'il','이':'i','삼':'sam','사':'sa','오':'o','육':'yuk','칠':'chil','팔':'pal','구':'gu','십':'sip','백':'baek','천':'cheon','만':'man','억':'eok'};
+function groupe(g){var th=Math.floor(g/1000),h=Math.floor(g/100)%10,t=Math.floor(g/10)%10,o=g%10,s='';
+  if(th)s+=(th>1?SD[th]:'')+'천'; if(h)s+=(h>1?SD[h]:'')+'백'; if(t)s+=(t>1?SD[t]:'')+'십'; if(o)s+=SD[o]; return s;}
+function sino(n){ var U=['','만','억'],out=[],gs=[],i;
+  while(n>0){gs.push(n%10000);n=Math.floor(n/10000);}
+  for(i=gs.length-1;i>=0;i--){ if(!gs[i])continue; var s=groupe(gs[i]); if(gs[i]===1&&U[i]==='만')s=''; out.push(s+U[i]); } return out.join(' '); }
+function rom(s){return s.split(' ').map(function(b){return b.split('').map(function(c){return SR[c]||c;}).join('-');}).join(' ');}
+var VAL=[50000,10000,5000,1000,500,100,50,10];
+var NOM={50000:'오만 원',10000:'만 원',5000:'오천 원',1000:'천 원',500:'오백 원',100:'백 원',50:'오십 원',10:'십 원'};
+var el=function(id){return document.getElementById(id);};
+function rendre(){var raw=el('xIn').value.trim();
+  if(raw===''){el('xEmpty').hidden=false;el('xErr').hidden=true;el('xRes').hidden=true;return;}
+  var n=Number(raw);
+  if(!isFinite(n)||n<1||Math.floor(n)!==n||n>9999999999){el('xEmpty').hidden=true;el('xRes').hidden=true;el('xErr').hidden=false;el('xErr').textContent='Entre un prix entier entre 1 et 9 999 999 999 wons.';return;}
+  el('xEmpty').hidden=true;el('xErr').hidden=true;el('xRes').hidden=false;
+  var s=sino(n); el('xKr').textContent=s+' 원'; el('xRom').textContent=rom(s)+' won';
+  el('xPh').textContent='이거 '+s+' 원이에요.'; el('xPhFr').textContent='« Ça coûte '+n.toLocaleString('fr-FR')+' wons. » Pour demander le prix : 이거 얼마예요 ?';
+  var r=n,parts=[],fr=[];
+  VAL.forEach(function(v){var k=Math.floor(r/v); if(k){r-=k*v; parts.push(NOM[v]+(v>=1000?'짜리 '+k+'장':'짜리 '+k+'개')); fr.push(k+' × '+v.toLocaleString('fr-FR')+(v>=1000?' (billet)':' (pièce)'));}});
+  if(n>500000){el('xBil').textContent='카드로 할게요.'; el('xBilFr').textContent='Au-delà de 500 000 wons, on paie plutôt par carte : « je vais payer par carte ».';}
+  else {el('xBil').textContent=parts.join(', '); el('xBilFr').textContent=fr.join(' + ');}
+  el('xNote').textContent=n>500000?'':r?'La plus petite pièce vaut 10 wons : les prix coréens se terminent par un zéro.':'On compte les billets avec 장 et les pièces avec 개.';
 }
 el('xIn').addEventListener('input',rendre); rendre();
 ''',

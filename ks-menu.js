@@ -92,6 +92,7 @@
       ['age-coreen.html','Ton âge coréen',IC.chart],
       ['nombres-coreen.html','Un nombre en coréen',IC.mix],
       ['heure-coreen.html','L\u2019heure en coréen',IC.refresh],
+      ['prix-coreen.html','Les prix en wons',IC.refresh],
       ['date-coreen.html','La date en coréen',IC.cards]
     ]},
     { title:'Mon compte', grid:true, items:[
