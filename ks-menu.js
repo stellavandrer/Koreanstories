@@ -108,6 +108,7 @@
      lignes pleines — ce ne sont pas des outils d'apprentissage et ils
      allongeaient le tiroir d'autant. */
   var SECONDARY = [
+    ['boutique.html','Boutique'],
     ['blog.html','Blog'],
     ['aide.html','Aide'],
     ['a-propos.html','À propos'],
