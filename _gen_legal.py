@@ -8,7 +8,7 @@ plusieurs pages. Les écrire à la main, c'est les voir se contredire un jour.
 On change UNE valeur dans le fichier de configuration privé, on régénère, tout suit.
 
 Configuration PRIVÉE (hors du dépôt, jamais publiée) :
-  ../Korean Stories Fichier/Refonte/legal-config.json   (ou --config chemin)
+  ../Korean Stories Fichier/03-Site et application/Refonte/legal-config.json   (ou --config chemin)
 
 Pages produites :
   mentions-legales.html, confidentialite.html, cgv.html (CGU + CGV),
@@ -25,7 +25,7 @@ Usage :  python3 _gen_legal.py            (régénère les 7 pages)
 import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-DEFAULT_CONFIG = ROOT.parent / "Korean Stories Fichier" / "Refonte" / "legal-config.json"
+DEFAULT_CONFIG = ROOT.parent / "Korean Stories Fichier" / "03-Site et application" / "Refonte" / "legal-config.json"
 
 
 def load_config():
@@ -200,7 +200,6 @@ MENTIONS = """
   <div class="card">
     <p><strong>Site :</strong> Korean Stories, https://koreanstories.fr</p>
     <p><strong>Éditeur :</strong> {{nom}}, {{statut}}, exerçant sous le nom commercial « {{nom_commercial}} »</p>
-    <p><strong>SIRET :</strong> {{siret}}</p>
     <p><strong>Adresse :</strong> {{adresse}}</p>
     <p><strong>Téléphone :</strong> {{telephone}}</p>
     <p><strong>E-mail :</strong> <a href="mailto:{{email}}">{{email}}</a></p>
@@ -388,7 +387,7 @@ CONFIDENTIALITE = """
 
   <h2 id="responsable">1. Qui est responsable</h2>
   <div class="card">
-    <p>Le responsable du traitement est {{nom_commercial}} (entreprise individuelle, SIRET {{siret}}), {{adresse}}. Contact pour toute question sur tes données : <a href="mailto:{{email}}">{{email}}</a>. Aucun délégué à la protection des données n'est requis pour une structure de cette taille.</p>
+    <p>Le responsable du traitement est {{nom_commercial}} (entreprise individuelle), {{adresse}}. Contact pour toute question sur tes données : <a href="mailto:{{email}}">{{email}}</a>. Aucun délégué à la protection des données n'est requis pour une structure de cette taille.</p>
   </div>
 
   <h2 id="donnees">2. Les données, leur finalité, leur durée</h2>
@@ -495,7 +494,7 @@ CGV = """
   <h2 id="a1">A. Utiliser Korean Stories (CGU)</h2>
 
   <h3>A1. L'éditeur</h3>
-  <div class="card"><p>{{nom_commercial}}, entreprise individuelle, SIRET {{siret}}, {{adresse}}, téléphone {{telephone}}, <a href="mailto:{{email}}">{{email}}</a>. Identité complète : <a href="mentions-legales.html#editeur">mentions légales</a>.</p></div>
+  <div class="card"><p>{{nom_commercial}}, entreprise individuelle, {{adresse}}, téléphone {{telephone}}, <a href="mailto:{{email}}">{{email}}</a>. Identité complète : <a href="mentions-legales.html#editeur">mentions légales</a>.</p></div>
 
   <h3>A2. Le service gratuit</h3>
   <div class="card"><p>Le parcours d'apprentissage, les histoires, les exercices, les jeux et les outils sont gratuits, sans carte bancaire. L'éditeur n'a pas l'intention d'en restreindre l'accès. Le Premium ajoute du confort, il ne conditionne pas l'accès au contenu d'apprentissage.</p></div>
