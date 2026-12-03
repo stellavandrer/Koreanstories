@@ -6,8 +6,8 @@
 <script src="ks-account-gate.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La boutique · les livrets de coréen en PDF · Korean Stories</title>
-<meta name="description" content="Les livrets Korean Stories en PDF, 5 € pièce : le Livret A1 (280 pages) et le Livret A2 (245 pages). Cours, exercices à remplir et corrigés, à imprimer chez toi. Téléchargement immédiat.">
+<title>La boutique · livrets PDF et livres de coréen · Korean Stories</title>
+<meta name="description" content="Les livrets Korean Stories en PDF, 5 € pièce : le Livret A1 (280 pages) et le Livret A2 (245 pages). Cours, exercices à remplir et corrigés, à imprimer chez toi. Téléchargement immédiat. Et le recueil « Le coréen au quotidien », 140 histoires bilingues, sur Amazon.">
 <link rel="canonical" href="https://koreanstories.fr/boutique.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -18,6 +18,7 @@
 <meta property="og:image" content="https://koreanstories.fr/img/livret-a1-og.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="fonts/ks-fonts-kr.css">
 <link rel="preload" href="fonts/ks-fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts.css"/></noscript>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ItemList","name":"Les livrets Korean Stories en PDF","itemListElement":[
@@ -101,6 +102,22 @@
   .bq-premium-in{border:1.5px dashed rgba(201,169,110,.6);border-radius:18px;padding:18px 20px;text-align:center;font-size:.92rem;color:var(--t2);line-height:1.6}
   .bq-premium-in a{color:var(--gold-text);font-weight:700}
 
+  .bq-first{margin-top:34px}
+  .bq-lead{text-align:center;color:var(--t2);font-size:.95rem;margin:-6px auto 0;max-width:52ch;padding:0 16px;line-height:1.55}
+  .bq-amz{max-width:1080px;margin:44px auto 0;padding:0 16px}
+  .bq-amz-card{background:var(--surf);border:1.5px solid var(--bd);border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1fr}
+  @media(min-width:760px){.bq-amz-card{grid-template-columns:minmax(220px,320px) 1fr}}
+  .bq-amz-vis{display:flex;align-items:center;justify-content:center;background:#E9EEEA;padding:26px;line-height:0}
+  [data-theme=dark] .bq-amz-vis{background:#16241f}
+  .bq-amz-vis img{width:100%;max-width:240px;height:auto;border-radius:6px;box-shadow:0 18px 40px rgba(15,27,45,.28)}
+  .bq-name span{display:block;font-family:'Noto Sans KR',sans-serif;font-size:1rem;font-weight:500;color:var(--t3);margin-top:4px}
+  .bq-formats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  .bq-fmt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:13px;border:1.5px solid #C9A96E;text-decoration:none;color:var(--t);background:var(--bg)}
+  .bq-fmt:hover{background:linear-gradient(135deg,#e0c48a,#C9A96E);color:#3a2c12}
+  .bq-fmt b{font-size:.92rem}
+  .bq-fmt span{font-size:.85rem;color:var(--t2)}
+  .bq-fmt:hover span{color:#3a2c12}
+  .bq-amz-note{font-size:.78rem;color:var(--t3);line-height:1.5;margin:12px 0 0}
   .bq-footer{text-align:center;padding:38px 20px 60px;color:var(--t3);font-size:.82rem}
   .bq-footer a{color:var(--t3)}
 </style>
@@ -114,14 +131,16 @@
   <header class="bq-hero">
     <p class="bq-kr" lang="ko">가게</p>
     <h1>La <em>boutique</em></h1>
-    <p>Deux manuels complets de coréen, en PDF. Tu paies une fois, tu télécharges tout de suite, et le fichier est à toi pour toujours.</p>
+    <p>Les livrets de cours en PDF, à télécharger tout de suite, et un recueil de 140 histoires bilingues à lire sur Kindle ou sur papier.</p>
     <div class="bq-trust">
       <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Paiement sécurisé par Stripe</span>
       <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Téléchargement immédiat</span>
-      <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Fichier PDF, rien n'est expédié</span>
+      <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Version papier sur Amazon</span>
     </div>
   </header>
 
+  <h2 class="bq-h2 bq-first">Les livrets <em>en PDF</em></h2>
+  <p class="bq-lead">Tout un niveau dans un seul manuel. 5 € une fois, le fichier est à toi pour toujours, rien n'est expédié.</p>
   <section class="bq-grid" aria-label="Les livrets">
     <article class="bq-prod">
       <a class="bq-vis" href="livret-a1.html"><img src="img/livret-a1-mockup.webp" width="760" height="760" loading="eager" decoding="async" alt="Le Livret A1 Korean Stories, « Le Coréen, méthode complète pour grands débutants », tenu à deux mains"></a>
@@ -188,9 +207,33 @@
     </div>
   </section>
 
+
+  <section class="bq-amz" id="amazon" aria-labelledby="amzT">
+    <h2 class="bq-h2" id="amzT">Le livre <em>sur Amazon</em></h2>
+    <article class="bq-amz-card">
+      <a class="bq-amz-vis" href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener"><img src="img/coreen-au-quotidien.webp" width="562" height="900" loading="lazy" decoding="async" alt="Couverture du livre « Le coréen au quotidien, 일상 속 한국어 » : 140 histoires courtes bilingues, du niveau débutant au niveau avancé"></a>
+      <div class="bq-body">
+        <div class="bq-tag">Recueil bilingue · débutant à avancé</div>
+        <h3 class="bq-name">Le coréen au quotidien <span lang="ko">일상 속 한국어</span></h3>
+        <p class="bq-desc">140 histoires courtes de la Corée d'aujourd'hui, le marché, le métro, la supérette, le karaoké. Le coréen sur la page de gauche, la traduction française en face, paragraphe par paragraphe.</p>
+        <ul class="bq-list">
+          <li>Histoires 1 à 50 : phrases courtes, style poli en -요</li>
+          <li>Histoires 51 à 100 : récits au passé, phrases reliées</li>
+          <li>Histoires 101 à 140 : textes plus longs, registre littéraire</li>
+        </ul>
+        <div class="bq-formats">
+          <a class="bq-fmt" href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener"><b>Kindle</b><span>6,99 €</span></a>
+          <a class="bq-fmt" href="https://www.amazon.fr/dp/B0HTKHY88N" target="_blank" rel="noopener"><b>Broché</b><span>14,90 €</span></a>
+          <a class="bq-fmt" href="https://www.amazon.fr/dp/B0HTKTNMKN" target="_blank" rel="noopener"><b>Relié</b><span>24,90 €</span></a>
+        </div>
+        <p class="bq-amz-note">Vendu et livré par Amazon : la commande, le paiement et la livraison se font sur Amazon. Prix relevés sur Amazon.fr le 3 décembre 2026.</p>
+      </div>
+    </article>
+  </section>
+
   <section class="bq-faq" aria-label="Questions fréquentes">
     <h2 class="bq-h2">Questions <em>fréquentes</em></h2>
-    <details><summary>Est-ce que je reçois un livre imprimé ?</summary><p>Non. Les livrets sont des fichiers PDF : rien n'est expédié. Tu peux les imprimer chez toi ou dans une boutique de reprographie, en entier ou chapitre par chapitre.</p></details>
+    <details><summary>Est-ce que je reçois un livre imprimé ?</summary><p>Pas pour les livrets : ce sont des fichiers PDF, rien n'est expédié. Tu peux les imprimer chez toi ou dans une boutique de reprographie, en entier ou chapitre par chapitre. Le recueil <a href="#amazon">Le coréen au quotidien</a>, lui, existe en version papier, brochée ou reliée, livrée par Amazon.</p></details>
     <details><summary>Je n'ai pas reçu l'e-mail avec ma clé.</summary><p>Regarde d'abord dans les spams et les promotions. Si rien n'est arrivé après quelques minutes, écris-nous depuis la page <a href="aide.html">Aide</a> en indiquant l'adresse utilisée pour le paiement.</p></details>
     <details><summary>J'ai déjà acheté un livret, comment le retélécharger ?</summary><p>Va sur la page du <a href="livret-a1.html">Livret A1</a> ou du <a href="livret-a2.html">Livret A2</a> et colle ta clé dans « Déjà acheté ou déjà Premium ? ». Si tu es connecté·e à ton compte quand tu utilises ta clé, elle s'y attache : les fois suivantes, plus besoin de la saisir.</p></details>
     <details><summary>Faut-il un compte Korean Stories pour acheter ?</summary><p>Non, la clé envoyée par e-mail suffit. Un compte gratuit te permet en plus de suivre le parcours en ligne qui accompagne les livrets, avec l'audio de chaque mot.</p></details>
