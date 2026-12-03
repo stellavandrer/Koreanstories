@@ -275,7 +275,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-03.4 (calendrier de l Avent pour tous les abonnes)\n' +
+      'Korean Stories Premium API, v2026-12-03.5 (objet de l offre de decembre, lecture pyong-seng)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -2295,7 +2295,7 @@ function promoDecembreEmail(contact, unsubUrl) {
             <tr>
               <td width="150" align="center" valign="middle" class="colw" style="width:150px;padding:22px 0 22px 18px">
                 <p lang="ko" class="t" style="margin:0;font-family:${ESERIF};font-size:40px;line-height:1.1;font-weight:700;color:${EC.navy};white-space:nowrap">평생</p>
-                <p class="t2" style="margin:6px 0 0;font-size:12px;letter-spacing:.06em;color:${EC.faint}">pyeong-saeng</p>
+                <p class="t2" style="margin:6px 0 0;font-size:12px;letter-spacing:.06em;color:${EC.faint}">pyong-sèng</p>
               </td>
               <td valign="middle" class="colt" style="padding:20px 22px">
                 <p class="gold" style="margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">Le mot de l'offre</p>
@@ -2359,7 +2359,7 @@ function promoDecembreEmail(contact, unsubUrl) {
     label: 'Offre de décembre', inner, unsubUrl
   });
 }
-const PROMO_SUJET = `Dernière chance : l'accès à vie à ${PROMO_DECEMBRE.prix} € (au lieu de ${PROMO_DECEMBRE.avant} €)`;
+const PROMO_SUJET = `Fin d'année : l'accès à vie à ${PROMO_DECEMBRE.prix} € au lieu de ${PROMO_DECEMBRE.avant} €, jusqu'au 31 décembre`;
 
 // ══════════════════════════════════════════════════════════════════════════
 // CALENDRIER DE L'AVENT 2026 (décision de Stella, 2026-12-03)
