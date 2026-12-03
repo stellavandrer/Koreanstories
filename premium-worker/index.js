@@ -180,6 +180,37 @@ export default {
       return json({ success: true, message: `Édition ${theme}${dateForcee ? ' du ' + dateForcee : ''} envoyée en test à ${testRecipient(env)}.` });
     }
 
+    // Offre de décembre : test à soi-même, puis envoi unique à tous les inscrits.
+    // /promo/send exige &confirm=OUI et ne part qu'une fois (verrou KV).
+    if (request.method === 'GET' && (url.pathname === '/promo/test-send' || url.pathname === '/promo/send')) {
+      const token = url.searchParams.get('token');
+      if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
+      if (url.pathname === '/promo/test-send') {
+        const to = testRecipient(env);
+        const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(to);
+        await sendEmail(to, PROMO_SUJET, promoDecembreEmail({}, u), env);
+        return json({ success: true, message: 'Offre de décembre envoyée en test à ' + to + '.' });
+      }
+      if (url.searchParams.get('confirm') !== 'OUI') return json({ success: false, message: 'Ajoute &confirm=OUI pour envoyer à tous les inscrits.' }, 400);
+      if (!promoActive()) return json({ success: false, message: 'L\'offre est terminée.' }, 400);
+      if (await env.KS_LICENSES.get('promo:decembre2026:envoye')) return json({ success: false, message: 'Déjà envoyé.' }, 409);
+      await env.KS_LICENSES.put('promo:decembre2026:envoye', new Date().toISOString());
+      const contacts = await listActiveContacts(env);
+      let ok = 0, ko = 0;
+      for (const c of contacts) {
+        const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(c.email);
+        try {
+          await sendEmail(c.email, PROMO_SUJET, promoDecembreEmail(c, u), env, {
+            'List-Unsubscribe': `<${u}>, <mailto:contact@koreanstories.fr?subject=Desinscription>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+          });
+          ok++;
+        } catch (e) { ko++; }
+        await new Promise(r => setTimeout(r, 150));
+      }
+      return json({ success: true, message: `Offre envoyée : ${ok} réussis, ${ko} échecs.` });
+    }
+
     // Déclenchement manuel des e-mails licence/résiliation (normalement
     // envoyés par les webhooks Stripe) — mêmes garde-fous que /newsletter/test-send.
     if (request.method === 'GET' && url.pathname === '/test-send') {
@@ -2099,7 +2130,7 @@ function rejoindreBlock() {
   return `
         <tr><td style="padding:28px 32px 0">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F1B2D;border-radius:16px;overflow:hidden">
-            <tr><td><img src="https://koreanstories.fr/img/email/rejoindre.jpg" width="536" alt="Deux personnages se saluent en coréen" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
+            <tr><td><img src="https://koreanstories.fr/img/email/rejoindre.jpg" width="536" alt="Une case de la BD Korean Stories" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
             <tr><td style="padding:22px 24px 24px;text-align:center">
               <p style="margin:0 0 8px;font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.35">Le parcours complet est gratuit,<br/>du tout premier mot au niveau B2</p>
               <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, 42 histoires illustrées, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
@@ -2131,11 +2162,107 @@ function livretBlock() {
         </td></tr>`;
 }
 
+// ══════════════════════════════════════════════════════════════════════════
+// OFFRE DE DÉCEMBRE 2026 (décision de Stella, 2026-12-03)
+// L'accès à vie passe de 79 € à 59 € jusqu'au 31 décembre. En 2027, il
+// disparaît : le Premium sera à 7 €/mois ou 99 €/an. Le « au lieu de 79 € »
+// est licite parce que 79 € est le prix réellement pratiqué depuis des mois
+// (le prix de référence d'une réduction doit être un prix pratiqué, jamais
+// une « valeur » estimée). Tout s'éteint seul le 1er janvier.
+// ══════════════════════════════════════════════════════════════════════════
+const PROMO_DECEMBRE = { fin: '2026-12-31', prix: 59, avant: 79, url: 'https://koreanstories.fr/premium.html#offre-vie' };
+/* Interrupteur : reste à false tant que le lien de paiement à 59 € n'existe
+   pas sur premium.html. Sinon la newsletter annoncerait 59 € et la page
+   afficherait encore 79 €. */
+const PROMO_PRETE = false;
+function promoActive(jour) {
+  const d = jour || new Date().toISOString().slice(0, 10);
+  return PROMO_PRETE && d >= '2026-12-01' && d <= PROMO_DECEMBRE.fin;
+}
+
+const AMAZON_LIVRE = {
+  titre: 'Le coréen au quotidien', kr: '일상 속 한국어',
+  image: 'https://koreanstories.fr/img/email/coreen-au-quotidien.jpg',
+  url: 'https://koreanstories.fr/boutique.html#amazon',
+  prix: 'Kindle 6,99 € · broché 14,90 € · relié 24,90 €'
+};
+
+// Bloc de la newsletter pendant l'offre (remplace « rejoindre » / « livret »).
+function promoDecembreBlock() {
+  return `
+        <tr><td class="px" style="padding:28px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F1B2D;border-radius:16px;overflow:hidden">
+            <tr><td style="padding:24px 24px 26px;text-align:center">
+              <p style="margin:0 0 8px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#D5BA8A;font-weight:800">Jusqu'au 31 décembre</p>
+              <p style="margin:0 0 6px;font-family:${ESERIF};font-size:24px;font-weight:700;color:#FFFFFF;line-height:1.25">L'accès à vie à ${PROMO_DECEMBRE.prix} €</p>
+              <p style="margin:0 0 14px;font-size:14px;color:#C9D2DE;line-height:1.5">au lieu de <span style="text-decoration:line-through">${PROMO_DECEMBRE.avant} €</span>, payé une seule fois</p>
+              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">Vies illimitées, 30 fiches à imprimer, les livrets A1 et A2, le certificat : pour toujours. En 2027, l'accès à vie disparaît (7 €/mois ou 99 €/an).</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto">
+                <tr><td style="background:#C9A96E;border-radius:999px">
+                  <a href="${PROMO_DECEMBRE.url}" style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:800;color:#0F1B2D;text-decoration:none">Profiter de l'offre →</a>
+                </td></tr>
+              </table>
+            </td></tr>
+          </table>
+        </td></tr>`;
+}
+
+// Bloc du livre Amazon (newsletter et e-mail spécial).
+function amazonBlock() {
+  return `
+        <tr><td class="px" style="padding:16px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:#FBF8F2;border:1px solid #E6DFD1;border-radius:16px;overflow:hidden">
+            <tr>
+              <td width="130" valign="middle" style="padding:16px 0 16px 16px"><img src="${AMAZON_LIVRE.image}" width="114" alt="Couverture du livre Le coréen au quotidien" style="display:block;width:114px;height:auto;border:0;border-radius:4px"/></td>
+              <td valign="middle" style="padding:16px 18px">
+                <p class="gold" style="margin:0 0 4px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7E6130;font-weight:800">Nouveau · sur Amazon</p>
+                <p class="t" style="margin:0 0 4px;font-size:17px;font-weight:800;color:#0F1B2D;line-height:1.3">${AMAZON_LIVRE.titre}</p>
+                <p class="t2" style="margin:0 0 10px;font-size:13px;color:#4E5968;line-height:1.55">140 histoires courtes de la Corée d'aujourd'hui, en coréen avec la traduction en face. Du débutant à l'avancé.</p>
+                <p class="t2" style="margin:0 0 12px;font-size:12px;color:#4E5968">${AMAZON_LIVRE.prix}</p>
+                <a href="${AMAZON_LIVRE.url}" style="display:inline-block;background:#0F1B2D;color:#FFFFFF;font-size:13px;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none">Voir le livre →</a>
+              </td>
+            </tr>
+          </table>
+        </td></tr>`;
+}
+
+// L'e-mail spécial, envoyé une seule fois aux inscrits de la newsletter.
+function promoDecembreEmail(contact, unsubUrl) {
+  const prenom = contact && contact.first_name ? ' ' + escHtml(contact.first_name) : '';
+  const inner =
+    `<tr><td style="padding:0;line-height:0"><img src="https://koreanstories.fr/img/email/histoire1.jpg" width="600" alt="Une case de la nouvelle BD Korean Stories" style="display:block;width:100%;max-width:600px;height:auto;border:0"/></td></tr>` +
+    eOpen({ kr: '연말 선물', krFr: 'Cadeau de fin d\'année', title: `Salut${prenom}, l'accès à vie passe à ${PROMO_DECEMBRE.prix} €.`, lead: `Jusqu'au 31 décembre seulement. Paie une seule fois, et garde tout Korean Stories pour toujours. En 2027, l'accès à vie disparaît.` }) +
+    eRows('Le prix du Premium', [
+      ['Accès à vie, aujourd\'hui', `<span style="text-decoration:line-through">${PROMO_DECEMBRE.avant} €</span> <strong>${PROMO_DECEMBRE.prix} €</strong> une fois`],
+      ['Dès le 1er janvier 2027', '7 €/mois ou 99 €/an'],
+      ['L\'accès à vie en 2027', 'n\'existera plus']
+    ]) +
+    eButton(`Prendre l'accès à vie à ${PROMO_DECEMBRE.prix} €`, PROMO_DECEMBRE.url) +
+    eLinkLine('Paiement unique, sans abonnement. Tu préfères essayer d\'abord ? Les 7 jours gratuits, sans carte, sont toujours là.') +
+    eRows('Ce que tu gardes pour toujours', [
+      ['Les vies', 'illimitées'],
+      ['Les fiches PDF', '30 fiches à imprimer'],
+      ['Les livrets A1 et A2', '525 pages, inclus'],
+      ['Le certificat de niveau', 'inclus'],
+      ['Les nouveautés', 'toutes, sans supplément']
+    ]) +
+    ePara('Et rien à recopier : ton achat se range dans ton compte, et le Premium te suit sur tous tes appareils.', { size: 14, color: EC.muted, top: 16 }) +
+    `<tr><td class="px" style="padding:30px 36px 0"><p class="gold" style="margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">Aussi pour Noël</p></td></tr>` +
+    amazonBlock() +
+    eHelp();
+  return emailShell({
+    title: `L'accès à vie à ${PROMO_DECEMBRE.prix} €`,
+    preheader: `${PROMO_DECEMBRE.prix} € au lieu de ${PROMO_DECEMBRE.avant} €, jusqu'au 31 décembre. En 2027, l'accès à vie disparaît.`,
+    label: 'Offre de décembre', inner, unsubUrl
+  });
+}
+const PROMO_SUJET = `L'accès à vie à ${PROMO_DECEMBRE.prix} €, jusqu'au 31 décembre`;
+
 // ── Gabarit des numéros de newsletter ─────────────────────────────────────────
 // Distinct des e-mails transactionnels à dessein : une clé de licence ou une
 // résiliation ne doit surtout pas embarquer des mots croisés et une promo.
 // Même enveloppe (emailShell) pour que tout Korean Stories se reconnaisse.
-function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null, bodyHtml = '', noteHtml = '', related = null, idx = 0, envoi = null, theme = '', unsubUrl = null, dateLabel = '' }) {
+function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null, bodyHtml = '', noteHtml = '', related = null, idx = 0, envoi = null, theme = '', unsubUrl = null, dateLabel = '', jour = null }) {
   /* Deux horloges, et il faut les distinguer.
      `idx` = rang de l'édition dans SON thème, donc de fait le NUMÉRO DE
      SEMAINE : il pilote ce qui reste stable du mardi au samedi (histoire de
@@ -2195,7 +2322,7 @@ function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null
         ${minuteLangueBlock(idx, noteHtml)}
         ${blogTrioBlock(idx)}
         ${motsCroisesBlock(nEnvoi)}
-        ${/* Un seul bloc de promotion par envoi, en alternance. */ idx % 2 === 0 ? rejoindreBlock() : livretBlock()}`;
+        ${/* Un seul bloc de promotion par envoi, en alternance ; en décembre 2026, l'offre à vie (et le livre Amazon un numéro sur deux). */ promoActive(jour) ? promoDecembreBlock() + (nEnvoi % 2 ? amazonBlock() : '') : (idx % 2 === 0 ? rejoindreBlock() : livretBlock())}`;
 
   const label = `${meta.label}${dateLabel ? ' · ' + dateLabel : ''}`;
   return emailShell({ title, preheader, label, inner, unsubUrl });
@@ -2689,7 +2816,8 @@ async function sendNewsletterEdition(theme, env, testRecipient = null, dateForce
       noteHtml,
       related: edition.related,
       unsubUrl,
-      dateLabel
+      dateLabel,
+      jour: aujourdhui
     });
     try {
       /* Désinscription en un clic (RFC 8058). Gmail et Yahoo affichent alors le

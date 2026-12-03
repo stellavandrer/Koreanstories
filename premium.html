@@ -254,7 +254,7 @@
         </ul>
         <a href="https://buy.stripe.com/aFaaEZfc3cZH9uDeAEe7m01" data-buy="1" class="plan-btn plan-btn-outline" target="_blank" rel="noopener">Essayer 7 jours gratuits</a>
       </div>
-      <div class="plan best">
+      <div class="plan best" id="offre-vie">
         <div class="plan-tag">★ Le plus avantageux</div>
         <div class="plan-name">À vie</div>
         <div class="plan-price">79€<small> une fois</small></div>
@@ -361,6 +361,27 @@ document.querySelectorAll('a[data-buy]').forEach(function(a){
 });
 </script>
 <script src="ks-menu.js" defer></script>
+<script>
+/* ── Offre de décembre 2026 (décision de Stella, 2026-12-03) ──
+   L'accès à vie passe de 79 € à 59 € jusqu'au 31 décembre, puis disparaît
+   en 2027 (7 €/mois ou 99 €/an). Rien ne s'affiche tant que le lien de
+   paiement à 59 € n'est pas renseigné, et tout s'éteint seul le 1er janvier
+   (date de Paris). Le « au lieu de 79 € » est licite : c'est le prix
+   réellement pratiqué jusqu'ici. */
+(function(){
+  var PROMO = { fin: '2026-12-31', url: '' };
+  var jour;
+  try { jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); }
+  catch (e) { jour = new Date().toISOString().slice(0, 10); }
+  if (!PROMO.url || jour > PROMO.fin) return;
+  var c = document.getElementById('offre-vie'); if (!c) return;
+  c.querySelector('.plan-tag').textContent = 'Jusqu\'au 31 décembre';
+  c.querySelector('.plan-price').innerHTML = '59€<small> une fois</small> <small style="text-decoration:line-through;margin-left:6px">79€</small>';
+  c.querySelector('.plan-equiv').textContent = 'En 2027, l\'accès à vie disparaît (99 €/an)';
+  var a = c.querySelector('a[data-buy]'); if (a) { a.href = PROMO.url; a.textContent = 'Accès à vie à 59 €'; }
+  if (location.hash === '#offre-vie') setTimeout(function(){ c.scrollIntoView({ block: 'center' }); }, 300);
+})();
+</script>
 <script src="ks-achat.js" defer></script>
 </body>
 </html>
