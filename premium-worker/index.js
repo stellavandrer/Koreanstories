@@ -2379,7 +2379,7 @@ const AVENT = {
   pauseNewsletterFin: '2026-12-25',
   // Code Stripe du 24 (premier mois offert) : à créer par Stella dans Stripe.
   // Tant qu'il est vide, la case du 24 offre des vies à la place.
-  code24: ''
+  code24: 'NOEL2026'   // coupon Stripe « Noël : premier mois offert », 100 % une facture, Premium mensuel, 1re commande, jusqu'au 06/01/2027
 };
 
 const AVENT_JOURS = [
@@ -2584,7 +2584,7 @@ function aventCadeauTexte(c) {
   if (c.type === 'fiche') return { titre: `La fiche « ${c.titre} »`, texte: 'Une fiche PDF du Premium, offerte : à télécharger et à imprimer.', cta: 'Télécharger la fiche' };
   if (c.type === 'fond') return { titre: 'Un fond d\'écran', texte: 'Le mot du jour en grand, pour ton téléphone.', cta: 'Créer mon fond d\'écran' };
   if (c.type === 'carte') return { titre: 'Ta carte de vœux en coréen', texte: 'Avec le prénom de ton choix écrit en hangeul, à envoyer ou à imprimer.', cta: 'Créer ma carte' };
-  if (c.type === 'code') return { titre: 'Le cadeau de Noël', texte: `Un code pour ton premier mois de Premium : ${escHtml(c.code)}`, cta: 'Ouvrir mon cadeau' };
+  if (c.type === 'code') return { titre: 'Le cadeau de Noël', texte: `Ton premier mois de Premium offert avec le code ${escHtml(c.code)}, jusqu'au 6 janvier.`, cta: 'Ouvrir mon cadeau' };
   return { titre: 'Un cadeau', texte: '', cta: 'Ouvrir la case' };
 }
 

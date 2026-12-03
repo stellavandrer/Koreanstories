@@ -77,6 +77,7 @@
   .av-gift input{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid rgba(201,169,110,.5);background:rgba(255,255,255,.06);color:#fff;padding:12px 14px;font:600 1rem 'Inter',system-ui,sans-serif;margin:0 0 12px;text-align:center}
   .av-gift canvas{width:100%;height:auto;border-radius:10px;margin:0 0 12px;display:block}
   .av-gift canvas[height="960"]{max-width:220px;margin:0 auto 14px}
+  .av-gift .av-note{font-size:.82rem;margin:14px 0 0}
   .av-code{font-family:'SFMono-Regular',Menlo,monospace;font-size:1.3rem;letter-spacing:.12em;background:rgba(255,255,255,.08);border:1.5px dashed #C9A96E;border-radius:12px;padding:12px;margin:0 0 12px;user-select:all}
 
   @media (max-width:720px){
@@ -245,8 +246,9 @@
       return;
     }
     if (c.type === 'code') {
-      el.innerHTML = tete + '<div class="t">Le cadeau de Noël</div><p>Ton premier mois de Premium offert, avec ce code à saisir au moment du paiement :</p>' +
-        '<div class="av-code">' + esc(c.code) + '</div><a class="av-btn" href="premium.html">Voir le Premium</a>';
+      el.innerHTML = tete + '<div class="t">Le cadeau de Noël</div><p>Ton premier mois de Premium offert, avec ce code. Le bouton l\'ajoute pour toi au paiement.</p>' +
+        '<div class="av-code">' + esc(c.code) + '</div><a class="av-btn" href="https://buy.stripe.com/aFaaEZfc3cZH9uDeAEe7m01?prefilled_promo_code=' + encodeURIComponent(c.code) + '" rel="noopener">Utiliser mon code</a>' +
+        '<p class="av-note">Pour un premier abonnement mensuel, jusqu\'au 6 janvier. Ensuite 5 €/mois, résiliable quand tu veux.</p>';
     }
   }
 
