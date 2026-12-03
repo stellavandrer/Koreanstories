@@ -55,7 +55,7 @@ export default {
       const html = mail(row.prenom, s, lien);
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: env.RESEND_FROM || 'Korean Stories <contact@koreanstories.fr>', to: row.email, subject: s.acts ? `Ta semaine de coréen : ${s.acts} activité${s.acts > 1 ? 's' : ''}` : 'Ta semaine de coréen', html,
+        body: JSON.stringify({ from: env.RESEND_FROM || 'Korean Stories <contact@koreanstories.fr>', to: row.email, subject: s.acts ? `Ta semaine de coréen : ${s.acts} activité${s.acts > 1 ? 's' : ''}` : 'Ta semaine de coréen', html, text: mailTexte(row.prenom, s, lien),
           headers: { 'List-Unsubscribe': `<${lien}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
       });
       if (!res.ok) console.log('echec envoi', res.status);
@@ -65,16 +65,46 @@ export default {
   }
 };
 
+/* Gabarit du récapitulatif : même charte que les e-mails du worker Premium
+   (marine, or, crème ; tableaux + styles en ligne ; mode sombre ; préheader). */
 function mail(prenom, s, lien) {
+  const C = { navy: '#0F1B2D', gold: '#B8924E', goldText: '#7E6130', cream: '#F5F0E6', soft: '#FBF8F2', line: '#E6DFD1', text: '#1A2433', muted: '#4E5968', faint: '#66707E' };
+  const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const SERIF = "Georgia,'Times New Roman',serif";
   const bonjour = prenom ? `Bonjour ${esc(prenom)},` : 'Bonjour,';
   const rien = !s.acts && !s.min && !s.xp;
-  const ligne = (n, l) => `<td style="padding:14px 10px;text-align:center"><div style="font-size:26px;font-weight:700;color:#1B2A41">${esc(n)}</div><div style="font-size:12px;color:#5B6B7F">${esc(l)}</div></td>`;
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#F5F0E6;font-family:Georgia,serif;color:#1B2A41"><div style="max-width:520px;margin:0 auto;padding:28px 20px">
-<p style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#71582B;margin:0 0 8px">Korean Stories · ta semaine</p>
-<p style="font-size:18px;margin:0 0 16px">${bonjour}</p>
-${rien ? '<p style="font-size:16px;line-height:1.6">Pas d\'activité cette semaine, et ce n\'est pas grave : cinq minutes suffisent pour reprendre le fil.</p>' : `<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px"><tr>${ligne(s.acts, 'activités')}${ligne(s.min, 'minutes')}${ligne(s.xp, 'XP')}${ligne(s.streak, 'jours de série')}</tr></table>`}
-${s.next ? `<p style="font-size:16px;line-height:1.6;margin:20px 0 6px">Prochaine étape : <strong>${esc(s.next)}</strong></p>` : ''}
-<p style="margin:22px 0"><a href="https://koreanstories.fr/app.html" style="background:#1B2A41;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-family:system-ui,sans-serif;font-size:15px">Reprendre mon parcours</a></p>
-<p style="font-size:12px;color:#5B6B7F;line-height:1.5;font-family:system-ui,sans-serif">Tu reçois ce message parce que tu as activé le récapitulatif hebdomadaire dans tes réglages. <a href="${lien}" style="color:#71582B">Me désinscrire en un clic</a></p>
-</div></body></html>`;
+  const pre = rien ? 'Cinq minutes suffisent pour reprendre le fil.' : `${s.acts || 0} activité${s.acts > 1 ? 's' : ''}, ${s.min || 0} min et ${s.xp || 0} XP cette semaine.`;
+  const tuile = (n, l) => `<td class="tile" width="25%" style="padding:16px 6px;text-align:center;background:${C.soft};border:1px solid ${C.line};border-radius:12px"><div class="t" style="font-family:${SERIF};font-size:28px;line-height:1;font-weight:700;color:${C.navy}">${esc(n || 0)}</div><div class="t2" style="margin-top:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:${C.muted};font-weight:700">${esc(l)}</div></td>`;
+  const gap = '<td width="8" style="font-size:0">&nbsp;</td>';
+  const stats = rien
+    ? `<p class="t" style="margin:0;font-size:16px;line-height:1.7;color:${C.text}">Pas d'activité cette semaine, et ce n'est pas grave. Cinq minutes suffisent pour reprendre le fil : une histoire courte, une leçon, ou une partie de jeu.</p>`
+    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr>${tuile(s.acts, 'activités')}${gap}${tuile(s.min, 'minutes')}${gap}${tuile(s.xp, 'XP')}${gap}${tuile(s.streak, 'jours de série')}</tr></table>`;
+  const suite = s.next ? `<tr><td class="px" style="padding:22px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:3px solid ${C.gold}"><tr><td class="soft" style="background:${C.soft};padding:14px 18px"><p class="gold" style="margin:0 0 4px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:${C.goldText};font-weight:800">Prochaine étape</p><p class="t" style="margin:0;font-size:16px;font-weight:700;color:${C.navy}">${esc(s.next)}</p></td></tr></table></td></tr>` : '';
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Ta semaine de coréen</title>
+<style>
+@media (max-width:620px){.px{padding-left:20px!important;padding-right:20px!important}.tile div:first-child{font-size:22px!important}}
+@media (prefers-color-scheme:dark){body,.bg{background:#11161F!important}.card{background:#1A2130!important}.soft,.tile{background:#222B3B!important;border-color:#2E3A4F!important}.t{color:#F1ECE2!important}.t2{color:#B9C2CF!important}.gold{color:#D9B97A!important}.btn{background:#C9A96E!important}.btna{color:#0F1B2D!important}}
+</style></head>
+<body class="bg" style="margin:0;padding:0;background:${C.cream};font-family:${F}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(pre)}${'&#8199;&#847;'.repeat(60)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:${C.cream}"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="card" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden">
+<tr><td style="background:${C.navy};padding:18px 36px"><span style="font-size:15px;font-weight:800;color:#FFFFFF">Korean </span><span style="font-family:${SERIF};font-size:16px;font-style:italic;font-weight:700;color:#C9A96E">Stories</span><span style="float:right;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#D5BA8A;font-weight:700;line-height:22px">Ta semaine</span></td></tr>
+<tr><td class="px" style="padding:34px 36px 0"><p lang="ko" class="gold" style="margin:0 0 6px;font-family:${SERIF};font-size:15px;color:${C.goldText}">이번 주 · cette semaine</p><h1 class="t" style="margin:0 0 10px;font-family:${SERIF};font-size:28px;line-height:1.2;color:${C.navy}">${rien ? 'On reprend quand tu veux' : 'Ta semaine de coréen'}</h1><p class="t" style="margin:0;font-size:16px;line-height:1.6;color:${C.text}">${bonjour}</p></td></tr>
+<tr><td class="px" style="padding:22px 36px 0">${stats}</td></tr>
+${suite}
+<tr><td class="px" align="left" style="padding:28px 36px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="btn" style="background:${C.navy};border-radius:999px"><a class="btna" href="https://koreanstories.fr/app.html" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none">Reprendre mon parcours →</a></td></tr></table></td></tr>
+<tr><td class="px" style="padding:34px 36px 0"><div style="border-top:1px solid ${C.line};font-size:0;line-height:0">&nbsp;</div></td></tr>
+<tr><td class="px" align="center" style="padding:20px 36px 30px"><p class="t2" style="margin:0;font-size:11.5px;line-height:1.7;color:${C.faint}">Tu reçois ce message parce que tu as activé le récapitulatif hebdomadaire dans tes réglages.<br/><a href="${lien}" class="t2" style="color:${C.faint};text-decoration:underline">Me désinscrire en un clic</a>, c'est immédiat.</p></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+/* Version texte brut, envoyée avec la version HTML (meilleure délivrabilité). */
+function mailTexte(prenom, s, lien) {
+  const l = [prenom ? `Bonjour ${prenom},` : 'Bonjour,', ''];
+  if (!s.acts && !s.min && !s.xp) l.push("Pas d'activité cette semaine, et ce n'est pas grave : cinq minutes suffisent pour reprendre le fil.");
+  else l.push(`Ta semaine : ${s.acts || 0} activités, ${s.min || 0} minutes, ${s.xp || 0} XP, ${s.streak || 0} jours de série.`);
+  if (s.next) l.push('', `Prochaine étape : ${s.next}`);
+  l.push('', 'Reprendre mon parcours : https://koreanstories.fr/app.html', '', `Me désinscrire : ${lien}`);
+  return l.join('\n');
 }

@@ -618,6 +618,8 @@ document.getElementById('licBtn').addEventListener('click', function(){
   }
   tryVerify();
 });
+/* Clé passée par l'e-mail dans le fragment #cle= (jamais envoyé au serveur) : on pré-remplit puis on l'efface de la barre d'adresse. */
+(function(){try{var m=location.hash.match(/cle=([A-Za-z0-9-]{8,40})/);if(m){var i=document.getElementById('licInput');if(i){i.value=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname+location.search);i.scrollIntoView({block:'center'});}}}catch(e){}})();
 document.getElementById('licInput').addEventListener('keydown', function(e){
   if(e.key==='Enter') document.getElementById('licBtn').click();
 });

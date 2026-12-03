@@ -222,15 +222,15 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API — v2026-09-25.1 (licences a duree limitee)\n' +
+      'Korean Stories Premium API, v2026-09-25.1 (licences a duree limitee)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
       'memorise dans KV             : ' +
         (memo ? memo.length + ' caracteres' : 'rien encore') + '\n' +
       'identifiant retenu           : ' +
-        (idRetenu ? idRetenu.length + ' caracteres — le livret sortira depuis Drive'
-                  : 'AUCUN — le livret sortira depuis KV (ancienne version)'),
+        (idRetenu ? idRetenu.length + ' caracteres, le livret sortira depuis Drive'
+                  : 'AUCUN, le livret sortira depuis KV (ancienne version)'),
       { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
 
@@ -704,7 +704,7 @@ async function servePdfFromDrive(env, request, file) {
     if (file === 'livret-a1') {
       console.warn('[KS] DRIVE_LIVRET_A1 absente de l\'environnement : le livret ' +
         'est servi depuis KV (ancienne version). Vérifier le nom exact de la ' +
-        'variable dans Cloudflare, puis REDÉPLOYER le worker — une variable ' +
+        'variable dans Cloudflare, puis REDÉPLOYER le worker, une variable ' +
         'ajoutée après le dernier déploiement ne s\'applique pas.');
     }
     return null;
@@ -1022,7 +1022,7 @@ async function handleReviewNotify(request, env) {
     '<div style="font-family:system-ui,sans-serif;max-width:520px">' +
       '<h2 style="font-family:Georgia,serif">Nouvel avis sur Korean Stories</h2>' +
       '<p style="font-size:20px;letter-spacing:2px;color:#C9A96E;margin:0 0 4px">' + stars + '</p>' +
-      '<p style="margin:0 0 14px;color:#475E78"><strong>' + name + '</strong> — ' +
+      '<p style="margin:0 0 14px;color:#475E78"><strong>' + name + '</strong> : ' +
         (isPublic ? 'souhaite que son avis soit <strong>public</strong>' : 'avis <strong>prive</strong>, a ne pas publier') + '</p>' +
       (comment ? '<blockquote style="margin:0;padding:12px 16px;background:#F5F7FF;border-left:3px solid #C9A96E;white-space:pre-wrap">' + comment + '</blockquote>' : '<p><em>Aucun commentaire ecrit.</em></p>') +
       '<p style="font-size:13px;color:#8FA5BE;margin-top:20px">' +
@@ -1089,7 +1089,7 @@ async function handleNewsletterUnsubscribeLink(request, env) {
     return new Response('OK', { status: fait ? 200 : 500 });
   }
   const page = (title, msg) => new Response(
-    `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title} — Korean Stories</title>
+    `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title} · Korean Stories</title>
      <meta name="viewport" content="width=device-width,initial-scale=1"></head>
      <body style="font-family:sans-serif;max-width:480px;margin:80px auto;padding:0 24px;text-align:center;color:#0F1B2D">
        <h2>${title}</h2><p>${msg}</p>
@@ -1307,7 +1307,7 @@ async function handleBookletCheckout(session, email, env, niveau) {
     const data = await env.KS_LICENSES.get(existingKey, { type: 'json' });
     if (data) {
       if (data.type === 'monthly' || data.type === 'lifetime') {
-        await sendBookletAlreadyPremiumEmail(email, env);
+        await sendBookletAlreadyPremiumEmail(email, env, niveau);
         return;
       }
       /* Deja une cle livret. Deux cas tres differents :
@@ -1417,7 +1417,7 @@ async function sendEmail(to, subject, html, env, extraHeaders = null) {
     },
     body: JSON.stringify({
       from: env.RESEND_FROM || 'Korean Stories <contact@koreanstories.fr>',
-      to, subject, html,
+      to, subject, html, text: emailText(html),
       ...(extraHeaders ? { headers: extraHeaders } : {})
     })
   });
@@ -1426,89 +1426,213 @@ async function sendEmail(to, subject, html, env, extraHeaders = null) {
   return resJson;
 }
 
-// ── Mise en page HTML partagée (branding cohérent sur tous les emails) ───────
-// Structure en tables (compatible Outlook/Gmail/Apple Mail) : bandeau logo sur
-// fond marine, bandeau « héros » coloré optionnel (utilisé par la newsletter),
-// corps de texte, pied de page avec lien de désinscription optionnel.
-function emailLayout({ preheader = '', kicker = '', title = '', hero = null, bodyHtml = '', noteHtml = '', related = null, ctaLabel = 'Continuer mon apprentissage', ctaUrl = 'https://koreanstories.fr/app.html', unsubUrl = null }) {
-  // Héros : soit une vraie illustration du site (bandeau photo + bandeau de
-  // légende coloré en dessous), soit — à défaut d'image dédiée pour le sujet —
-  // une carte de couleur pleine avec le mot-clé en hangeul en grand.
-  const heroBlock = hero ? (hero.image ? `
-        <tr><td style="padding:24px 32px 0">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:16px;overflow:hidden">
-            <tr><td><img src="${hero.image}" width="496" alt="${hero.sub || ''}" style="display:block;width:100%;max-width:496px;height:auto"/></td></tr>
-            <tr><td style="background:${hero.bg};padding:14px 20px;text-align:center">
-              <span style="font-family:Georgia,'Times New Roman',serif;font-size:20px;color:${hero.color};font-weight:700">${hero.word}</span>
-              ${hero.sub ? `<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:${hero.color};opacity:.85;margin-left:10px">${hero.sub}</span>` : ''}
-            </td></tr>
-          </table>
-        </td></tr>` : `
-        <tr><td style="padding:24px 32px 0">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="background:${hero.bg};border-radius:16px;padding:36px 24px;text-align:center">
-              <div style="font-family:Georgia,'Times New Roman',serif;font-size:${hero.fontSize}px;line-height:1.15;color:${hero.color};font-weight:700">${hero.word}</div>
-              ${hero.sub ? `<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:${hero.color};opacity:.85;margin-top:12px">${hero.sub}</div>` : ''}
-            </td></tr>
-          </table>
-        </td></tr>`) : '';
+// ── Système d'e-mails (refonte du 2026-12-03) ────────────────────────────────
+// Un seul langage visuel pour TOUS les e-mails : fond crème, carte blanche,
+// en-tête éditorial (logotype à gauche, rubrique à droite), titres en serif,
+// un seul bouton principal. Tout en tables et en styles en ligne (Outlook,
+// Gmail, Apple Mail) ; la feuille <style> n'apporte que des bonus : version
+// téléphone et thème sombre (Apple Mail, iOS, Outlook.com les appliquent ;
+// Gmail l'ignore et retombe proprement sur le thème clair).
+// Couleurs de texte choisies pour un contraste d'au moins 4,5:1 sur blanc.
+const EC = {
+  navy: '#0F1B2D', gold: '#B8924E', goldL: '#C9A96E', goldText: '#7E6130',
+  cream: '#F5F0E6', paper: '#FFFFFF', soft: '#FBF8F2', line: '#E6DFD1',
+  text: '#1A2433', muted: '#4E5968', faint: '#66707E'
+};
+const EFONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const ESERIF = "Georgia,'Times New Roman',serif";
+const EMONO = "'SFMono-Regular',Menlo,Consolas,'Courier New',monospace";
 
-  const noteBlock = noteHtml ? `
-        <tr><td style="padding:4px 32px 0">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="background:#FBF2E3;border:1px solid #E0CBA0;border-radius:12px;padding:16px 18px">
-              <p style="margin:0 0 4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8B6B3D;font-weight:700">✦ À retenir</p>
-              <div style="font-size:14px;line-height:1.6;color:#0D1823">${noteHtml}</div>
-            </td></tr>
-          </table>
-        </td></tr>` : '';
+const EMAIL_CSS = `
+body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+table{border-collapse:collapse}
+img{border:0;outline:none;text-decoration:none}
+@media (max-width:620px){
+  .px{padding-left:22px!important;padding-right:22px!important}
+  .h1{font-size:26px!important;line-height:1.2!important}
+  .btn{width:100%!important}
+  .btn a{display:block!important}
+  .key{font-size:18px!important;letter-spacing:1px!important}
+  .hide-m{display:none!important}
+}
+@media (prefers-color-scheme:dark){
+  .bg{background:#0B121C!important}
+  .card,.mast{background:#141E2B!important;border-color:#26364B!important}
+  .t{color:#EDF2FA!important}
+  .t2{color:#B4C0CF!important}
+  .soft{background:#1B2738!important;border-color:#2C3D53!important}
+  .logo-k{color:#EDF2FA!important}
+  .rule{border-color:#2C3D53!important}
+  .gold{color:#D5BA8A!important}
+  .btn-p td,.btn-p{background:#C9A96E!important}
+  .btn-p a{color:#0F1B2D!important}
+  /* Blocs de la newsletter écrits en couleurs en ligne : on les rattrape par
+     leur valeur (Apple Mail et iOS, les seuls à lire cette requête). */
+  .card [style*="color:#0F1B2D"],.card [style*="color:#1A2433"]{color:#EDF2FA!important}
+  .card [style*="color:#4E5968"],.card [style*="color:#66707E"]{color:#B4C0CF!important}
+  .card [style*="background:#FBF8F2"],.card [style*="background:#FFFFFF"],.card [style*="background:#fff"],.card [style*="background:#FBF2E3"],.card [style*="background:#F5F7FF"],.card [style*="background:#EEF2FB"]{background:#1B2738!important}
+  .btn-p a[style*="color"]{color:#0F1B2D!important}
+}`;
 
-  // Carte « Pour aller plus loin » : renvoie vers un vrai contenu du site
-  // (BD, article, podcast, jeu, dictionnaire) en lien avec le sujet du jour —
-  // un CTA thématique en plus du CTA générique vers l'app, en bas d'email.
-  const relatedBlock = related ? `
-        <tr><td style="padding:16px 32px 0">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="background:#F5F8FF;border:1px solid #DAE3F2;border-radius:12px;padding:18px 20px">
-              <p style="margin:0 0 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8FA5BE;font-weight:700">Pour aller plus loin</p>
-              <p style="margin:0 0 14px;font-size:15px;font-weight:700;color:#0F1B2D;line-height:1.4">${related.label}</p>
-              <a href="${related.url}" style="display:inline-block;background:#0F1B2D;color:#FFFFFF;font-size:13px;font-weight:700;padding:10px 20px;border-radius:999px;text-decoration:none">${related.cta} →</a>
-            </td></tr>
-          </table>
-        </td></tr>` : '';
+/* Texte d'aperçu : ce que la messagerie affiche sous l'objet. Le remplissage
+   invisible qui suit empêche Gmail d'y coller le début du corps de l'e-mail. */
+function preheaderHtml(t) {
+  return `<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${EC.cream}">${t}${'&#8199;&#65279;&#847; '.repeat(70)}</div>`;
+}
 
-  /* Le pied de page (réseaux, mentions légales, désinscription) est désormais
-     partagé avec les newsletters : voir emailFooter(). */
+function emailMasthead(label) {
+  return `
+        <tr><td class="mast px" style="background:${EC.paper};padding:24px 36px 18px;border-bottom:1px solid ${EC.line}">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td style="vertical-align:middle"><a href="https://koreanstories.fr" style="text-decoration:none"><span class="logo-k" style="font-family:${EFONT};font-size:20px;font-weight:800;color:${EC.navy};letter-spacing:-.01em">Korean </span><span class="gold" style="font-family:${ESERIF};font-size:22px;font-style:italic;font-weight:700;color:${EC.gold}">Stories</span></a></td>
+            ${label ? `<td align="right" class="t2" style="vertical-align:middle;font-family:${EFONT};font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:${EC.faint}">${label}</td>` : ''}
+          </tr></table>
+        </td></tr>`;
+}
 
+/* Enveloppe commune. `reason` : la phrase qui explique pourquoi on reçoit
+   l'e-mail (obligatoire en pratique pour la délivrabilité et la confiance). */
+function emailShell({ title = '', preheader = '', label = '', inner = '', unsubUrl = null, reason = '' }) {
   return `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
-<body style="margin:0;padding:0;background:#EEF2FB;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preheader}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2FB">
-    <tr><td align="center" style="padding:32px 16px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #DAE3F2">
-        <tr><td style="background:#0F1B2D;padding:24px 32px;text-align:center">
-          <span style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:21px;font-weight:800;color:#FFFFFF;letter-spacing:-.01em">Korean </span><span style="font-family:Georgia,'Times New Roman',serif;font-size:23px;font-style:italic;font-weight:700;color:#CAA96E">Stories</span>
-        </td></tr>
-        ${heroBlock}
-        <tr><td style="padding:${hero ? '24px' : '36px'} 32px 8px">
-          ${kicker ? `<p style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#B8924E;font-weight:700;margin:0 0 12px">${kicker}</p>` : ''}
-          <div style="font-size:15px;line-height:1.75;color:#0D1823">${bodyHtml}</div>
-        </td></tr>
-        ${noteBlock}
-        ${relatedBlock}
-        <tr><td style="padding:26px 32px 4px;text-align:center">
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto">
-            <tr><td style="background:#B8924E;border-radius:999px">
-              <a href="${ctaUrl}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none">${ctaLabel}</a>
-            </td></tr>
-          </table>
-        </td></tr>
-        ${emailFooter(unsubUrl)}
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${title}</title><style>${EMAIL_CSS}</style></head>
+<body class="bg" style="margin:0;padding:0;background:${EC.cream}">
+  ${preheaderHtml(preheader)}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:${EC.cream}">
+    <tr><td align="center" style="padding:28px 12px 36px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" style="max-width:600px;background:${EC.paper};border:1px solid ${EC.line};border-radius:18px;overflow:hidden;font-family:${EFONT}">
+        ${emailMasthead(label)}
+        ${inner}
+        ${emailFooter(unsubUrl, reason)}
       </table>
     </td></tr>
   </table>
 </body></html>`;
+}
+
+// ── Briques ──────────────────────────────────────────────────────────────────
+/* Ouverture d'un e-mail transactionnel : un mot coréen en petit (le fil rouge
+   de la marque), un titre en serif, une phrase qui dit l'essentiel. */
+function eOpen({ kr = '', krFr = '', title = '', lead = '' }) {
+  return `
+        <tr><td class="px" style="padding:36px 36px 6px">
+          ${kr ? `<p style="margin:0 0 14px;font-family:${EFONT};font-size:12px;letter-spacing:.06em;color:${EC.goldText}" class="gold"><span lang="ko" style="font-size:15px;letter-spacing:.12em">${kr}</span>${krFr ? `&nbsp;&nbsp;·&nbsp;&nbsp;<span style="text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;font-weight:700">${krFr}</span>` : ''}</p>` : ''}
+          <h1 class="h1 t" style="margin:0 0 14px;font-family:${ESERIF};font-size:30px;line-height:1.18;font-weight:700;color:${EC.navy}">${title}</h1>
+          ${lead ? `<p class="t2" style="margin:0;font-size:16px;line-height:1.65;color:${EC.muted}">${lead}</p>` : ''}
+        </td></tr>`;
+}
+
+function ePara(html, { size = 15, color = EC.text, top = 18 } = {}) {
+  return `
+        <tr><td class="px t" style="padding:${top}px 36px 0;font-size:${size}px;line-height:1.7;color:${color}">${html}</td></tr>`;
+}
+
+/* La clé : un « ticket » à bord pointillé, en chiffres à chasse fixe pour
+   qu'on distingue un 0 d'un O, et sur une seule ligne (nowrap). */
+function eKey(label, key, note = '') {
+  return `
+        <tr><td class="px" style="padding:26px 36px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1.5px dashed ${EC.goldL};border-radius:14px">
+            <tr><td style="padding:18px 20px;text-align:center">
+              <p class="gold" style="margin:0 0 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">${label}</p>
+              <p class="key t" style="margin:0;font-family:${EMONO};font-size:22px;font-weight:700;letter-spacing:2px;color:${EC.navy};white-space:nowrap">${key}</p>
+              ${note ? `<p class="t2" style="margin:10px 0 0;font-size:12.5px;color:${EC.faint}">${note}</p>` : ''}
+            </td></tr>
+          </table>
+        </td></tr>`;
+}
+
+/* Bouton « blindé » : le lien remplit toute la cellule, donc toute la zone
+   est cliquable, même dans Outlook. */
+function eButton(label, url, { top = 26, align = 'center' } = {}) {
+  return `
+        <tr><td class="px" align="${align}" style="padding:${top}px 36px 0">
+          <table role="presentation" cellpadding="0" cellspacing="0" class="btn btn-p" style="background:${EC.navy};border-radius:12px">
+            <tr><td style="border-radius:12px;background:${EC.navy}" class="btn-p">
+              <a href="${url}" style="display:inline-block;padding:15px 30px;font-family:${EFONT};font-size:15.5px;font-weight:700;color:#FFFFFF;text-decoration:none;text-align:center">${label}</a>
+            </td></tr>
+          </table>
+        </td></tr>`;
+}
+
+function eLinkLine(html, top = 14) {
+  return `
+        <tr><td class="px t2" align="center" style="padding:${top}px 36px 0;font-size:13.5px;line-height:1.6;color:${EC.muted}">${html}</td></tr>`;
+}
+
+/* Étapes numérotées : pastilles rondes plutôt qu'une liste <ol>, dont le
+   rendu varie d'une messagerie à l'autre. */
+function eSteps(title, steps) {
+  const rows = steps.map((s, i) => `
+              <tr>
+                <td valign="top" width="38" style="width:38px;padding:0 0 12px">
+                  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" valign="middle" style="width:26px;height:26px;border-radius:13px;background:${EC.navy};color:${EC.goldL};font-size:12.5px;font-weight:800;font-family:${EFONT}">${i + 1}</td></tr></table>
+                </td>
+                <td valign="top" class="t" style="padding:3px 0 12px;font-size:14.5px;line-height:1.6;color:${EC.text}">${s}</td>
+              </tr>`).join('');
+  return `
+        <tr><td class="px" style="padding:30px 36px 0">
+          <p class="t2" style="margin:0 0 14px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.faint}">${title}</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}
+          </table>
+        </td></tr>`;
+}
+
+/* Récapitulatif façon reçu : libellé à gauche, valeur à droite. */
+function eRows(title, rows) {
+  const tr = rows.map(([k, v], i) => `
+              <tr>
+                <td class="t2 rule" style="padding:11px 0;font-size:13.5px;color:${EC.muted};${i ? `border-top:1px solid ${EC.line};` : ''}">${k}</td>
+                <td class="t rule" align="right" style="padding:11px 0;font-size:13.5px;font-weight:700;color:${EC.text};${i ? `border-top:1px solid ${EC.line};` : ''}">${v}</td>
+              </tr>`).join('');
+  return `
+        <tr><td class="px" style="padding:28px 36px 0">
+          <p class="t2" style="margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.faint}">${title}</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid ${EC.navy}" class="rule">${tr}
+          </table>
+        </td></tr>`;
+}
+
+/* Encadré secondaire (conseil, renvoi vers le site). */
+function eAside({ kicker = '', title = '', text = '', cta = '', url = '' }) {
+  return `
+        <tr><td class="px" style="padding:28px 36px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:14px">
+            <tr><td style="padding:18px 20px 20px">
+              ${kicker ? `<p class="gold" style="margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">${kicker}</p>` : ''}
+              ${title ? `<p class="t" style="margin:0 0 6px;font-size:16px;font-weight:700;color:${EC.navy};line-height:1.4">${title}</p>` : ''}
+              ${text ? `<p class="t2" style="margin:0 ${cta ? '0 12px' : '0'};font-size:14px;line-height:1.6;color:${EC.muted}">${text}</p>` : ''}
+              ${cta ? `<a href="${url}" class="gold" style="font-size:14px;font-weight:700;color:${EC.goldText};text-decoration:none">${cta} →</a>` : ''}
+            </td></tr>
+          </table>
+        </td></tr>`;
+}
+
+function eHelp(vous = false) {
+  return `
+        <tr><td class="px t2" style="padding:30px 36px 0;font-size:14px;line-height:1.65;color:${EC.muted}">${vous
+    ? 'Une question ? Répondez simplement à cet e-mail : une vraie personne vous lit et vous répond.'
+    : 'Une question, un souci ? Réponds simplement à cet e-mail : une vraie personne te lit et te répond.'}</td></tr>`;
+}
+
+// ── Version texte ────────────────────────────────────────────────────────────
+/* Chaque e-mail part aussi en texte brut. Les filtres anti-spam se méfient
+   des e-mails « HTML seul », et certaines personnes lisent en texte. */
+function emailText(html) {
+  let s = String(html)
+    .replace(/<head[\s\S]*?<\/head>/i, '')
+    .replace(/<div style="display:none[\s\S]*?<\/div>/i, '')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (m, u, t) => {
+      const txt = t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (!txt) return '';
+      return u.startsWith('mailto:') ? txt : `${txt} (${u})`;
+    })
+    .replace(/<(br|\/p|\/h1|\/h2|\/h3|\/tr|\/li|\/div)[^>]*>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '- ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&#8199;|&#65279;|&#847;|&zwnj;/g, '')
+    .replace(/&rsquo;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&middot;/g, '·');
+  return s.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 // ── Vivier d'articles de blog mis en avant dans les newsletters ──────────────
@@ -1517,17 +1641,17 @@ function emailLayout({ preheader = '', kicker = '', title = '', hero = null, bod
 const NEWSLETTER_BLOG = [
   { url: 'blog-andong-village-hahoe.html', titre: 'Andong : le village de Hahoe, ses masques et son soju', desc: 'Le village UNESCO de Hahoe toujours habité, les masques 하회탈 du Trésor national 121, le soju distillé…' },
   { url: 'blog-chimaek-culture-poulet-frit.html', titre: '치맥 : comment la Corée a inventé le rituel poulet-bière', desc: 'Pas un plat traditionnel : né après-guerre, démocratisé par la crise de 1997, popularisé…' },
-  { url: 'blog-nunchi-sens-social-coreen.html', titre: '눈치 : le sens social que les Coréens disent intraduisible', desc: '눈치가 빠르다, 눈치가 없다, 눈치를 보다 : le nunchi expliqué sans les clichés — étymologie, usages réels, et ses…' },
+  { url: 'blog-nunchi-sens-social-coreen.html', titre: '눈치 : le sens social que les Coréens disent intraduisible', desc: '눈치가 빠르다, 눈치가 없다, 눈치를 보다 : le nunchi expliqué sans les clichés, étymologie, usages réels, et ses…' },
   { url: 'blog-discours-indirect-coreen.html', titre: '-다고, -냐고, -자고, -라고 : le discours indirect coréen', desc: '온대요, 오냬요, 오래요, 먹재요 : les formes contractées ne sont pas des raccourcis fautifs. Les 4 types, et ce…' },
   { url: 'blog-noraebang-karaoke-coreen.html', titre: '노래방 : à l\'intérieur du karaoké coréen, tambourine et 18번', desc: 'Né à Busan en 1991, le noraebang a perdu 25% de ses salles en 7 ans face au coin-노래방. Tarifs,…' },
   { url: 'blog-pyeonuijeom-convenience-store-coree.html', titre: '편의점 : comment le convenience store a conquis la Corée', desc: 'Plus de 55 000 편의점 pour 52 millions d\'habitants, la densité la plus forte au monde. Histoire de…' },
   { url: 'blog-mariage-coreen-moderne.html', titre: 'Le mariage coréen moderne : 웨딩홀, 폐백 et 축의금', desc: 'Cérémonie de 20 minutes en wedding hall, rituel du 폐백 en hanbok, enveloppe de 축의금 à l\'entrée :…' },
-  { url: 'blog-connecteurs-grammaticaux-coreens.html', titre: '-아서 vs -니까 vs -는데 : le piège du « parce que » coréen', desc: 'Le français traduit les trois par « parce que » — mais aucun n\'est interchangeable. La règle qui les…' },
-  { url: 'blog-bunsik-street-food-coreenne.html', titre: '분식 : dans les coulisses de la street food coréenne', desc: '분식 veut dire « nourriture à base de farine » — née d\'une campagne anti-pénurie de riz des années…' },
+  { url: 'blog-connecteurs-grammaticaux-coreens.html', titre: '-아서 vs -니까 vs -는데 : le piège du « parce que » coréen', desc: 'Le français traduit les trois par « parce que », mais aucun n\'est interchangeable. La règle qui les…' },
+  { url: 'blog-bunsik-street-food-coreenne.html', titre: '분식 : dans les coulisses de la street food coréenne', desc: '분식 veut dire « nourriture à base de farine », née d\'une campagne anti-pénurie de riz des années…' },
   { url: 'blog-fan-death-superstitions-coreennes.html', titre: 'Le « fan death » : pourquoi certains Coréens craignent le ventilateur la nuit', desc: '선풍기 사망설 : la croyance selon laquelle dormir avec un ventilateur allumé serait mortel. Son histoire,…' },
   { url: 'blog-jjimjilbang-coulisses-sauna-coreen.html', titre: 'Dans les coulisses du jjimjilbang : le vrai métier du 때밀이', desc: '때밀이, la moufle « serviette italienne » inventée à Busan, et ce qui distingue vraiment la zone nue de…' },
   { url: 'blog-onomatopees-coreennes.html', titre: '의성어·의태어 : les mots coréens que le français n\'a pas', desc: '반짝반짝, 두근두근, 살금살금... une classe entière de mots qui miment sons et états, et pourquoi ils envahissent…' },
-  { url: 'blog-pcbang-culture-gaming-coree.html', titre: 'PC방 : à l\'intérieur des cybercafés qui ont forgé l\'e-sport coréen', desc: 'Nés dans la crise de 1997, boostés par StarCraft : leur nombre a chuté de 23 500 à moins de 7 000 —…' },
+  { url: 'blog-pcbang-culture-gaming-coree.html', titre: 'PC방 : à l\'intérieur des cybercafés qui ont forgé l\'e-sport coréen', desc: 'Nés dans la crise de 1997, boostés par StarCraft : leur nombre a chuté de 23 500 à moins de 7 000…' },
   { url: 'blog-classificateurs-numeriques-coreens.html', titre: 'Pourquoi on ne dit jamais juste « trois pommes » en coréen', desc: '개, 명, 마리, 권... les classificateurs numériques coréens expliqués simplement, avec l\'ordre des mots et…' },
   { url: 'blog-gyeongju-guide-voyage.html', titre: 'Gyeongju : l\'ancienne capitale de Silla, le « musée sans toit » de Corée', desc: 'Bulguksa, Seokguram, les tumulus royaux, l\'étang de Donggung Wolji illuminé la nuit : le guide de la…' },
   { url: 'blog-service-militaire-coree-armee.html', titre: 'Le service militaire en Corée (군대) : pourquoi même les stars s\'engagent', desc: '18 à 21 mois obligatoires pour tous les hommes coréens de 18 à 28 ans, la loi spéciale qui n\'a…' },
@@ -1535,10 +1659,10 @@ const NEWSLETTER_BLOG = [
   { url: 'blog-soju-hoesik-culture-coreenne.html', titre: 'Soju et hoesik : la culture de l\'alcool en entreprise coréenne', desc: 'Deux mains pour servir, jamais se resservir soi-même, le rituel du 2차 : la culture du soju et du…' },
   { url: 'blog-endroits-secrets-coree.html', titre: '6 endroits secrets et magnifiques en Corée, loin des foules', desc: 'Jeongdongjin, Anbandegi, Damyang, Suncheonman, Buseoksa, Somaemuldo : 6 lieux réels que les guides…' },
   { url: 'blog-recette-jjajangmyeon.html', titre: 'La vraie recette du jjajangmyeon maison', desc: 'La technique du chunjang frit qui fait toute la différence entre un jjajangmyeon amer et un…' },
-  { url: 'blog-jeju-guide.html', titre: 'Jeju-do : l\'île à voir au moins une fois', desc: 'Le Hallasan, les haenyeo au patrimoine UNESCO et le dialecte unique de l\'île — le guide de la…' },
-  { url: 'blog-hebergement-voyage-coree.html', titre: 'Où loger en Corée : hôtels, hanok, motels — et les bonnes applications', desc: 'Hôtel, guesthouse, hanok, motel ou jjimjilbang : les vraies options d\'hébergement, leurs prix, et…' },
+  { url: 'blog-jeju-guide.html', titre: 'Jeju-do : l\'île à voir au moins une fois', desc: 'Le Hallasan, les haenyeo au patrimoine UNESCO et le dialecte unique de l\'île, le guide de la…' },
+  { url: 'blog-hebergement-voyage-coree.html', titre: 'Où loger en Corée : hôtels, hanok, motels, et les bonnes applications', desc: 'Hôtel, guesthouse, hanok, motel ou jjimjilbang : les vraies options d\'hébergement, leurs prix, et…' },
   { url: 'blog-recette-bulgogi.html', titre: 'La vraie recette du bulgogi maison', desc: 'Le vrai ratio de la marinade, la bonne coupe de bœuf, et le piège du kiwi laissé trop longtemps qui…' },
-  { url: 'blog-busan-guide.html', titre: 'Un week-end à Busan, la deuxième ville de Corée', desc: 'Haeundae, le marché Jagalchi et les restaurants de sashimi — le guide pour un week-end réussi loin…' },
+  { url: 'blog-busan-guide.html', titre: 'Un week-end à Busan, la deuxième ville de Corée', desc: 'Haeundae, le marché Jagalchi et les restaurants de sashimi, le guide pour un week-end réussi loin…' },
   { url: 'blog-kbeauty-routine.html', titre: 'La routine K-Beauty en 10 étapes, décryptée', desc: 'D\'où vient cette obsession pour la peau, ce que contient vraiment la routine, et faut-il tout faire…' },
   { url: 'blog-erreurs-debutant-coreen.html', titre: '5 erreurs classiques de débutant en coréen', desc: '은/는 confondu avec 이/가, banmal mélangé au jondaenmal... les erreurs les plus fréquentes, et comment…' },
   { url: 'blog-recette-naengmyeon.html', titre: 'La vraie recette du naengmyeon maison', desc: 'Version bouillon (물냉면) et version sauce (비빔냉면), avec le bon temps de cuisson des nouilles.' },
@@ -1548,22 +1672,23 @@ const NEWSLETTER_BLOG = [
 ];
 
 // ── Pied de page commun à tous les e-mails ────────────────────────────────────
-// Réseaux + mentions obligatoires + désinscription. Le même bloc partout : un
-// e-mail transactionnel doit être aussi en règle qu'une newsletter.
-function emailFooter(unsubUrl = null) {
-  const l = (url, txt) => `<a href="${url}" style="color:#8FA5BE;text-decoration:underline">${txt}</a>`;
-  const r = (url, txt) => `<a href="${url}" style="display:inline-block;margin:0 8px;color:#0F1B2D;font-size:12px;font-weight:700;text-decoration:none">${txt}</a>`;
+// Réseaux + mentions + raison de l'envoi + désinscription. Le même bloc partout :
+// un e-mail transactionnel doit être aussi en règle qu'une newsletter.
+function emailFooter(unsubUrl = null, reason = '') {
+  const l = (url, txt) => `<a href="${url}" class="t2" style="color:${EC.faint};text-decoration:underline">${txt}</a>`;
+  const r = (url, txt) => `<a href="${url}" class="t" style="display:inline-block;margin:0 9px;color:${EC.navy};font-size:12.5px;font-weight:700;text-decoration:none">${txt}</a>`;
+  const pourquoi = reason || (unsubUrl ? 'Tu reçois cet e-mail parce que tu t\'es inscrit·e à la newsletter Korean Stories.' : '');
   return `
-        <tr><td style="padding:26px 32px 0"><div style="border-top:1px solid #DAE3F2;font-size:0;line-height:0">&nbsp;</div></td></tr>
-        <tr><td style="padding:18px 32px 4px;text-align:center">
+        <tr><td class="px" style="padding:36px 36px 0"><div class="rule" style="border-top:1px solid ${EC.line};font-size:0;line-height:0">&nbsp;</div></td></tr>
+        <tr><td class="px" align="center" style="padding:22px 36px 0">
+          <p style="margin:0 0 12px"><span class="logo-k" style="font-family:${EFONT};font-size:14px;font-weight:800;color:${EC.navy}">Korean </span><span class="gold" style="font-family:${ESERIF};font-size:15px;font-style:italic;font-weight:700;color:${EC.gold}">Stories</span><br/><span class="t2" style="font-size:12px;color:${EC.faint}">Apprendre le coréen à travers de vraies histoires</span></p>
           ${r('https://www.instagram.com/koreanstories.fr/', 'Instagram')}${r('https://www.tiktok.com/@koreanstories.fr', 'TikTok')}${r('https://discord.gg/jSQy3xW4CH', 'Discord')}
         </td></tr>
-        <tr><td style="padding:8px 32px 30px;text-align:center">
-          <p style="margin:0 0 8px;font-size:12px;color:#8FA5BE">Korean Stories · ${l('https://koreanstories.fr', 'koreanstories.fr')}</p>
-          <p style="margin:0;font-size:11px;color:#8FA5BE;line-height:2">
-            ${l('https://koreanstories.fr/mentions-legales.html', 'Mentions légales')} &nbsp;·&nbsp; ${l('https://koreanstories.fr/confidentialite.html', 'Confidentialité')} &nbsp;·&nbsp; ${l('https://koreanstories.fr/cgv.html', 'CGV / CGU')} &nbsp;·&nbsp; ${l('mailto:contact@koreanstories.fr', 'Nous écrire')}
+        <tr><td class="px" align="center" style="padding:16px 36px 30px">
+          <p class="t2" style="margin:0;font-size:11.5px;color:${EC.faint};line-height:2">
+            ${l('https://koreanstories.fr', 'koreanstories.fr')} &nbsp;·&nbsp; ${l('https://koreanstories.fr/mentions-legales.html', 'Mentions légales')} &nbsp;·&nbsp; ${l('https://koreanstories.fr/confidentialite.html', 'Confidentialité')} &nbsp;·&nbsp; ${l('https://koreanstories.fr/cgv.html', 'CGV')}
           </p>
-          ${unsubUrl ? `<p style="margin:14px 0 0;font-size:11px;color:#8FA5BE;line-height:1.7">Tu reçois cet e-mail parce que tu t'es inscrit·e à la newsletter Korean Stories.<br/>${l(unsubUrl, 'Se désabonner en un clic')} — c'est immédiat et sans question.</p>` : ''}
+          ${pourquoi ? `<p class="t2" style="margin:12px 0 0;font-size:11.5px;color:${EC.faint};line-height:1.7">${pourquoi}${unsubUrl ? `<br/>${l(unsubUrl, 'Se désabonner en un clic')}, c'est immédiat et sans question.` : ''}</p>` : ''}
         </td></tr>`;
 }
 
@@ -1739,7 +1864,7 @@ function motsCroisesBlock(idx) {
   }
   const liste = (arr, titre) => arr.length
     ? `<p style="margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0F1B2D">${titre}</p>` +
-      arr.map(d => `<p style="margin:0 0 4px;font-size:13px;line-height:1.5;color:#475E78"><strong style="color:#0F1B2D">${d.n}.</strong> ${d.fr} <span style="color:#8FA5BE">· ${d.len} syllabes</span></p>`).join('')
+      arr.map(d => `<p style="margin:0 0 4px;font-size:13px;line-height:1.5;color:#4E5968"><strong style="color:#0F1B2D">${d.n}.</strong> ${d.fr} <span style="color:#66707E">· ${d.len} syllabes</span></p>`).join('')
     : '';
   /* La solution ne paraît PAS dans le même numéro : elle arrive dans le
      suivant. C'est ce qui donne une raison d'attendre le prochain e-mail —
@@ -1749,9 +1874,9 @@ function motsCroisesBlock(idx) {
   const precedente = idx > 0 ? MOTS_CROISES[((pos - 1) % L + L) % L] : null;
   const rappelSolution = precedente ? `
         <tr><td style="padding:12px 32px 0">
-          <p style="margin:0;font-size:12px;line-height:1.7;color:#8FA5BE">
-            <strong style="color:#475E78">Solution du numéro précédent</strong> — ${precedente.titre} :
-            ${ordreDeLecture(precedente).map(m => `<strong style="color:#475E78">${m.kr}</strong> <span style="color:#A9B8CC">${m.fr}</span>`).join(' &nbsp;· &nbsp;')}
+          <p style="margin:0;font-size:12px;line-height:1.7;color:#66707E">
+            <strong style="color:#4E5968">Solution du numéro précédent</strong> · ${precedente.titre} :
+            ${ordreDeLecture(precedente).map(m => `<strong style="color:#4E5968">${m.kr}</strong> <span style="color:#66707E">${m.fr}</span>`).join(' &nbsp;· &nbsp;')}
           </p>
         </td></tr>` : '';
 
@@ -1760,7 +1885,7 @@ function motsCroisesBlock(idx) {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
             <tr><td style="background:#FBF2E3;border:1px solid #E0CBA0;border-radius:14px;padding:22px 22px 18px">
               <p style="margin:0 0 3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8B6B3D;font-weight:800">Le jeu du numéro</p>
-              <p style="margin:0 0 16px;font-size:18px;font-weight:800;color:#0F1B2D">Mots croisés — ${g.titre}</p>
+              <p style="margin:0 0 16px;font-size:18px;font-weight:800;color:#0F1B2D">Mots croisés, ${g.titre}</p>
               <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px">${rows}</table>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
@@ -1768,7 +1893,7 @@ function motsCroisesBlock(idx) {
                   <td width="50%" valign="top" style="padding-left:10px">${liste(defs.V, 'Verticalement')}</td>
                 </tr>
               </table>
-              <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8B6B3D">La solution paraîtra dans le prochain numéro — à toi de chercher d’ici là.</p>
+              <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8B6B3D">La solution paraîtra dans le prochain numéro, à toi de chercher d’ici là.</p>
             </td></tr>
           </table>
         </td></tr>${rappelSolution}`;
@@ -1796,10 +1921,10 @@ function blogTrioBlock(idx) {
                 <td valign="top" width="46" style="width:46px;padding:14px 0 14px 0">
                   <span style="font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;color:#E0CBA0;line-height:1">${String(i + 1).padStart(2, '0')}</span>
                 </td>
-                <td valign="top" style="padding:14px 0 14px 0;border-bottom:1px solid #E8EDF7">
+                <td valign="top" style="padding:14px 0 14px 0;border-bottom:1px solid #EDE6D8">
                   <a href="https://koreanstories.fr/${a.url}" style="text-decoration:none">
                     <span style="display:block;font-size:15.5px;font-weight:700;color:#0F1B2D;line-height:1.4">${a.titre}</span>
-                    <span style="display:block;font-size:12.5px;color:#475E78;line-height:1.55;margin-top:5px">${a.desc}</span>
+                    <span style="display:block;font-size:12.5px;color:#4E5968;line-height:1.55;margin-top:5px">${a.desc}</span>
                     <span style="display:block;font-size:12px;font-weight:700;color:#B8924E;margin-top:7px">Lire l’article →</span>
                   </a>
                 </td>
@@ -1809,10 +1934,10 @@ function blogTrioBlock(idx) {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:14px;overflow:hidden;margin-bottom:18px">
             <tr><td><img src="https://koreanstories.fr/img/email/books.jpg" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto"/></td></tr>
           </table>
-          <p style="margin:0 0 3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8FA5BE;font-weight:800">À lire aussi sur le blog</p>
+          <p style="margin:0 0 3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#66707E;font-weight:800">À lire aussi sur le blog</p>
           <p style="margin:0 0 6px;font-size:18px;font-weight:800;color:#0F1B2D">Trois articles pour aller plus loin</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
-            <tr><td colspan="2" style="border-top:1px solid #E8EDF7;font-size:0;line-height:0">&nbsp;</td></tr>
+            <tr><td colspan="2" style="border-top:1px solid #EDE6D8;font-size:0;line-height:0">&nbsp;</td></tr>
             ${lignes}
           </table>
         </td></tr>`;
@@ -1831,7 +1956,7 @@ function tousLesMots() {
   const out = [];
   for (const theme of Object.keys(NEWSLETTER_CONTENT)) {
     for (const ed of NEWSLETTER_CONTENT[theme]) {
-      const m = ed.html.match(/<p style="font-size:13px;color:#475E78">([\s\S]*?)<\/p>\s*$/);
+      const m = ed.html.match(/<p style="font-size:13px;color:#4E5968">([\s\S]*?)<\/p>\s*$/);
       if (m) out.push({ texte: m[1].replace(/^Petit mot du jour\s*:\s*/i, ''), sujet: ed.title });
     }
   }
@@ -1846,7 +1971,7 @@ function minuteLangueBlock(idx, motCourant) {
   const img = LANGUE_IMAGES[idx % LANGUE_IMAGES.length];
   return `
         <tr><td style="padding:30px 32px 0">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F9FE;border:1px solid #E8EDF7;border-radius:16px;overflow:hidden">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF8F2;border:1px solid #EDE6D8;border-radius:16px;overflow:hidden">
             <tr><td><img src="https://koreanstories.fr/img/email/${img}.jpg" width="536" alt="" style="display:block;width:100%;max-width:536px;height:auto"/></td></tr>
             <tr><td style="padding:20px 24px 22px">
               <p style="margin:0 0 6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#B8924E;font-weight:800">La minute langue</p>
@@ -1860,9 +1985,9 @@ function minuteLangueBlock(idx, motCourant) {
 // ── L'histoire de la semaine ─────────────────────────────────────────────────
 // Titres et couvertures réels, relevés dans les pages du site — rien d'inventé.
 const NEWSLETTER_HISTOIRES = [
-  { n: 2,  titre: '시장에서 — Au marché',            sous: 'Marchander, compter, repartir avec trop de melons.' },
-  { n: 4,  titre: '카페에서 — Au café',              sous: 'Commander sans paniquer quand la file avance.' },
-  { n: 8,  titre: '노래방에서 — Au noraebang',        sous: 'Le karaoké coréen, tambourine comprise.' },
+  { n: 2,  titre: '시장에서 : Au marché',            sous: 'Marchander, compter, repartir avec trop de melons.' },
+  { n: 4,  titre: '카페에서 : Au café',              sous: 'Commander sans paniquer quand la file avance.' },
+  { n: 8,  titre: '노래방에서 : Au noraebang',        sous: 'Le karaoké coréen, tambourine comprise.' },
   { n: 13, titre: 'Un week-end à Hongdae',           sous: 'Le quartier étudiant de Séoul, un samedi soir.' },
   { n: 14, titre: "À l'aéroport d'Incheon",          sous: 'Les premières phrases qu\'on prononce en arrivant.' },
   { n: 27, titre: 'Chuseok en famille',              sous: 'La plus grande fête coréenne, vue de l\'intérieur.' },
@@ -1888,13 +2013,13 @@ function histoireSemaineBlock(idx, imageHero = null) {
   const h = NEWSLETTER_HISTOIRES[pos];
   return `
         <tr><td style="padding:30px 32px 0">
-          <p style="margin:0 0 3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8FA5BE;font-weight:800">L'histoire de la semaine</p>
+          <p style="margin:0 0 3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#66707E;font-weight:800">L'histoire de la semaine</p>
           <p style="margin:0 0 12px;font-size:18px;font-weight:800;color:#0F1B2D">Lis du vrai coréen, à ton niveau</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:1.5px solid #E8EDF7;border-radius:16px;overflow:hidden">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:1.5px solid #EDE6D8;border-radius:16px;overflow:hidden">
             <tr><td><img src="https://koreanstories.fr/img/email/histoire${h.n}.jpg" width="536" alt="${h.titre}" style="display:block;width:100%;max-width:536px;height:auto"/></td></tr>
             <tr><td style="padding:18px 22px 22px">
               <p style="margin:0 0 5px;font-size:17px;font-weight:800;color:#0F1B2D;line-height:1.35">${h.titre}</p>
-              <p style="margin:0 0 15px;font-size:13.5px;color:#475E78;line-height:1.6">${h.sous}</p>
+              <p style="margin:0 0 15px;font-size:13.5px;color:#4E5968;line-height:1.6">${h.sous}</p>
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr><td style="background:#0F1B2D;border-radius:999px">
                   <a href="https://koreanstories.fr/histoire${h.n}.html" style="display:inline-block;padding:12px 26px;font-size:13.5px;font-weight:800;color:#FFFFFF;text-decoration:none">Lire l'histoire →</a>
@@ -1913,7 +2038,7 @@ function rejoindreBlock() {
             <tr><td><img src="https://koreanstories.fr/img/email/rejoindre.jpg" width="536" alt="Deux personnages se saluent en coréen" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
             <tr><td style="padding:22px 24px 24px;text-align:center">
               <p style="margin:0 0 8px;font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.35">Le parcours complet est gratuit,<br/>du tout premier mot au niveau B2</p>
-              <p style="margin:0 0 18px;font-size:13.5px;color:rgba(247,248,250,.62);line-height:1.6">250 activités, 42 histoires illustrées, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
+              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, 42 histoires illustrées, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto">
                 <tr><td style="background:#C9A96E;border-radius:999px">
                   <a href="https://koreanstories.fr/signup.html" style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:800;color:#0F1B2D;text-decoration:none">Créer mon compte gratuit</a>
@@ -1934,7 +2059,7 @@ function livretBlock() {
               <td valign="middle" style="padding:18px 20px">
                 <p style="margin:0 0 4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8B6B3D;font-weight:800">Loin des écrans</p>
                 <p style="margin:0 0 6px;font-size:17px;font-weight:800;color:#0F1B2D;line-height:1.3">Le Livret A1, 280 pages</p>
-                <p style="margin:0 0 14px;font-size:13px;color:#475E78;line-height:1.55">Tout le niveau A1 à imprimer : les leçons, les exercices à remplir au crayon, et tous les corrigés. <strong>5 €</strong> une fois — ou compris dans le Premium.</p>
+                <p style="margin:0 0 14px;font-size:13px;color:#4E5968;line-height:1.55">Tout le niveau A1 à imprimer : les leçons, les exercices à remplir au crayon, et tous les corrigés. <strong>5 €</strong> une fois, ou compris dans le Premium.</p>
                 <a href="https://koreanstories.fr/livret-a1.html" style="display:inline-block;background:#0F1B2D;color:#FFFFFF;font-size:13px;font-weight:700;padding:10px 20px;border-radius:999px;text-decoration:none">Voir l’intérieur →</a>
               </td>
             </tr>
@@ -1943,74 +2068,62 @@ function livretBlock() {
 }
 
 // ── Gabarit des numéros de newsletter ─────────────────────────────────────────
-// Distinct d'emailLayout() à dessein : un e-mail transactionnel (clé de licence,
-// résiliation) ne doit surtout pas embarquer des mots croisés et deux promos.
-function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null, bodyHtml = '', noteHtml = '', related = null, idx = 0, envoi = null, theme = '', unsubUrl = null }) {
+// Distinct des e-mails transactionnels à dessein : une clé de licence ou une
+// résiliation ne doit surtout pas embarquer des mots croisés et une promo.
+// Même enveloppe (emailShell) pour que tout Korean Stories se reconnaisse.
+function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null, bodyHtml = '', noteHtml = '', related = null, idx = 0, envoi = null, theme = '', unsubUrl = null, dateLabel = '' }) {
   /* Deux horloges, et il faut les distinguer.
-
-     `idx` = rang de l'édition dans SON thème. Chaque thème partant une fois par
-     semaine, idx est de fait le NUMÉRO DE SEMAINE. C'est lui qui pilote tout ce
-     qui doit rester stable du mardi au samedi : « l'histoire de la semaine »
-     porte mal son nom si elle change trois fois, et il en va de même du trio
-     d'articles et du bloc de promotion.
-
-     `envoi` = numéro d'envoi continu (semaine × 3 + rang du jour). Il avance à
-     CHAQUE e-mail, et ne sert qu'aux mots croisés : une grille par envoi, dans
-     l'ordre, pour que « la solution du numéro précédent » soit bien celle que
-     le lecteur a reçue l'avant-veille. */
+     `idx` = rang de l'édition dans SON thème, donc de fait le NUMÉRO DE
+     SEMAINE : il pilote ce qui reste stable du mardi au samedi (histoire de
+     la semaine, trio d'articles, bloc de promotion).
+     `envoi` = numéro d'envoi continu (semaine × 3 + rang du jour), qui ne sert
+     qu'aux mots croisés : une grille par envoi, dans l'ordre. */
   const nEnvoi = (envoi === null || envoi === undefined) ? idx : envoi;
+  const meta = THEME_META[theme] || { label: 'Korean Stories', bg: EC.navy, color: '#FFFFFF' };
+
+  // Héros : l'illustration du sujet en pleine largeur, puis un bandeau de
+  // couleur PLEINE (les dégradés ne passent pas dans Outlook et une partie de
+  // Gmail) avec le mot coréen du jour.
   const heroBlock = hero ? (hero.image ? `
-        <tr><td style="padding:0"><img src="${hero.image}" width="600" alt="${hero.sub || ''}" style="display:block;width:100%;max-width:600px;height:auto;border:0"/></td></tr>
-        <tr><td style="background:${hero.bg};padding:16px 24px;text-align:center">
-          <span style="font-family:Georgia,'Times New Roman',serif;font-size:22px;color:${hero.color};font-weight:700">${hero.word}</span>
-          ${hero.sub ? `<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:${hero.color};opacity:.85;margin-left:12px">${hero.sub}</span>` : ''}
+        <tr><td style="padding:0;line-height:0"><img src="${hero.image}" width="600" alt="${hero.sub || ''}" style="display:block;width:100%;max-width:600px;height:auto;border:0"/></td></tr>
+        <tr><td style="background:${meta.bg};padding:16px 24px;text-align:center">
+          <span lang="ko" style="font-family:${ESERIF};font-size:24px;color:${meta.color};font-weight:700">${hero.word}</span>
+          ${hero.sub ? `<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${meta.color};margin-left:12px;font-weight:700">${hero.sub}</span>` : ''}
         </td></tr>` : `
-        <tr><td style="background:${hero.bg};padding:44px 24px;text-align:center">
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:${hero.fontSize}px;line-height:1.15;color:${hero.color};font-weight:700">${hero.word}</div>
-          ${hero.sub ? `<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:${hero.color};opacity:.85;margin-top:12px">${hero.sub}</div>` : ''}
+        <tr><td style="background:${meta.bg};padding:46px 24px;text-align:center">
+          <div lang="ko" style="font-family:${ESERIF};font-size:${hero.fontSize}px;line-height:1.15;color:${meta.color};font-weight:700">${hero.word}</div>
+          ${hero.sub ? `<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:${meta.color};margin-top:12px;font-weight:700">${hero.sub}</div>` : ''}
         </td></tr>`) : '';
 
+  // Sommaire : ce qu'on trouve plus bas, pour donner envie de descendre.
+  const sommaire = `
+        <tr><td class="px" style="padding:22px 36px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:12px">
+            <tr><td style="padding:12px 16px">
+              <p class="t2" style="margin:0;font-size:12.5px;line-height:1.7;color:${EC.muted}"><strong class="t" style="color:${EC.navy};text-transform:uppercase;letter-spacing:.12em;font-size:10.5px">Dans ce numéro</strong>&nbsp;&nbsp;${[hero && hero.sub ? hero.sub : 'Le sujet du jour', 'Le mot à retenir', 'L\'histoire de la semaine', 'La minute langue', 'Trois articles', 'Les mots croisés'].join(' &nbsp;·&nbsp; ')}</p>
+            </td></tr>
+          </table>
+        </td></tr>`;
+
   const noteBlock = noteHtml ? `
-        <tr><td style="padding:6px 32px 0">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="background:#F5F8FF;border-left:3px solid #C9A96E;border-radius:0 10px 10px 0;padding:16px 18px">
-              <p style="margin:0 0 4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8B6B3D;font-weight:800">Le mot à retenir</p>
-              <div style="font-size:14px;line-height:1.6;color:#0D1823">${noteHtml}</div>
+        <tr><td class="px" style="padding:22px 36px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border-left:3px solid ${EC.goldL};border-radius:0 12px 12px 0">
+            <tr><td style="padding:16px 18px">
+              <p class="gold" style="margin:0 0 4px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:${EC.goldText};font-weight:800">Le mot à retenir</p>
+              <div class="t" style="font-size:14.5px;line-height:1.65;color:${EC.text}">${noteHtml}</div>
             </td></tr>
           </table>
         </td></tr>` : '';
 
-  const relatedBlock = related ? `
-        <tr><td style="padding:20px 32px 0;text-align:center">
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto">
-            <tr><td style="background:#B8924E;border-radius:999px">
-              <a href="${related.url}" style="display:inline-block;padding:13px 30px;font-size:14px;font-weight:800;color:#FFFFFF;text-decoration:none">${related.cta} →</a>
-            </td></tr>
-          </table>
-          ${related.label ? `<p style="margin:10px 0 0;font-size:12.5px;color:#8FA5BE;line-height:1.5">${related.label}</p>` : ''}
-        </td></tr>` : '';
+  const relatedBlock = related ? eButton(related.cta + ' →', related.url, { top: 24 }) +
+    (related.label ? eLinkLine(related.label, 10) : '') : '';
 
-  return `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
-<body style="margin:0;padding:0;background:#EEF2FB;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preheader}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2FB">
-    <tr><td align="center" style="padding:28px 12px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #DAE3F2">
-        <!-- Logo en texte, pas en image : les images du logo du site sont toutes
-             en marine (elles sont faites pour un fond clair), et surtout beaucoup
-             de messageries bloquent les images par defaut — un logotype HTML
-             s'affiche toujours, meme images desactivees. -->
-        <tr><td style="background:#0F1B2D;padding:26px 32px 22px;text-align:center">
-          <a href="https://koreanstories.fr" style="text-decoration:none">
-            <span style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:27px;font-weight:800;color:#FFFFFF;letter-spacing:-.02em">Korean </span><span style="font-family:Georgia,'Times New Roman',serif;font-size:29px;font-style:italic;font-weight:700;color:#CAA96E">Stories</span>
-          </a>
-          <div style="margin-top:7px;font-size:11.5px;color:rgba(247,248,250,.5);letter-spacing:.02em">Apprends le coréen à travers de vraies histoires</div>
-        </td></tr>
+  const inner = `
         ${heroBlock}
-        <tr><td style="padding:26px 32px 8px">
-          ${kicker ? `<p style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#B8924E;font-weight:800;margin:0 0 12px">${kicker}</p>` : ''}
-          <div style="font-size:15px;line-height:1.75;color:#0D1823">${bodyHtml}</div>
+        ${sommaire}
+        <tr><td class="px" style="padding:26px 36px 0">
+          ${kicker ? `<p class="gold" style="font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:${EC.goldText};font-weight:800;margin:0 0 12px">${kicker}</p>` : ''}
+          <div class="t" style="font-size:15.5px;line-height:1.75;color:${EC.text}">${bodyHtml}</div>
         </td></tr>
         ${noteBlock}
         ${relatedBlock}
@@ -2018,77 +2131,83 @@ function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null
         ${minuteLangueBlock(idx, noteHtml)}
         ${blogTrioBlock(idx)}
         ${motsCroisesBlock(nEnvoi)}
-        ${/* Un seul bloc de promotion par envoi, en alternance. Les deux à la
-             suite faisaient finir chaque e-mail sur 620 px de publicité —
-             et le second n'était probablement jamais lu. */
-           idx % 2 === 0 ? rejoindreBlock() : livretBlock()}
-        ${emailFooter(unsubUrl)}
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
+        ${/* Un seul bloc de promotion par envoi, en alternance. */ idx % 2 === 0 ? rejoindreBlock() : livretBlock()}`;
+
+  const label = `${meta.label}${dateLabel ? ' · ' + dateLabel : ''}`;
+  return emailShell({ title, preheader, label, inner, unsubUrl });
 }
 
-// ── Email de licence via Resend ───────────────────────────────────────────────
+// ── E-mail de la clé Premium ─────────────────────────────────────────────────
+/* La clé voyage dans le FRAGMENT de l'adresse (#cle=…) : un fragment n'est
+   jamais envoyé au serveur ni aux statistiques, il reste dans le navigateur.
+   La page le lit, pré-remplit le champ et l'efface aussitôt de la barre. */
 async function sendLicenseEmail(email, key, env) {
-  const bodyHtml = `
-    <p>Merci pour ton soutien — tu fais partie de l'aventure !</p>
-    <p style="margin-bottom:8px"><strong>Ta clé de licence :</strong></p>
-    <p style="font-size:22px;font-weight:bold;letter-spacing:6px;
-              background:#FBF2E3;padding:16px 24px;border-radius:10px;
-              text-align:center;color:#0F1B2D">${key}</p>
-    <h3 style="color:#0F1B2D;margin-bottom:8px">Comment activer le Premium :</h3>
-    <ol style="line-height:2;margin-top:0">
-      <li>Ouvre l'app <strong>Korean Stories</strong></li>
-      <li>Va dans <strong>Réglages</strong></li>
-      <li>Section <strong>Premium</strong> → clique sur « Voir »</li>
-      <li>Colle ta clé → clique sur <strong>Débloquer</strong></li>
-    </ol>
-    <p>Conserve cet email précieusement — ta clé est unique.</p>
-    <p style="font-size:13px;color:#475E78">Abonnement mensuel : tu peux le gérer ou le résilier à tout moment depuis le
-      <a href="https://billing.stripe.com/p/login/5kQbJ35BtcZH36f1NSe7m00" style="color:#B8924E">portail client sécurisé</a>.</p>
-  `;
-  const hero = { word: '💛', sub: 'Accès Premium débloqué', bg: 'linear-gradient(135deg,#B8924E,#CAA96E)', color: '#1a1208', fontSize: 48 };
-  const html = emailLayout({ preheader: 'Ta clé Premium Korean Stories', title: 'Ta clé Premium', kicker: 'Korean Stories · Premium', hero, bodyHtml });
-  await sendEmail(email, '💛 Ta clé Premium Korean Stories', html, env);
+  const lien = 'https://koreanstories.fr/premium-success.html#cle=' + encodeURIComponent(key);
+  const inner =
+    eOpen({ kr: '환영해요', krFr: 'Bienvenue', title: 'Ton Premium est prêt.', lead: 'Merci de soutenir Korean Stories : c\'est grâce à toi que le parcours reste gratuit pour tout le monde. Ta clé personnelle est juste en dessous.' }) +
+    eKey('Ta clé Premium', key, 'Garde cet e-mail : ta clé est unique.') +
+    eButton('Activer mon Premium', lien) +
+    eLinkLine('Le bouton remplit la clé pour toi, il ne reste qu\'à valider.') +
+    eRows('Ce que ton Premium débloque', [
+      ['Les vies', 'illimitées'],
+      ['Les fiches PDF', '30 fiches à imprimer'],
+      ['Les livrets A1 et A2', 'inclus'],
+      ['Le certificat de niveau', 'inclus']
+    ]) +
+    eSteps('Activer à la main, sur un autre appareil', [
+      'Connecte-toi sur <a href="https://koreanstories.fr/reglages.html" style="color:' + EC.goldText + ';font-weight:700">koreanstories.fr</a> et ouvre les <strong>Réglages</strong>.',
+      'Dans « Tu as déjà une clé de licence ? », colle ta clé.',
+      'Valide : le Premium est actif sur cet appareil.'
+    ]) +
+    ePara('Abonnement mensuel : tu peux le gérer ou le résilier à tout moment depuis le <a href="https://billing.stripe.com/p/login/5kQbJ35BtcZH36f1NSe7m00" style="color:' + EC.goldText + ';font-weight:700">portail client sécurisé</a>, en deux clics.', { size: 13.5, color: EC.muted, top: 18 }) +
+    eHelp();
+  const html = emailShell({ title: 'Ton Premium est prêt', preheader: 'Ta clé est dans cet e-mail : un clic pour activer le Premium.', label: 'Premium', inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
+  await sendEmail(email, 'Ta clé Premium Korean Stories', html, env);
 }
 
-// ── Email de la clé Livret A1 (achat unique, hors Premium) ────────────────────
+// ── E-mail de la clé Livret (achat unique, hors Premium) ─────────────────────
+const LIVRETS = {
+  a1: { nom: 'Livret A1', pages: 280, url: 'https://koreanstories.fr/livret-a1.html', sous: 'Du hangeul à tes premières conversations' },
+  a2: { nom: 'Livret A2', pages: 245, url: 'https://koreanstories.fr/livret-a2.html', sous: 'Nuancer, promettre, supposer, comparer, raconter' }
+};
+
 async function sendBookletEmail(email, key, env, niveau) {
-  const LV = (niveau === 'a2') ? 'A2' : 'A1';
-  const bodyHtml = `
-    <p>Merci pour ton achat — ton Livret ' + LV + ' t'attend !</p>
-    <p style="margin-bottom:8px"><strong>Ta clé d'accès :</strong></p>
-    <p style="font-size:22px;font-weight:bold;letter-spacing:6px;
-              background:#FBF2E3;padding:16px 24px;border-radius:10px;
-              text-align:center;color:#0F1B2D">${key}</p>
-    <h3 style="color:#0F1B2D;margin-bottom:8px">Comment télécharger ton livret :</h3>
-    <ol style="line-height:2;margin-top:0">
-      <li>Va sur <strong>koreanstories.fr/livret-' + LV.toLowerCase() + '.html</strong></li>
-      <li>Colle ta clé dans le champ prévu</li>
-      <li>Clique sur <strong>Télécharger le PDF</strong></li>
-    </ol>
-    <p>Conserve cet email précieusement — ta clé est unique et personnelle.</p>
-    <p style="font-size:13px;color:#475E78">Ce livret est réservé à ton usage personnel : merci de ne pas le partager ni le publier en ligne.</p>
-  `;
-  const hero = { word: '📘', sub: 'Ton Livret ' + LV + ' est prêt', bg: 'linear-gradient(135deg,#B8924E,#CAA96E)', color: '#1a1208', fontSize: 48 };
-  const html = emailLayout({ preheader: 'Ton Livret ' + LV + ' Korean Stories', title: 'Ton Livret ' + LV + '', kicker: 'Korean Stories · Livret ' + LV, hero, bodyHtml, ctaLabel: 'Télécharger mon livret', ctaUrl: 'https://koreanstories.fr/livret-' + LV.toLowerCase() + '.html' });
-  await sendEmail(email, '📘 Ton Livret ' + LV + ' est prêt — Korean Stories', html, env);
+  const L = LIVRETS[niveau === 'a2' ? 'a2' : 'a1'];
+  const inner =
+    eOpen({ kr: '준비 완료', krFr: 'C\'est prêt', title: `Ton ${L.nom} est prêt.`, lead: `Merci pour ton achat ! Tes ${L.pages} pages t'attendent : un clic pour télécharger le PDF.` }) +
+    eKey('Ta clé de téléchargement', key, 'Elle te permet de retélécharger le livret quand tu veux.') +
+    eButton(`Télécharger mon ${L.nom}`, L.url + '#cle=' + encodeURIComponent(key)) +
+    eLinkLine('Le bouton ouvre la page du livret avec ta clé déjà remplie.') +
+    eRows('Ta commande', [
+      ['Produit', `${L.nom}, PDF de ${L.pages} pages`],
+      ['Prix', '5 €'],
+      ['Livraison', 'téléchargement immédiat']
+    ]) +
+    eSteps('Si le bouton ne marche pas', [
+      `Va sur <a href="${L.url}" style="color:${EC.goldText};font-weight:700">${L.url.replace('https://', '')}</a>.`,
+      'Dans « Déjà acheté ou déjà Premium ? », colle ta clé.',
+      'Clique sur <strong>Télécharger</strong>.'
+    ]) +
+    eAside({ kicker: 'Avec ton livret', title: 'L\'audio de chaque mot est sur le site', text: 'Le livret suit le parcours en ligne, gratuit : chaque leçon y a son audio, ses exercices et ses jeux.', cta: 'Ouvrir le parcours', url: 'https://koreanstories.fr/cours.html' }) +
+    ePara('Ce livret est réservé à ton usage personnel : merci de ne pas le partager ni le publier en ligne.', { size: 13, color: EC.faint, top: 22 }) +
+    eHelp();
+  const html = emailShell({ title: `Ton ${L.nom} est prêt`, preheader: `Ta clé de téléchargement est dans cet e-mail. ${L.sous}.`, label: L.nom, inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
+  await sendEmail(email, `Ton ${L.nom} est prêt`, html, env);
 }
 
-// ── Email si la personne a acheté le Livret A1 alors qu'elle a déjà Premium ───
-// Son abonnement/accès à vie lui donne déjà accès au livret gratuitement — on
-// l'en informe plutôt que de créer une licence 'booklet-a1' qui pourrait prêter
-// à confusion à côté de sa licence monthly/lifetime existante.
-async function sendBookletAlreadyPremiumEmail(email, env) {
-  const bodyHtml = `
-    <p>Bonne nouvelle : ton compte a déjà accès au Premium Korean Stories, ce qui inclut <strong>tous les livrets</strong> gratuitement.</p>
-    <p>Aucune clé supplémentaire n'est nécessaire — utilise simplement ta clé Premium existante sur <strong>koreanstories.fr/livret-a1.html</strong> pour le télécharger.</p>
-    <p style="font-size:13px;color:#475E78">On a annulé ce paiement en double de notre côté — si un remboursement est nécessaire, écris-nous à contact@koreanstories.fr.</p>
-  `;
-  const hero = { word: '💛', sub: 'Déjà inclus dans ton Premium', bg: 'linear-gradient(135deg,#B8924E,#CAA96E)', color: '#1a1208', fontSize: 48 };
-  const html = emailLayout({ preheader: 'Le Livret A1 est déjà inclus dans ton Premium', title: 'Déjà inclus dans ton Premium', kicker: 'Korean Stories · Livret A1', hero, bodyHtml, ctaLabel: 'Télécharger mon livret', ctaUrl: 'https://koreanstories.fr/livret-a1.html' });
-  await sendEmail(email, 'Ton Livret A1 est déjà inclus dans ton Premium — Korean Stories', html, env);
+// ── Livret acheté alors que la personne a déjà le Premium ────────────────────
+/* Son abonnement ou accès à vie inclut déjà les livrets. Rien n'est remboursé
+   automatiquement : on le dit franchement et on propose de rembourser. */
+async function sendBookletAlreadyPremiumEmail(email, env, niveau = 'a1') {
+  const L = LIVRETS[niveau === 'a2' ? 'a2' : 'a1'];
+  const inner =
+    eOpen({ kr: '이미 있어요', krFr: 'Déjà à toi', title: `Ton ${L.nom} était déjà inclus.`, lead: `Ton compte a le Premium, qui comprend <strong>tous les livrets</strong>. Tu n'avais donc pas besoin de l'acheter.` }) +
+    eButton(`Télécharger mon ${L.nom}`, L.url) +
+    eLinkLine('Utilise ta clé Premium habituelle sur la page du livret, ou connecte-toi à ton compte.') +
+    eAside({ kicker: 'Remboursement', title: 'Tu veux récupérer tes 5 € ?', text: 'Réponds simplement à cet e-mail en le demandant : on te rembourse sur le même moyen de paiement, sans question.' }) +
+    eHelp();
+  const html = emailShell({ title: `Ton ${L.nom} était déjà inclus`, preheader: 'Ton Premium comprend déjà tous les livrets. On peut te rembourser.', label: L.nom, inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
+  await sendEmail(email, `Ton ${L.nom} est déjà inclus dans ton Premium`, html, env);
 }
 
 // ── Date au format français (sans dépendre de l'ICU du runtime) ──────────────────
@@ -2099,64 +2218,62 @@ function frDate(ts) {
   return d.getUTCDate() + ' ' + mois[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
 }
 
-// ── Email de confirmation de résiliation via Resend ──────────────────────────────
+// ── Résiliation / fin d'essai ────────────────────────────────────────────────
 // trialOnly = true : l'essai gratuit s'est terminé sans qu'aucun prélèvement
-// n'ait jamais eu lieu (pas de moyen de paiement enregistré) — on évite de
+// n'ait jamais eu lieu (pas de moyen de paiement enregistré) : on évite de
 // parler de « résiliation » ou de remercier pour un soutien qui n'a pas eu lieu.
 async function sendCancellationEmail(email, env, endTs, trialOnly = false) {
+  const gratuit = eAside({ kicker: 'Rien ne change pour apprendre', title: 'Le parcours reste gratuit', text: 'Les leçons, les 42 histoires, le dictionnaire et les jeux restent ouverts. Ta progression est gardée.', cta: 'Reprendre où j\'en étais', url: 'https://koreanstories.fr/cours.html' });
   if (trialOnly) {
-    const bodyHtml = `
-      <p>Ton essai gratuit Premium à Korean Stories est terminé — aucun moyen de paiement n'étant enregistré, aucun prélèvement n'a eu lieu.</p>
-      <p>Tout le parcours d'apprentissage reste évidemment <strong>gratuit</strong> — tu peux continuer à apprendre sans rien changer.</p>
-      <p style="font-size:13px;color:#475E78">Tu veux retrouver les avantages Premium (PDF, certificat, etc.) ? Tu peux t'abonner à tout moment depuis la page Premium. Merci d'avoir testé Korean Stories 💛</p>
-    `;
-    const hero = { word: '또 만나요', sub: 'Essai terminé', bg: 'linear-gradient(135deg,#0F1B2D,#1a2f4a)', color: '#D5BA8A', fontSize: 30 };
-    const html = emailLayout({ preheader: "Ton essai gratuit s'est terminé", title: 'Essai terminé', kicker: 'Korean Stories · Premium', hero, bodyHtml });
-    await sendEmail(email, "Ton essai gratuit Korean Stories Premium est terminé", html, env);
+    const inner =
+      eOpen({ kr: '또 만나요', krFr: 'À bientôt', title: 'Ton essai Premium est terminé.', lead: 'Aucun moyen de paiement n\'était enregistré : <strong>rien n\'a été prélevé</strong>, et rien ne le sera.' }) +
+      gratuit +
+      ePara('Envie de retrouver les vies illimitées, les fiches PDF et le certificat ? Le Premium t\'attend quand tu veux, sur la <a href="https://koreanstories.fr/premium.html" style="color:' + EC.goldText + ';font-weight:700">page Premium</a>.', { size: 14, color: EC.muted, top: 22 }) +
+      eHelp();
+    const html = emailShell({ title: 'Essai terminé', preheader: 'Rien n\'a été prélevé. Le parcours reste gratuit.', label: 'Premium', inner, reason: 'Tu reçois cet e-mail parce que tu as essayé le Premium Korean Stories.' });
+    await sendEmail(email, 'Ton essai gratuit Korean Stories Premium est terminé', html, env);
     return;
   }
-
   const endStr = frDate(endTs);
-  const endLine = endStr
-    ? `Ton accès Premium reste actif jusqu'au <strong>${endStr}</strong>, puis s'arrête sans nouveau prélèvement.`
-    : `Tu conserves l'accès Premium jusqu'à la <strong>fin de la période déjà payée</strong> ; aucun nouveau prélèvement ne sera effectué ensuite.`;
-  const bodyHtml = `
-    <p>Ton abonnement Premium mensuel à Korean Stories a bien été résilié.</p>
-    <p>${endLine}</p>
-    <p>Tout le parcours d'apprentissage reste évidemment <strong>gratuit</strong> — tu peux continuer à apprendre sans rien changer.</p>
-    <p style="font-size:13px;color:#475E78">Tu changes d'avis ? Tu peux te réabonner à tout moment depuis la page Premium. Merci d'avoir soutenu le projet 💛</p>
-  `;
-  const hero = { word: '조심히 가요', sub: 'Résiliation confirmée', bg: 'linear-gradient(135deg,#0F1B2D,#1a2f4a)', color: '#D5BA8A', fontSize: 30 };
-  const html = emailLayout({ preheader: 'Confirmation de résiliation', title: 'Résiliation confirmée', kicker: 'Korean Stories · Premium', hero, bodyHtml });
-  await sendEmail(email, 'Confirmation de résiliation — Korean Stories', html, env);
+  const inner =
+    eOpen({ kr: '조심히 가요', krFr: 'Prends soin de toi', title: 'Ta résiliation est confirmée.', lead: 'Merci d\'avoir soutenu Korean Stories. Aucun nouveau prélèvement ne sera fait.' }) +
+    eRows('En résumé', [
+      ['Abonnement', 'Premium mensuel'],
+      ['Statut', 'résilié'],
+      ['Premium actif jusqu\'au', endStr || 'la fin de la période payée'],
+      ['Prochain prélèvement', 'aucun']
+    ]) +
+    gratuit +
+    ePara('Tu changes d\'avis ? Tu peux te réabonner à tout moment depuis la <a href="https://koreanstories.fr/premium.html" style="color:' + EC.goldText + ';font-weight:700">page Premium</a>.', { size: 14, color: EC.muted, top: 22 }) +
+    eHelp();
+  const html = emailShell({ title: 'Résiliation confirmée', preheader: endStr ? `Ton Premium reste actif jusqu'au ${endStr}. Aucun nouveau prélèvement.` : 'Aucun nouveau prélèvement ne sera fait.', label: 'Premium', inner, reason: 'Tu reçois cet e-mail parce que ton abonnement Premium a été résilié.' });
+  await sendEmail(email, 'Ta résiliation Korean Stories est confirmée', html, env);
 }
 
-// ── Emails newsletter (bienvenue / désinscription) via Resend ────────────────
+// ── Newsletter : bienvenue / désinscription ──────────────────────────────────
 async function sendNewsletterWelcomeEmail(email, env, firstName = null) {
   const unsubUrl = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(email);
-  const bodyHtml = `
-    <p style="font-weight:700;margin:0 0 10px">Salut${firstName ? ' ' + firstName : ''} !</p>
-    <p>Merci de t'être inscrit·e ! Tu recevras jusqu'à <strong>3 e-mails par semaine</strong>, chacun sur un thème différent :</p>
-    <ul style="line-height:1.9;padding-left:20px">
-      <li><strong>Culture</strong> — traditions, cuisine, vie quotidienne en Corée</li>
-      <li><strong>Histoire</strong> — dynasties, grandes figures, événements marquants</li>
-      <li><strong>Tendances</strong> — Hallyu, société coréenne d'aujourd'hui</li>
-    </ul>
-    <p>En attendant, continue ton parcours sur <a href="https://koreanstories.fr/app.html" style="color:#B8924E">koreanstories.fr</a>.</p>
-  `;
-  const hero = { word: '환영해요', sub: 'Bienvenue dans la newsletter', bg: 'linear-gradient(135deg,#B8924E,#CAA96E)', color: '#1a1208', fontSize: 34 };
-  const html = emailLayout({ preheader: 'Bienvenue dans la newsletter Korean Stories', title: 'Bienvenue', kicker: 'Korean Stories · Newsletter', hero, bodyHtml, unsubUrl });
+  const inner =
+    eOpen({ kr: '환영해요', krFr: 'Bienvenue', title: `Bienvenue${firstName ? ', ' + escHtml(firstName) : ''} !`, lead: 'Trois fois par semaine, un sujet sur la Corée, un mot à retenir et de quoi pratiquer. Cinq minutes de lecture, pas plus.' }) +
+    eRows('Ton programme', [
+      ['Le mardi', 'Culture'],
+      ['Le jeudi', 'Histoire'],
+      ['Le samedi', 'Tendances']
+    ]) +
+    ePara('Dans chaque numéro : <strong>une histoire à lire en coréen</strong>, <strong>la minute langue</strong>, trois articles du blog et <strong>une grille de mots croisés</strong>, dont la solution arrive dans le numéro suivant.', { size: 15, top: 24 }) +
+    eButton('Commencer le parcours gratuit', 'https://koreanstories.fr/cours.html') +
+    eHelp();
+  const html = emailShell({ title: 'Bienvenue', preheader: 'Ton premier numéro arrive mardi, jeudi ou samedi.', label: 'Newsletter', inner, unsubUrl });
   await sendEmail(email, 'Bienvenue dans la newsletter Korean Stories', html, env);
 }
 
 async function sendNewsletterGoodbyeEmail(email, env) {
-  const bodyHtml = `
-    <p>Tu ne recevras plus la newsletter Korean Stories. C'est noté !</p>
-    <p style="font-size:13px;color:#475E78">Tu changes d'avis ? Tu peux te réinscrire à tout moment depuis <a href="https://koreanstories.fr" style="color:#B8924E">koreanstories.fr</a> ou tes Réglages.</p>
-  `;
-  const hero = { word: '안녕', sub: 'Désinscription confirmée', bg: 'linear-gradient(135deg,#0F1B2D,#1a2f4a)', color: '#D5BA8A', fontSize: 44 };
-  const html = emailLayout({ preheader: 'Désinscription confirmée', title: 'Désinscription confirmée', kicker: 'Korean Stories · Newsletter', hero, bodyHtml });
-  await sendEmail(email, 'Désinscription confirmée — Korean Stories', html, env);
+  const inner =
+    eOpen({ kr: '안녕', krFr: 'Au revoir', title: 'C\'est noté.', lead: 'Tu ne recevras plus la newsletter Korean Stories. Ton compte et ta progression, eux, ne bougent pas.' }) +
+    ePara('Tu changes d\'avis ? Tu peux te réinscrire à tout moment depuis tes <a href="https://koreanstories.fr/reglages.html" style="color:' + EC.goldText + ';font-weight:700">Réglages</a>.', { size: 14.5, color: EC.muted, top: 20 }) +
+    eHelp();
+  const html = emailShell({ title: 'Désinscription confirmée', preheader: 'Tu ne recevras plus la newsletter.', label: 'Newsletter', inner, reason: 'Tu reçois ce dernier e-mail pour confirmer ta désinscription.' });
+  await sendEmail(email, 'Désinscription confirmée', html, env);
 }
 
 // ── Contenu des 3 séries de newsletter ────────────────────────────────────────
@@ -2175,61 +2292,61 @@ async function sendNewsletterGoodbyeEmail(email, env) {
 const NEWSLETTER_CONTENT = {
   culture: [
     { subject: 'Le hanbok, bien plus qu\'un costume', hangeul: '한복', title: 'Le hanbok',
-      hook: 'Un hanbok, ce n\'est jamais juste un vêtement — sous Joseon, c\'était presque une carte d\'identité brodée.',
+      hook: 'Un hanbok, ce n\'est jamais juste un vêtement : sous Joseon, c\'était presque une carte d\'identité brodée.',
       related: { label: 'Suis Emma en hanbok à Gyeongbokgung, le grand palais de Séoul.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire29.html', image: 'https://koreanstories.fr/img/email/histoire29.jpg' }, html:
       `<p>Le <strong>hanbok</strong> (한복) est le vêtement traditionnel coréen, porté aujourd'hui surtout lors des grandes occasions : Seollal (nouvel an lunaire), Chuseok, mariages.</p>
        <p>Il se compose pour les femmes d'un <strong>jeogori</strong> (veste courte) et d'une <strong>chima</strong> (jupe ample et haute), et pour les hommes d'un <strong>jeogori</strong> plus long porté avec un <strong>baji</strong> (pantalon bouffant). Les couleurs et motifs n'étaient pas choisis au hasard sous Joseon : elles indiquaient le rang social, l'âge ou le statut marital.</p>
-       <p>Aujourd'hui, de nombreux jeunes Coréens louent un hanbok moderne pour visiter les palais de Séoul (comme Gyeongbokgung) — l'entrée y est même gratuite si tu en portes un !</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한복이 예뻐요</strong> (hanbogi yeoppeoyo) — « le hanbok est joli ».</p>` },
+       <p>Aujourd'hui, de nombreux jeunes Coréens louent un hanbok moderne pour visiter les palais de Séoul (comme Gyeongbokgung), l'entrée y est même gratuite si tu en portes un !</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한복이 예뻐요</strong> (hanbogi yeoppeoyo) : « le hanbok est joli ».</p>` },
     { subject: 'Le kimchi, un art plus qu\'un plat', hangeul: '김치', title: 'Le kimchi',
       hook: 'Il existe plus d\'une centaine de kimchis différents. Toi, tu en connais combien ?',
       related: { label: 'Sauras-tu reconnaître les plats coréens rien qu\'en image ?', cta: 'Jouer maintenant', url: 'https://koreanstories.fr/jeu5.html', image: null }, html:
-      `<p>Le <strong>kimchi</strong> (김치) désigne en réalité toute une famille de légumes fermentés — on en compte plus d'une centaine de variétés selon la région et la saison, le plus connu étant à base de chou chinois (napa) et de piment.</p>
+      `<p>Le <strong>kimchi</strong> (김치) désigne en réalité toute une famille de légumes fermentés, on en compte plus d'une centaine de variétés selon la région et la saison, le plus connu étant à base de chou chinois (napa) et de piment.</p>
        <p>Sa fabrication (<strong>gimjang</strong>, 김장) était traditionnellement un événement communautaire à l'automne : familles et voisins préparaient ensemble assez de kimchi pour tenir tout l'hiver. Cette tradition est inscrite au patrimoine culturel immatériel de l'UNESCO depuis 2013.</p>
-       <p>Le kimchi accompagne quasiment tous les repas coréens, servi comme <strong>banchan</strong> (반찬, accompagnement) — jamais seul comme plat principal.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>김치 주세요</strong> (gimchi juseyo) — « du kimchi, s'il vous plaît ».</p>` },
+       <p>Le kimchi accompagne quasiment tous les repas coréens, servi comme <strong>banchan</strong> (반찬, accompagnement), jamais seul comme plat principal.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>김치 주세요</strong> (gimchi juseyo) : « du kimchi, s'il vous plaît ».</p>` },
     { subject: 'Chuseok : Noël, Thanksgiving et un road-trip, en un seul week-end', hangeul: '추석', title: 'Chuseok',
       hook: 'Imagine Noël, Thanksgiving et un road-trip familial compressés en un seul week-end. Bienvenue à Chuseok.',
       related: { label: 'Vis un vrai Chuseok à travers l\'histoire d\'une famille coréenne.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire27.html', image: 'https://koreanstories.fr/img/email/histoire27.jpg' }, html:
       `<p><strong>Chuseok</strong> (추석), parfois appelé « Thanksgiving coréen », est l'une des deux plus grandes fêtes du pays avec le nouvel an lunaire. Elle a lieu au 15e jour du 8e mois lunaire, généralement en septembre.</p>
        <p>Les familles se rassemblent, souvent après de longs trajets (les embouteillages de Chuseok sont légendaires en Corée), pour honorer les ancêtres lors d'un rite appelé <strong>charye</strong> (차례) et partager un repas de fête.</p>
        <p>Le plat emblématique est le <strong>songpyeon</strong> (송편), un petit gâteau de riz gluant en forme de demi-lune, fourré de sésame, haricots ou châtaignes, cuit à la vapeur sur des aiguilles de pin.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>추석 잘 보내세요</strong> (chuseok jal bonaeseyo) — « passe un bon Chuseok ».</p>` },
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>추석 잘 보내세요</strong> (chuseok jal bonaeseyo) : « passe un bon Chuseok ».</p>` },
     { subject: 'Le nunchi, cet art coréen de « lire » les gens', hangeul: '눈치', title: 'Le nunchi',
-      hook: 'Il n\'existe aucun mot français pour ça — et c\'est bien tout le problème.',
+      hook: 'Il n\'existe aucun mot français pour ça, et c\'est bien tout le problème.',
       related: { label: 'Retrouve 눈치 (et sa prononciation) dans le dictionnaire coréen-français.', cta: 'Voir le mot', url: 'https://koreanstories.fr/dictionnaire.html?q=%EB%88%88%EC%B9%98', image: null }, html:
       `<p>Le <strong>nunchi</strong> (눈치, littéralement « mesure des yeux ») est une notion centrale de la culture coréenne : la capacité à percevoir rapidement l'humeur et les intentions d'un groupe, pour adapter son comportement en conséquence.</p>
        <p>Avoir « du nunchi » (눈치가 있다), c'est savoir quand parler ou se taire, quand proposer de payer l'addition, quand quitter une réunion. À l'inverse, en manquer (눈치가 없다) est une critique sociale assez sévère.</p>
-       <p>Ce sens de l'observation collective est lié à une société où la hiérarchie (âge, statut) structure fortement les interactions et le langage — d'où l'importance du <strong>존댓말</strong> (jondaetmal), le registre poli du coréen.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>눈치가 빠르다</strong> (nunchiga ppareuda) — « avoir du flair social », littéralement « le nunchi est rapide ».</p>` },
+       <p>Ce sens de l'observation collective est lié à une société où la hiérarchie (âge, statut) structure fortement les interactions et le langage, d'où l'importance du <strong>존댓말</strong> (jondaetmal), le registre poli du coréen.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>눈치가 빠르다</strong> (nunchiga ppareuda) : « avoir du flair social », littéralement « le nunchi est rapide ».</p>` },
     { subject: 'Seollal : la tradition qui peut te rapporter de l\'argent', hangeul: '설날', title: 'Seollal',
-      hook: 'Chuseok a une fête sœur : Seollal, le nouvel an lunaire — et elle a ses propres règles (et ses propres avantages).',
+      hook: 'Chuseok a une fête sœur : Seollal, le nouvel an lunaire, et elle a ses propres règles (et ses propres avantages).',
       related: { label: 'Découvre les 5 fêtes coréennes incontournables, dont Seollal.', cta: 'Lire l\'anecdote', url: 'https://koreanstories.fr/anecdote13.html', image: null }, html:
       `<p><strong>Seollal</strong> (설날) est le nouvel an lunaire coréen, l'autre grande fête familiale du pays avec Chuseok. Toute la famille se réunit, souvent en hanbok, pour un rituel bien précis.</p>
        <p>Le geste central s'appelle le <strong>sebae</strong> (세배) : les plus jeunes font une révérence profonde devant les aînés, qui leur donnent en retour de l'argent (<strong>세뱃돈</strong>, sebaetdon) accompagné de quelques mots de sagesse (<strong>덕담</strong>, dokdam).</p>
-       <p>Le plat obligatoire est le <strong>tteokguk</strong> (떡국), une soupe de gâteaux de riz — et selon la tradition, en manger un bol le jour de Seollal fait symboliquement gagner un an d'âge !</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>새해 복 많이 받으세요</strong> (saehae bok mani badeuseyo) — « bonne année », la formule qu'on utilise précisément à Seollal.</p>` },
+       <p>Le plat obligatoire est le <strong>tteokguk</strong> (떡국), une soupe de gâteaux de riz, et selon la tradition, en manger un bol le jour de Seollal fait symboliquement gagner un an d'âge !</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>새해 복 많이 받으세요</strong> (saehae bok mani badeuseyo) : « bonne année », la formule qu'on utilise précisément à Seollal.</p>` },
     { subject: 'Le jjimjilbang, ou comment les Coréens réinventent la détente', hangeul: '찜질방', title: 'Le jjimjilbang',
-      hook: 'Un sauna, une salle de sieste collective et des œufs cuits à la vapeur, ouvert 24h/24 — bienvenue au jjimjilbang.',
+      hook: 'Un sauna, une salle de sieste collective et des œufs cuits à la vapeur, ouvert 24h/24, bienvenue au jjimjilbang.',
       related: { label: 'Suis Emma dans son premier jjimjilbang coréen.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire28.html', image: 'https://koreanstories.fr/img/email/histoire28.jpg' }, html:
-      `<p>Le <strong>jjimjilbang</strong> (찜질방) est un établissement de bains publics et de sauna, immense institution du quotidien coréen. Zones de bains séparées par sexe, mais espaces communs (saunas, salle de repos, restauration) mixtes — ouverts jour et nuit.</p>
+      `<p>Le <strong>jjimjilbang</strong> (찜질방) est un établissement de bains publics et de sauna, immense institution du quotidien coréen. Zones de bains séparées par sexe, mais espaces communs (saunas, salle de repos, restauration) mixtes, ouverts jour et nuit.</p>
        <p>Le détail qui ne trompe pas : la fameuse serviette pliée en forme d'oreilles de mouton (<strong>양머리</strong>, yangmeori) que tout le monde porte sur la tête. On y trouve aussi des saunas à thème (sel, charbon, glace), et deux en-cas incontournables : l'œuf cuit à la vapeur et le <strong>sikhye</strong> (식혜), une boisson sucrée au riz.</p>
-       <p>Beaucoup de Coréens y passent la nuit — moins cher qu'un hôtel, et un vrai moment de détente entre amis ou en famille, pas juste un lieu d'hygiène.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>찜질방 가자!</strong> (jjimjilbang gaja !) — « allons au jjimjilbang ! ».</p>` },
+       <p>Beaucoup de Coréens y passent la nuit, moins cher qu'un hôtel, et un vrai moment de détente entre amis ou en famille, pas juste un lieu d'hygiène.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>찜질방 가자!</strong> (jjimjilbang gaja !) : « allons au jjimjilbang ! ».</p>` },
     { subject: 'Le soju, une boisson qui suit ses propres règles de politesse', hangeul: '회식', title: 'Le soju & le hoesik',
-      hook: 'En Corée, refuser de servir le soju à deux mains à son patron n\'est pas un détail — c\'est une vraie faute de politesse.',
+      hook: 'En Corée, refuser de servir le soju à deux mains à son patron n\'est pas un détail, c\'est une vraie faute de politesse.',
       related: { label: 'L\'histoire complète du soju et des codes du hoesik, sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-soju-hoesik-culture-coreenne.html', image: null }, html:
-      `<p>Le <strong>soju</strong> (소주) est l'alcool le plus vendu au monde en volume — devant la vodka — et pourtant presque personne n'en boit en dehors de la Corée. Distillé à l'origine à partir de riz, il titre aujourd'hui le plus souvent entre 16 et 20°, bien loin des 45° d'avant les années 1960.</p>
-       <p>Il est indissociable du <strong>hoesik</strong> (회식), le repas d'entreprise qui soude l'équipe autant qu'il entretient la hiérarchie — rarement en une seule étape : un dîner (1차), suivi très souvent d'un 2차 dans un bar ou un karaoké. S'y ajoutent des règles précises : on sert le verre du plus âgé à deux mains, et on détourne légèrement la tête pour boire devant un supérieur.</p>
-       <p>Autre incontournable des soirées coréennes : le <strong>somaek</strong> (소맥), mélange de soju et de bière — une tradition presque aussi codifiée que le service du soju pur.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한 잔 받으세요</strong> (han jan badeuseyo) — « acceptez un verre », la phrase-clé de tout hoesik.</p>` },
+      `<p>Le <strong>soju</strong> (소주) est l'alcool le plus vendu au monde en volume, devant la vodka, et pourtant presque personne n'en boit en dehors de la Corée. Distillé à l'origine à partir de riz, il titre aujourd'hui le plus souvent entre 16 et 20°, bien loin des 45° d'avant les années 1960.</p>
+       <p>Il est indissociable du <strong>hoesik</strong> (회식), le repas d'entreprise qui soude l'équipe autant qu'il entretient la hiérarchie, rarement en une seule étape : un dîner (1차), suivi très souvent d'un 2차 dans un bar ou un karaoké. S'y ajoutent des règles précises : on sert le verre du plus âgé à deux mains, et on détourne légèrement la tête pour boire devant un supérieur.</p>
+       <p>Autre incontournable des soirées coréennes : le <strong>somaek</strong> (소맥), mélange de soju et de bière, une tradition presque aussi codifiée que le service du soju pur.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한 잔 받으세요</strong> (han jan badeuseyo) : « acceptez un verre », la phrase-clé de tout hoesik.</p>` },
     { subject: 'Pourquoi tous les hommes coréens disparaissent 18 à 21 mois', hangeul: '군대', title: 'Le service militaire',
-      hook: 'Chaque année, des dizaines de milliers de jeunes Coréens interrompent leur vie civile — carrière, études, groupe de K-pop compris.',
-      related: { label: 'Durées, grades, et pourquoi même des membres de BTS y sont passés — sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-service-militaire-coree-armee.html', image: null }, html:
-      `<p>En Corée du Sud, le <strong>service militaire</strong> (군대, gundae) est obligatoire pour presque tous les hommes valides, en général entre 18 et 21 mois selon l'arme choisie — conséquence directe de l'armistice de 1953 avec la Corée du Nord, jamais suivi d'un traité de paix.</p>
+      hook: 'Chaque année, des dizaines de milliers de jeunes Coréens interrompent leur vie civile, carrière, études, groupe de K-pop compris.',
+      related: { label: 'Durées, grades, et pourquoi même des membres de BTS y sont passés, sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-service-militaire-coree-armee.html', image: null }, html:
+      `<p>En Corée du Sud, le <strong>service militaire</strong> (군대, gundae) est obligatoire pour presque tous les hommes valides, en général entre 18 et 21 mois selon l'arme choisie, conséquence directe de l'armistice de 1953 avec la Corée du Nord, jamais suivi d'un traité de paix.</p>
        <p>Le sujet dépasse largement l'armée elle-même : plusieurs acteurs et membres de groupes de K-pop ont dû suspendre leur carrière le temps de leur service, un vrai événement médiatique à chaque fois. Il a aussi donné naissance à tout un folklore partagé, les <strong>군대 이야기</strong> (« histoires d'armée ») que tout homme coréen raconte (et enjolive) toute sa vie.</p>
-       <p>Expression culte qui en découle : <strong>고무신 거꾸로 신다</strong> (gomusin geokkuro sinda), « porter ses chaussons en caoutchouc à l'envers » — désigne une compagne qui rompt unilatéralement pendant le service de son copain.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>말년</strong> (mallyeon) — la dernière ligne droite du service, réputée la période la plus détendue.</p>` },
+       <p>Expression culte qui en découle : <strong>고무신 거꾸로 신다</strong> (gomusin geokkuro sinda), « porter ses chaussons en caoutchouc à l'envers », désigne une compagne qui rompt unilatéralement pendant le service de son copain.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>말년</strong> (mallyeon), la dernière ligne droite du service, réputée la période la plus détendue.</p>` },
 
     /* ── Anciennes éditions datées, remises dans le fonds permanent ────────
        Le mécanisme des dates reste disponible (voir sendNewsletterEdition) :
@@ -2239,26 +2356,26 @@ const NEWSLETTER_CONTENT = {
        Ils tournent désormais comme les autres. */
     { subject: 'En Corée, un bébé né le 31 décembre avait deux ans le lendemain', hangeul: '나이', title: 'L\'âge coréen',
       hook: 'La Corée a officiellement changé de façon de compter les âges en 2023. Officiellement.',
-      related: { label: 'Les trois âges coréens, la loi de 2023, et comment calculer le tien — sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-age-coreen-explique.html', image: null }, html:
+      related: { label: 'Les trois âges coréens, la loi de 2023, et comment calculer le tien, sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-age-coreen-explique.html', image: null }, html:
       `<p>Jusqu'à récemment, un Coréen pouvait avoir trois âges en même temps. Le <strong>세는 나이</strong> (l'âge « compté ») : on naît à 1 an, et tout le monde prend une année ensemble le 1er janvier. Le <strong>연 나이</strong> (l'âge « d'année ») : année en cours moins année de naissance. Et le <strong>만 나이</strong>, l'âge international, celui qui change le jour de ton anniversaire.</p>
        <p>D'où l'anomalie la plus citée : un bébé né le 31 décembre naissait à 1 an et passait à 2 ans le lendemain matin. Le 28 juin 2023, une loi a fait du 만 나이 la référence officielle dans tous les documents administratifs et juridiques.</p>
-       <p>Sauf que la vie quotidienne ne se réforme pas par décret. L'entrée à l'école, le service militaire, l'achat d'alcool et de tabac suivent toujours l'année de naissance — et dans une conversation, beaucoup de Coréens continuent de donner leur âge « compté ». C'est pour ça qu'on te demandera ton âge très tôt : ce n'est pas de l'indiscrétion, c'est ce qui décide de la façon dont on va te parler.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>몇 살이에요?</strong> (myeot sarieyo) — « quel âge as-tu ? ». La question qui arrive dans les cinq premières minutes.</p>` },
+       <p>Sauf que la vie quotidienne ne se réforme pas par décret. L'entrée à l'école, le service militaire, l'achat d'alcool et de tabac suivent toujours l'année de naissance, et dans une conversation, beaucoup de Coréens continuent de donner leur âge « compté ». C'est pour ça qu'on te demandera ton âge très tôt : ce n'est pas de l'indiscrétion, c'est ce qui décide de la façon dont on va te parler.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>몇 살이에요?</strong> (myeot sarieyo) : « quel âge as-tu ? ». La question qui arrive dans les cinq premières minutes.</p>` },
 
     { subject: 'Pourquoi les Coréens ne s\'appellent presque jamais par leur prénom', hangeul: '오빠', title: 'Oppa, unnie, hyung, noona',
       hook: 'En Corée, l\'âge ne sert pas qu\'à souffler des bougies : il décide du mot par lequel on s\'adresse à quelqu\'un.',
-      related: { label: 'Les quatre titres, leurs pièges, et ce qu\'ils disent de la société coréenne — sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-oppa-unnie-hyung-noona.html', image: null }, html:
+      related: { label: 'Les quatre titres, leurs pièges, et ce qu\'ils disent de la société coréenne, sur le blog.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-oppa-unnie-hyung-noona.html', image: null }, html:
       `<p>En coréen, appeler un aîné par son seul prénom est presque impensable. On utilise un titre, et il dépend de deux choses : ton sexe et celui de la personne. Une femme dit <strong>오빠</strong> à un homme plus âgé et <strong>언니</strong> à une femme plus âgée. Un homme dit <strong>형</strong> à un homme plus âgé et <strong>누나</strong> à une femme plus âgée. Quatre mots pour une seule situation française : « lui, il est plus vieux que moi ».</p>
-       <p>À l'origine, ces mots désignent des frères et sœurs — d'où le <strong>동생</strong> (le cadet) en face. Mais ils débordent largement la famille : entre amis, entre voisins, dans un groupe de K-pop. À l'école et au bureau, un autre couple prend le relais, <strong>선배</strong> et <strong>후배</strong>, l'ancien et le nouveau — qui ne dépend plus de l'âge mais de l'année d'arrivée.</p>
+       <p>À l'origine, ces mots désignent des frères et sœurs, d'où le <strong>동생</strong> (le cadet) en face. Mais ils débordent largement la famille : entre amis, entre voisins, dans un groupe de K-pop. À l'école et au bureau, un autre couple prend le relais, <strong>선배</strong> et <strong>후배</strong>, l'ancien et le nouveau, qui ne dépend plus de l'âge mais de l'année d'arrivée.</p>
        <p>Le piège classique pour les apprenants : une femme appelle aussi son copain ou son mari <strong>오빠</strong>. Le même mot veut dire « grand frère » ou « chéri » selon le contexte. Et c'est exactement pour ça que la question de l'âge tombe si vite dans une première conversation : sans la réponse, personne ne sait comment s'adresser à l'autre.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>언니</strong> (eonni) — en Corée, on l'emploie aussi pour s'adresser à une vendeuse ou à une serveuse un peu plus âgée que soi.</p>` }
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>언니</strong> (eonni), en Corée, on l'emploie aussi pour s'adresser à une vendeuse ou à une serveuse un peu plus âgée que soi.</p>` }
   ],
   histoire: [
     { subject: 'Le roi qui a inventé un alphabet pour que tout le monde sache lire', hangeul: '세종대왕', title: 'Le roi Sejong le Grand',
-      hook: 'Un roi qui invente un alphabet en quelques années pour que TOUT le monde puisse lire — dans l\'Histoire, ça n\'arrive presque jamais.',
+      hook: 'Un roi qui invente un alphabet en quelques années pour que TOUT le monde puisse lire, dans l\'Histoire, ça n\'arrive presque jamais.',
       related: { label: 'L\'anecdote complète du Roi Sejong et de l\'invention du Hangeul.', cta: 'Lire l\'anecdote', url: 'https://koreanstories.fr/anecdote1.html', image: null }, html:
       `<p>En 1443, le roi <strong>Sejong</strong> (세종, 1397-1450), quatrième souverain de la dynastie Joseon, fait créer le <strong>hangeul</strong> (한글) : un alphabet pensé pour que le peuple, qui n'avait pas accès aux caractères chinois classiques réservés à l'élite lettrée, puisse enfin lire et écrire facilement.</p>
-       <p>Le système est publié en 1446 dans le <em>Hunminjeongeum</em> (훈민정음, « les sons corrects pour l'instruction du peuple »). Les formes des consonnes imitent la position de la bouche et de la langue en les prononçant — un alphabet conçu scientifiquement, chose rarissime dans l'histoire de l'écriture.</p>
+       <p>Le système est publié en 1446 dans le <em>Hunminjeongeum</em> (훈민정음, « les sons corrects pour l'instruction du peuple »). Les formes des consonnes imitent la position de la bouche et de la langue en les prononçant, un alphabet conçu scientifiquement, chose rarissime dans l'histoire de l'écriture.</p>
        <p>Le 9 octobre, jour du Hangeul (한글날), est aujourd'hui férié en Corée du Sud pour célébrer cette invention.</p>
        <p style="font-size:13px;color:#475E78">Sans Sejong, tu ne lirais pas les leçons de Korean Stories en hangeul aujourd'hui !</p>` },
     { subject: 'Joseon, cinq siècles qui ont façonné la Corée', hangeul: '조선', title: 'La dynastie Joseon',
@@ -2266,68 +2383,68 @@ const NEWSLETTER_CONTENT = {
       related: { label: 'Un texte de lecture niveau B2 sur la vie quotidienne sous la dynastie Joseon.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/lect-b2-1.html', image: null }, html:
       `<p>La dynastie <strong>Joseon</strong> (조선, 1392-1897) est la plus longue de l'histoire coréenne : plus de cinq siècles, fondée par le général <strong>Yi Seong-gye</strong>.</p>
        <p>Elle installe le confucianisme comme doctrine d'État, structurant en profondeur la société : respect des aînés, importance de l'éducation et des examens d'État (<strong>gwageo</strong>), hiérarchie stricte entre classes sociales (yangban, roturiers).</p>
-       <p>C'est aussi l'âge d'or culturel et scientifique du pays sous Sejong (hangeul, astronomie, imprimerie), et la période où Séoul (alors Hanyang) devient capitale, avec la construction du palais <strong>Gyeongbokgung</strong> — toujours visitable aujourd'hui.</p>
+       <p>C'est aussi l'âge d'or culturel et scientifique du pays sous Sejong (hangeul, astronomie, imprimerie), et la période où Séoul (alors Hanyang) devient capitale, avec la construction du palais <strong>Gyeongbokgung</strong>, toujours visitable aujourd'hui.</p>
        <p style="font-size:13px;color:#475E78">Beaucoup de dramas historiques coréens (« sageuk », 사극) se déroulent sous Joseon.</p>` },
     { subject: 'Les Trois Royaumes : aux origines de la Corée', hangeul: '삼국시대', title: 'Les Trois Royaumes',
       hook: 'Avant qu\'il n\'y ait « la Corée », il y en avait trois, qui se disputaient la péninsule depuis des siècles.',
-      related: { label: 'Découvre toutes nos histoires en coréen — BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre toutes nos histoires en coréen : BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>Avant l'unification, la péninsule coréenne était partagée entre trois royaumes rivaux, du 1er siècle avant J.-C. au 7e siècle : <strong>Goguryeo</strong> (au nord, le plus vaste, jusqu'en Mandchourie), <strong>Baekje</strong> (au sud-ouest, réputé pour son raffinement artistique) et <strong>Silla</strong> (au sud-est).</p>
-       <p>C'est Silla qui finit par unifier la péninsule en 668, alliée à la dynastie chinoise Tang — donnant naissance à la période de « Silla unifié ».</p>
+       <p>C'est Silla qui finit par unifier la péninsule en 668, alliée à la dynastie chinoise Tang, donnant naissance à la période de « Silla unifié ».</p>
        <p>Cette ère a laissé un immense patrimoine : tombes royales de Gyeongju (ancienne capitale de Silla, aujourd'hui classée UNESCO), bouddhisme florissant, et les bases du système d'écriture et d'administration qui influenceront toute la suite de l'histoire coréenne.</p>
        <p style="font-size:13px;color:#475E78">Le nom « Corée » lui-même vient de <strong>Goryeo</strong> (고려), la dynastie qui succède à Silla en 918.</p>` },
     { subject: 'Une frontière tracée sans qu\'un seul Coréen soit consulté', hangeul: '분단', title: 'La division de la Corée',
       hook: 'En 1945, une ligne a été tracée sur une carte sans qu\'aucun Coréen ne soit consulté. 80 ans plus tard, elle est toujours là.',
       related: { label: 'Un texte de lecture niveau B2 sur l\'histoire de la division Nord-Sud.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/lect-b2-4.html', image: null }, html:
-      `<p>En 1945, la libération de la Corée de l'occupation japonaise (1910-1945) s'accompagne d'une division du pays au 38e parallèle, entre une zone d'occupation soviétique au nord et américaine au sud — décision prise sans consultation du peuple coréen, dans le contexte de la guerre froide naissante.</p>
-       <p>Cette division se durcit avec la fondation de deux États séparés en 1948, puis la <strong>guerre de Corée</strong> (1950-1953), qui fait des millions de victimes et se termine par un armistice — jamais suivi d'un traité de paix formel à ce jour.</p>
+      `<p>En 1945, la libération de la Corée de l'occupation japonaise (1910-1945) s'accompagne d'une division du pays au 38e parallèle, entre une zone d'occupation soviétique au nord et américaine au sud, décision prise sans consultation du peuple coréen, dans le contexte de la guerre froide naissante.</p>
+       <p>Cette division se durcit avec la fondation de deux États séparés en 1948, puis la <strong>guerre de Corée</strong> (1950-1953), qui fait des millions de victimes et se termine par un armistice, jamais suivi d'un traité de paix formel à ce jour.</p>
        <p>La <strong>zone démilitarisée</strong> (DMZ), l'une des frontières les plus surveillées au monde, sépare toujours aujourd'hui la Corée du Nord et la Corée du Sud.</p>
        <p style="font-size:13px;color:#475E78">Un sujet sensible et encore très présent dans la société sud-coréenne d'aujourd'hui.</p>` },
     { subject: 'Le mythe qui explique pourquoi la Corée existe depuis 4000 ans', hangeul: '단군', title: 'Dangun, le mythe fondateur',
-      hook: 'Un ours transformé en femme, un fils du ciel, et un royaume vieux de plus de 4000 ans — voici comment naît la légende de la Corée.',
-      related: { label: 'Découvre toutes nos histoires en coréen — BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
-      `<p>Selon la légende fondatrice de la Corée, <strong>Hwanung</strong> (환웅), fils du roi céleste, descend sur terre. Un ours et un tigre, qui rêvent de devenir humains, lui demandent de l'aide — à condition de survivre 100 jours dans une grotte en ne mangeant que de l'armoise et de l'ail.</p>
+      hook: 'Un ours transformé en femme, un fils du ciel, et un royaume vieux de plus de 4000 ans : voici comment naît la légende de la Corée.',
+      related: { label: 'Découvre toutes nos histoires en coréen : BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      `<p>Selon la légende fondatrice de la Corée, <strong>Hwanung</strong> (환웅), fils du roi céleste, descend sur terre. Un ours et un tigre, qui rêvent de devenir humains, lui demandent de l'aide, à condition de survivre 100 jours dans une grotte en ne mangeant que de l'armoise et de l'ail.</p>
        <p>Seul l'ours tient bon : il se transforme en femme, <strong>Ungnyeo</strong> (웅녀), épouse Hwanung, et leur fils <strong>Dangun</strong> (단군) fonde en 2333 av. J.-C. le royaume de <strong>Gojoseon</strong> (고조선), premier royaume coréen de l'histoire.</p>
-       <p>Ce mythe, enseigné à tous les écoliers coréens, est célébré chaque 3 octobre lors du <strong>Gaecheonjeol</strong> (개천절, jour de la fondation nationale) — un jour férié en Corée du Sud, encore aujourd'hui.</p>
+       <p>Ce mythe, enseigné à tous les écoliers coréens, est célébré chaque 3 octobre lors du <strong>Gaecheonjeol</strong> (개천절, jour de la fondation nationale), un jour férié en Corée du Sud, encore aujourd'hui.</p>
        <p style="font-size:13px;color:#475E78">Les historiens débattent encore des dates exactes de Gojoseon, mais le mythe, lui, reste une pierre fondatrice de l'identité coréenne.</p>` },
     { subject: 'Le jour où toute la Corée a dit non, en même temps', hangeul: '삼일운동', title: 'Le mouvement du 1er mars',
       hook: 'Le 1er mars 1919, des millions de Coréens sont descendus dans la rue au même moment, dans tout le pays, pour dire un seul mot : liberté.',
-      related: { label: 'Découvre toutes nos histoires en coréen — BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
-      `<p>En 1910, la Corée est annexée par le Japon, qui met fin à la dynastie Joseon. Le 1er mars 1919, 33 représentants coréens lisent publiquement à Séoul une <strong>déclaration d'indépendance</strong> (독립선언서) — le point de départ d'un mouvement de protestation pacifique sans précédent.</p>
-       <p>Des manifestations éclatent dans presque toutes les provinces du pays, réunissant selon les estimations près de deux millions de participants dans les semaines qui suivent — réprimées avec une grande brutalité par les autorités coloniales japonaises.</p>
+      related: { label: 'Découvre toutes nos histoires en coréen : BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      `<p>En 1910, la Corée est annexée par le Japon, qui met fin à la dynastie Joseon. Le 1er mars 1919, 33 représentants coréens lisent publiquement à Séoul une <strong>déclaration d'indépendance</strong> (독립선언서), le point de départ d'un mouvement de protestation pacifique sans précédent.</p>
+       <p>Des manifestations éclatent dans presque toutes les provinces du pays, réunissant selon les estimations près de deux millions de participants dans les semaines qui suivent, réprimées avec une grande brutalité par les autorités coloniales japonaises.</p>
        <p>Ce mouvement mène directement à la création d'un gouvernement provisoire coréen en exil à Shanghai. <strong>Yu Gwan-sun</strong> (유관순), lycéenne activiste morte en prison après y avoir participé, est aujourd'hui une héroïne nationale étudiée par tous les écoliers.</p>
        <p style="font-size:13px;color:#475E78">Le 1er mars (삼일절, Samiljeol) est un jour férié en Corée du Sud, en mémoire de ce mouvement.</p>` },
     { subject: 'La ville que les Coréens surnomment « le musée sans toit »', hangeul: '경주', title: 'Gyeongju, capitale de Silla',
-      hook: 'Pendant près de mille ans, cette ville a été la capitale d\'un royaume entier — aujourd\'hui, on peut encore marcher sur ses vestiges, en pleine rue.',
-      related: { label: 'Le guide complet de Gyeongju, l\'ancienne capitale de Silla — sur le blog.', cta: 'Lire le guide', url: 'https://koreanstories.fr/blog-gyeongju-guide-voyage.html', image: null }, html:
-      `<p><strong>Gyeongju</strong> (경주) fut la capitale du royaume de <strong>Silla</strong> (신라) pendant près de mille ans, de 57 av. J.-C. jusqu'à sa chute en 935 apr. J.-C. — l'un des Trois Royaumes qui se partageaient autrefois la péninsule coréenne.</p>
+      hook: 'Pendant près de mille ans, cette ville a été la capitale d\'un royaume entier, aujourd\'hui, on peut encore marcher sur ses vestiges, en pleine rue.',
+      related: { label: 'Le guide complet de Gyeongju, l\'ancienne capitale de Silla, sur le blog.', cta: 'Lire le guide', url: 'https://koreanstories.fr/blog-gyeongju-guide-voyage.html', image: null }, html:
+      `<p><strong>Gyeongju</strong> (경주) fut la capitale du royaume de <strong>Silla</strong> (신라) pendant près de mille ans, de 57 av. J.-C. jusqu'à sa chute en 935 apr. J.-C. l'un des Trois Royaumes qui se partageaient autrefois la péninsule coréenne.</p>
        <p>Les Coréens la surnomment <strong>지붕 없는 박물관</strong> (jibung eomneun bangmulgwan), « le musée sans toit » : les vestiges archéologiques (temples, tombeaux royaux, observatoire) y sont si nombreux qu'on en croise à ciel ouvert, en pleine ville, sans qu'aucun bâtiment de musée ne les encadre.</p>
-       <p>Parmi les incontournables : les temples <strong>Bulguksa</strong> et <strong>Seokguram</strong> (classés UNESCO, entrée gratuite depuis 2023), les tumulus royaux de <strong>Daereungwon</strong>, et le bassin de <strong>Donggung Wolji</strong> — l'un des plus beaux reflets nocturnes du pays, pavillons illuminés doublés dans l'eau.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>지붕 없는 박물관</strong> (jibung eomneun bangmulgwan) — le surnom de Gyeongju, « le musée sans toit ».</p>` },
+       <p>Parmi les incontournables : les temples <strong>Bulguksa</strong> et <strong>Seokguram</strong> (classés UNESCO, entrée gratuite depuis 2023), les tumulus royaux de <strong>Daereungwon</strong>, et le bassin de <strong>Donggung Wolji</strong>, l'un des plus beaux reflets nocturnes du pays, pavillons illuminés doublés dans l'eau.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>지붕 없는 박물관</strong> (jibung eomneun bangmulgwan), le surnom de Gyeongju, « le musée sans toit ».</p>` },
 
     /* ── Éditions DATÉES (quinzaine du 13 au 29 août 2026) ────────────────── */
     { subject: 'Le jour où la Corée a récupéré son nom', hangeul: '광복절', title: 'Gwangbokjeol, le 15 août coréen',
       hook: 'Le 15 août 1945 à midi, une voix inconnue sort des radios : l\'empereur du Japon annonce la capitulation. Trente-cinq ans de colonisation s\'arrêtent là.',
       related: { label: 'Ce que la libération a déclenché dans les semaines suivantes : la frontière la plus fermée du monde.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/blog-dmz-frontiere-corees.html', image: null }, html:
-      `<p>Le <strong>광복절</strong> (gwangbokjeol) est le jour férié le plus chargé de sens du calendrier coréen. Son nom se lit en trois idées : 광 (la lumière), 복 (le retour), 절 (la fête) — « le jour où la lumière est revenue ».</p>
-       <p>Ce que la Corée récupère ce jour-là dépasse largement un territoire. Pendant la colonisation japonaise (1910-1945), l'enseignement du coréen est progressivement écarté des écoles, les grands journaux en coréen sont fermés, et les familles sont poussées à adopter un nom japonais. Une société savante travaillait en secret au premier grand dictionnaire de la langue : ses membres sont arrêtés en 1942, le manuscrit disparaît — et ne réapparaît qu'en 1945, dans un entrepôt de la gare de Séoul.</p>
-       <p>Détail que peu de gens connaissent : le 15 août porte deux anniversaires. En 1945, la libération ; en 1948, jour pour jour, la proclamation de la République de Corée. C'est aussi l'un des très rares jours fériés célébrés des deux côtés de la frontière — au Nord, il s'appelle « le jour de la libération de la patrie ».</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>태극기</strong> (taegeukgi) — le drapeau coréen, que les familles accrochent à leur fenêtre ce jour-là.</p>` },
+      `<p>Le <strong>광복절</strong> (gwangbokjeol) est le jour férié le plus chargé de sens du calendrier coréen. Son nom se lit en trois idées : 광 (la lumière), 복 (le retour), 절 (la fête) : « le jour où la lumière est revenue ».</p>
+       <p>Ce que la Corée récupère ce jour-là dépasse largement un territoire. Pendant la colonisation japonaise (1910-1945), l'enseignement du coréen est progressivement écarté des écoles, les grands journaux en coréen sont fermés, et les familles sont poussées à adopter un nom japonais. Une société savante travaillait en secret au premier grand dictionnaire de la langue : ses membres sont arrêtés en 1942, le manuscrit disparaît, et ne réapparaît qu'en 1945, dans un entrepôt de la gare de Séoul.</p>
+       <p>Détail que peu de gens connaissent : le 15 août porte deux anniversaires. En 1945, la libération ; en 1948, jour pour jour, la proclamation de la République de Corée. C'est aussi l'un des très rares jours fériés célébrés des deux côtés de la frontière, au Nord, il s'appelle « le jour de la libération de la patrie ».</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>태극기</strong> (taegeukgi), le drapeau coréen, que les familles accrochent à leur fenêtre ce jour-là.</p>` },
 
-    { subject: 'Le grand palais de Séoul a été détruit deux fois — et le chantier n\'est pas fini', hangeul: '경복궁', title: 'Gyeongbokgung',
+    { subject: 'Le grand palais de Séoul a été détruit deux fois, et le chantier n\'est pas fini', hangeul: '경복궁', title: 'Gyeongbokgung',
       hook: 'Quand tu visites Gyeongbokgung aujourd\'hui, tu regardes un chantier commencé il y a plus de trente ans, et prévu pour durer encore vingt.',
-      related: { label: 'Emma visite le palais royal en hanbok — la BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire29-bd.html', image: 'https://koreanstories.fr/img/email/histoire29.jpg' }, html:
+      related: { label: 'Emma visite le palais royal en hanbok, la BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire29-bd.html', image: 'https://koreanstories.fr/img/email/histoire29.jpg' }, html:
       `<p><strong>경복궁</strong> (Gyeongbokgung, « le palais du bonheur resplendissant ») sort de terre en 1395, trois ans après la fondation de la dynastie Joseon. C'est le palais principal du royaume : le centre politique du pays.</p>
-       <p>Il brûle en 1592, pendant l'invasion japonaise. Et là commence l'anomalie : au lieu d'être relevé, il reste en ruines pendant près de trois siècles. Il faut attendre les années 1860 et la volonté d'un régent, le Daewongun, pour qu'on le reconstruise — un chantier si colossal qu'il vide les caisses de l'État.</p>
+       <p>Il brûle en 1592, pendant l'invasion japonaise. Et là commence l'anomalie : au lieu d'être relevé, il reste en ruines pendant près de trois siècles. Il faut attendre les années 1860 et la volonté d'un régent, le Daewongun, pour qu'on le reconstruise, un chantier si colossal qu'il vide les caisses de l'État.</p>
        <p>Quarante ans plus tard, la colonisation japonaise le démonte presque entièrement et fait bâtir juste devant l'immense bâtiment du Gouvernement général, qui masque le palais depuis la rue. Ce bâtiment-là n'a été démoli qu'en 1995. Depuis, la Corée reconstruit, pavillon par pavillon, sur plans anciens : la porte principale, <strong>광화문</strong>, a retrouvé son bois et son emplacement d'origine en 2010.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>궁</strong> (gung) — « palais ». Tu le retrouves dans les cinq palais de Séoul : 경복궁, 창덕궁, 창경궁, 덕수궁, 경희궁.</p>` },
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>궁</strong> (gung) : « palais ». Tu le retrouves dans les cinq palais de Séoul : 경복궁, 창덕궁, 창경궁, 덕수궁, 경희궁.</p>` },
 
     { subject: 'En 1998, des millions de Coréens ont donné leur or à l\'État', hangeul: '기적', title: 'Le miracle du fleuve Han',
       hook: 'Le « miracle du fleuve Han » a un nom de conte de fées. Dans les faits, c\'est l\'histoire d\'un pays qui a vidé ses tiroirs.',
       related: { label: 'Le miracle du Han raconté en coréen, en lecture guidée niveau B1.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/lect-b1-1.html', image: null }, html:
       `<p><strong>한강의 기적</strong> (hangang-ui gijeok), « le miracle du fleuve Han », désigne la transformation économique de la Corée du Sud entre les années 1960 et 1990. Au début des années 1960, le revenu annuel par habitant y était inférieur à cent dollars : un pays sorti de la guerre, sans ressources et sans industrie. Il dépasse aujourd'hui les trente mille dollars.</p>
        <p>Deux dates disent l'ampleur du basculement. En 1996, la Corée du Sud entre à l'OCDE. En 2010, elle devient le premier pays de l'histoire à passer du statut de bénéficiaire de l'aide internationale à celui de pays donateur.</p>
-       <p>Et puis il y a 1997. La crise financière asiatique frappe, le pays doit être renfloué par le FMI, et il se passe alors quelque chose de difficile à imaginer ailleurs : une campagne nationale invite les Coréens à donner leur or personnel — alliances, médailles, bagues de bébé — pour rembourser la dette. Plus de trois millions de personnes y participent, et environ 227 tonnes d'or sont collectées.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>기적</strong> (gijeok) — « miracle ». Le même fleuve qu'il y a deux semaines, une tout autre histoire.</p>` }
+       <p>Et puis il y a 1997. La crise financière asiatique frappe, le pays doit être renfloué par le FMI, et il se passe alors quelque chose de difficile à imaginer ailleurs : une campagne nationale invite les Coréens à donner leur or personnel, alliances, médailles, bagues de bébé, pour rembourser la dette. Plus de trois millions de personnes y participent, et environ 227 tonnes d'or sont collectées.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>기적</strong> (gijeok) : « miracle ». Le même fleuve qu'il y a deux semaines, une tout autre histoire.</p>` }
   ],
   actu: [
     { subject: 'La Hallyu : comment la Corée a conquis le monde', hangeul: '한류', title: 'La vague coréenne',
@@ -2335,76 +2452,76 @@ const NEWSLETTER_CONTENT = {
       related: { label: 'Un vrai article de presse coréen sur la Hallyu, expliqué et traduit.', cta: 'Lire l\'article', url: 'https://koreanstories.fr/presse7.html', image: 'https://koreanstories.fr/img/email/presse7.jpg' }, html:
       `<p>La <strong>Hallyu</strong> (한류, « vague coréenne ») désigne l'essor mondial de la culture populaire sud-coréenne depuis la fin des années 1990 : d'abord les dramas dans le reste de l'Asie, puis la K-pop et le cinéma à l'échelle planétaire (Parasite, Squid Game, BTS, BLACKPINK…).</p>
        <p>Ce succès s'appuie sur un vrai soutien de l'État coréen à ses industries culturelles depuis la crise financière de 1997, où le pays a fait le pari de la « soft power » comme relais de croissance.</p>
-       <p>Résultat : la demande pour apprendre le coréen a explosé dans le monde entier ces dernières années — et si tu lis ceci, tu en fais sûrement partie !</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한류 팬이에요</strong> (hallyu paenieyo) — « je suis fan de la Hallyu ».</p>` },
+       <p>Résultat : la demande pour apprendre le coréen a explosé dans le monde entier ces dernières années, et si tu lis ceci, tu en fais sûrement partie !</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한류 팬이에요</strong> (hallyu paenieyo) : « je suis fan de la Hallyu ».</p>` },
     { subject: 'Pourquoi les Coréens adorent les cafés à thème', hangeul: '카페', title: 'La culture des cafés',
       hook: 'À Séoul, il existe littéralement un café pour chaque obsession possible. Toi aussi, tu as ta place quelque part.',
-      related: { label: 'Retrouve Mina dans un café coréen — en BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire32-bd.html', image: 'https://koreanstories.fr/img/email/histoire32.jpg' }, html:
+      related: { label: 'Retrouve Mina dans un café coréen, en BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire32-bd.html', image: 'https://koreanstories.fr/img/email/histoire32.jpg' }, html:
       `<p>La Corée du Sud compte l'une des plus fortes densités de cafés au monde, en particulier à Séoul. Mais au-delà du café lui-même, ce sont des lieux de vie : on y étudie, on y travaille, on y retrouve des amis pendant des heures.</p>
        <p>Le pays s'est aussi fait une spécialité des <strong>cafés à thème</strong> : cafés à chats ou à chiens, cafés Lego, cafés dédiés à un groupe de K-pop, cafés robots... Le décor devient souvent aussi important que la boisson, pensé pour être partagé sur les réseaux sociaux.</p>
        <p>C'est aussi le reflet d'une vraie compétition entre commerces : pour se démarquer, les cafés innovent sans cesse sur l'ambiance et le concept plutôt que sur le prix.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>카페에 가요</strong> (kapeae gayo) — « je vais au café ».</p>` },
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>카페에 가요</strong> (kapeae gayo) : « je vais au café ».</p>` },
     { subject: 'Les webtoons, la BD qui se lit sur ton téléphone', hangeul: '웹툰', title: 'Le phénomène webtoon',
       hook: 'Pas de pages à tourner, pas de format fixe : la BD coréenne a réinventé ses propres règles, pensées pour ton téléphone.',
       related: { label: 'Lis un vrai webtoon coréen, en lecture guidée avec vocabulaire expliqué.', cta: 'Lecture guidée', url: 'https://koreanstories.fr/histoire22.html', image: 'https://koreanstories.fr/img/email/histoire22.jpg' }, html:
-      `<p>Le <strong>webtoon</strong> (웹툰) est un format de bande dessinée numérique né en Corée dans les années 2000 : lecture verticale, en scrollant sur le téléphone, souvent en couleur et parfois animée — pensé dès le départ pour le mobile plutôt qu'adapté du papier.</p>
+      `<p>Le <strong>webtoon</strong> (웹툰) est un format de bande dessinée numérique né en Corée dans les années 2000 : lecture verticale, en scrollant sur le téléphone, souvent en couleur et parfois animée, pensé dès le départ pour le mobile plutôt qu'adapté du papier.</p>
        <p>Des plateformes comme Naver Webtoon ou Kakao Webtoon publient des milliers de séries, beaucoup gratuites (avec un système d'épisodes en avance-première payants), couvrant tous les genres : romance, fantasy, thriller, tranche de vie.</p>
-       <p>De nombreux dramas et films à succès (comme <em>Sweet Home</em> ou <em>The Uncanny Counter</em>) sont aujourd'hui adaptés de webtoons — un vrai pilier de l'industrie culturelle coréenne.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>웹툰 봐요?</strong> (weptun bwayo?) — « tu lis des webtoons ? ».</p>` },
+       <p>De nombreux dramas et films à succès (comme <em>Sweet Home</em> ou <em>The Uncanny Counter</em>) sont aujourd'hui adaptés de webtoons, un vrai pilier de l'industrie culturelle coréenne.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>웹툰 봐요?</strong> (weptun bwayo?) : « tu lis des webtoons ? ».</p>` },
     { subject: '빨리빨리 : vivre à la vitesse coréenne', hangeul: '빨리빨리', title: 'La culture du « vite, vite »',
       hook: 'La livraison en 30 minutes n\'est pas née par hasard en Corée. Ça a même un nom : 빨리빨리.',
       related: { label: 'Écoute un épisode de podcast sur la culture du ppalli-ppalli, en coréen naturel.', cta: 'Écouter le podcast', url: 'https://koreanstories.fr/podcast5.html', image: null }, html:
       `<p>Impossible de comprendre la Corée moderne sans connaître le <strong>ppalli-ppalli</strong> (빨리빨리, « vite vite ») : cette exigence de rapidité qu'on retrouve dans la livraison ultra-rapide, l'un des internets les plus rapides au monde, ou l'impatience générale dans la vie quotidienne.</p>
        <p>Cette culture a largement porté le développement économique fulgurant du pays depuis les années 1960 (le fameux « miracle sur le fleuve Han »). Mais elle a aussi un revers : un rythme de travail parmi les plus soutenus des pays de l'OCDE, et une pression sociale forte.</p>
        <p>D'où l'intérêt croissant, chez les jeunes générations, pour des concepts plus lents : le « <strong>워라밸</strong> » (work-life balance) ou la « vie lente » (소확행, « petit bonheur certain »).</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>빨리빨리!</strong> (ppalli-ppalli) — l'expression que tu entendras partout en Corée.</p>` },
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>빨리빨리!</strong> (ppalli-ppalli), l'expression que tu entendras partout en Corée.</p>` },
     { subject: 'Ce qu\'il se passe vraiment avant qu\'un groupe de K-pop débute', hangeul: '아이돌', title: 'L\'industrie des idols',
       hook: 'Avant de monter sur scène, un idol de K-pop s\'entraîne en moyenne plusieurs années. Bienvenue dans le système des trainees.',
       related: { label: 'Plonge dans le monde de la K-pop, expliqué en coréen (niveau B1).', cta: 'Lire l\'article', url: 'https://koreanstories.fr/lect-b1-2.html', image: null }, html:
       `<p>Derrière chaque groupe de K-pop se cache un système bien rodé : les grandes agences (SM, YG, JYP, HYBE...) repèrent de jeunes talents via des castings, parfois dans le monde entier, dès l'adolescence, et les signent comme <strong>trainees</strong> (연습생, yeonseupsaeng).</p>
-       <p>S'ensuivent des années d'entraînement intensif — chant, danse, langues, parfois à l'étranger — avant qu'une petite fraction seulement ne <strong>débute</strong> (데뷔, debwi). C'est l'agence qui compose le groupe et façonne son concept, pas les membres eux-mêmes.</p>
-       <p>Ce système explique les chorégraphies ultra-synchronisées et les univers visuels léchés à chaque comeback — mais il est aussi critiqué pour la pression et la compétition qu'il impose aux trainees.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>데뷔</strong> (debwi, de l'anglais « debut ») — le grand jour où un trainee devient enfin officiellement idol.</p>` },
+       <p>S'ensuivent des années d'entraînement intensif, chant, danse, langues, parfois à l'étranger, avant qu'une petite fraction seulement ne <strong>débute</strong> (데뷔, debwi). C'est l'agence qui compose le groupe et façonne son concept, pas les membres eux-mêmes.</p>
+       <p>Ce système explique les chorégraphies ultra-synchronisées et les univers visuels léchés à chaque comeback, mais il est aussi critiqué pour la pression et la compétition qu'il impose aux trainees.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>데뷔</strong> (debwi, de l'anglais « debut »), le grand jour où un trainee devient enfin officiellement idol.</p>` },
     { subject: 'Ces mots « anglais » que seuls les Coréens comprennent', hangeul: '콩글리시', title: 'Le Konglish',
       hook: 'Si tu commandes un « hand-phone » ou demandes le « service » en Corée, tu parles peut-être déjà un peu konglish sans le savoir.',
       related: { label: 'Le blog explore 20 mots konglish et 2 vagues d\'histoire linguistique, de 하드캐리 à 화이팅.', cta: 'Lire l\'article complet', url: 'https://koreanstories.fr/blog-konglish-mots-anglais-coreens.html', image: null }, html:
-      `<p>Le <strong>konglish</strong> (콩글리시, contraction de 한국 « Corée » et « English ») désigne des mots empruntés à l'anglais, mais utilisés en coréen avec un sens différent — ou carrément inventés.</p>
+      `<p>Le <strong>konglish</strong> (콩글리시, contraction de 한국 « Corée » et « English ») désigne des mots empruntés à l'anglais, mais utilisés en coréen avec un sens différent, ou carrément inventés.</p>
        <p>Exemples : <strong>핸드폰</strong> (haendeu-pon, « hand phone ») pour téléphone portable, <strong>서비스</strong> (seobiseu, « service ») pour un petit cadeau offert par un commerce (pas le service client !), ou <strong>아이쇼핑</strong> (ai-syoping, « eye shopping ») pour le lèche-vitrines.</p>
-       <p>Ce ne sont pas des erreurs : c'est une vraie composante créative du coréen parlé moderne — et de quoi surprendre un anglophone la première fois qu'il les entend.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>화이팅!</strong> (hwaiting, de « fighting ») — un encouragement, pas une bagarre !</p>` },
+       <p>Ce ne sont pas des erreurs : c'est une vraie composante créative du coréen parlé moderne, et de quoi surprendre un anglophone la première fois qu'il les entend.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>화이팅!</strong> (hwaiting, de « fighting »), un encouragement, pas une bagarre !</p>` },
 
     /* ── Éditions DATÉES (quinzaine du 13 au 29 août 2026) ────────────────── */
     { subject: 'La plus grande terrasse de Séoul est gratuite et fait 41 km de long', hangeul: '한강', title: 'Le fleuve Han, l\'été',
       hook: 'À Séoul, l\'été, le rendez-vous du samedi soir n\'est ni un bar ni un restaurant : c\'est une pelouse au bord du fleuve.',
-      related: { label: 'Tente, photos et ramyeon de minuit au bord du Han — la BD niveau B1, avec audio.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire38-bd.html', image: 'https://koreanstories.fr/img/email/histoire38.jpg' }, html:
+      related: { label: 'Tente, photos et ramyeon de minuit au bord du Han, la BD niveau B1, avec audio.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire38-bd.html', image: 'https://koreanstories.fr/img/email/histoire38.jpg' }, html:
       `<p>Le <strong>한강</strong> (hangang) traverse Séoul sur une quarantaine de kilomètres, et la ville a transformé ses deux berges en une douzaine de parcs publics ouverts à tous. L'été, quand la chaleur et l'humidité rendent la journée pénible, tout se déplace au soir : on loue une natte, on s'installe sur l'herbe, et on y reste.</p>
-       <p>Deux institutions rendent la chose typiquement coréenne. La première : les supérettes des parcs ont des machines à eau bouillante, faites pour cuire un <strong>라면</strong> sur place — le « ramyeon du Han » est un plat à part entière dans l'imaginaire local. La seconde : la livraison. On commande son poulet frit depuis la pelouse et on donne un repère au livreur (« près du troisième lampadaire »), qui traverse le parc pour venir jusqu'à la couverture.</p>
-       <p>Au coucher du soleil, le pont de Banpo se met à cracher de l'eau éclairée sur toute sa longueur — la plus longue fontaine sur pont du monde. C'est gratuit, ça dure une vingtaine de minutes, et ça se regarde assis dans l'herbe.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한강</strong> (hangang) — on l'explique le plus souvent comme « le grand fleuve », 한 valant ici « grand ».</p>` },
+       <p>Deux institutions rendent la chose typiquement coréenne. La première : les supérettes des parcs ont des machines à eau bouillante, faites pour cuire un <strong>라면</strong> sur place, le « ramyeon du Han » est un plat à part entière dans l'imaginaire local. La seconde : la livraison. On commande son poulet frit depuis la pelouse et on donne un repère au livreur (« près du troisième lampadaire »), qui traverse le parc pour venir jusqu'à la couverture.</p>
+       <p>Au coucher du soleil, le pont de Banpo se met à cracher de l'eau éclairée sur toute sa longueur, la plus longue fontaine sur pont du monde. C'est gratuit, ça dure une vingtaine de minutes, et ça se regarde assis dans l'herbe.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한강</strong> (hangang), on l'explique le plus souvent comme « le grand fleuve », 한 valant ici « grand ».</p>` },
 
     { subject: 'Le mot coréen qui est entré dans le dictionnaire anglais', hangeul: '먹방', title: 'Le mukbang',
-      hook: 'Deux syllabes, un mot qui n\'existait pas il y a quinze ans — et qui a fini dans l\'Oxford English Dictionary.',
+      hook: 'Deux syllabes, un mot qui n\'existait pas il y a quinze ans, et qui a fini dans l\'Oxford English Dictionary.',
       related: { label: 'Pourquoi les Coréens filment leurs repas : l\'anecdote complète.', cta: 'Lire l\'anecdote', url: 'https://koreanstories.fr/anecdote17.html', image: null }, html:
-      `<p><strong>먹방</strong> (meokbang) est une contraction : 먹는 방송, « l'émission où l'on mange ». Le principe tient en une phrase — quelqu'un se filme en train de manger, face caméra, et des milliers de personnes regardent.</p>
+      `<p><strong>먹방</strong> (meokbang) est une contraction : 먹는 방송, « l'émission où l'on mange ». Le principe tient en une phrase, quelqu'un se filme en train de manger, face caméra, et des milliers de personnes regardent.</p>
        <p>Le format naît vers 2009-2010 sur les plateformes de streaming coréennes, où les spectateurs peuvent envoyer de l'argent en direct. L'explication la plus souvent avancée est sociale : la Corée compte de plus en plus de foyers d'une seule personne, et le repas, qui est un moment collectif dans la culture coréenne, se retrouve pris seul. Le mukbang remet quelqu'un en face.</p>
-       <p>Le mot a voyagé tel quel : « mukbang » est entré dans l'Oxford English Dictionary en 2021, sans traduction. Le format a même créé ses dérivés — le <strong>쿡방</strong> (l'émission où l'on cuisine), et les versions ASMR où le son compte plus que la nourriture.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>방송</strong> (bangsong) — « émission, diffusion ». C'est le 방 que tu retrouves dans 먹방.</p>` },
+       <p>Le mot a voyagé tel quel : « mukbang » est entré dans l'Oxford English Dictionary en 2021, sans traduction. Le format a même créé ses dérivés, le <strong>쿡방</strong> (l'émission où l'on cuisine), et les versions ASMR où le son compte plus que la nourriture.</p>
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>방송</strong> (bangsong) : « émission, diffusion ». C'est le 방 que tu retrouves dans 먹방.</p>` },
 
     { subject: 'En Corée, le meilleur repas chaud à 3 € est vendu dans une supérette', hangeul: '편의점', title: 'Le pyeonuijeom',
       hook: 'Un repas chaud, un colis à récupérer, une carte de transport rechargée et un café : la même boutique, à trois heures du matin.',
-      related: { label: 'Mina et Joon à la supérette à 23 h — la BD niveau A1, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire5-bd.html', image: 'https://koreanstories.fr/img/email/histoire5.jpg' }, html:
-      `<p>Le <strong>편의점</strong> (pyeonuijeom) est la supérette de quartier coréenne, et la Corée du Sud en compte plus de cinquante mille — l'une des densités les plus fortes au monde. Dans certains quartiers de Séoul, tu en croises trois en marchant cinq minutes.</p>
+      related: { label: 'Mina et Joon à la supérette à 23 h, la BD niveau A1, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire5-bd.html', image: 'https://koreanstories.fr/img/email/histoire5.jpg' }, html:
+      `<p>Le <strong>편의점</strong> (pyeonuijeom) est la supérette de quartier coréenne, et la Corée du Sud en compte plus de cinquante mille, l'une des densités les plus fortes au monde. Dans certains quartiers de Séoul, tu en croises trois en marchant cinq minutes.</p>
        <p>La différence avec une supérette française tient à ce qu'on peut y faire. On y mange sur place : un <strong>도시락</strong> (plateau-repas complet) passé au micro-ondes, un triangle de riz à l'algue, des nouilles cuites à la machine à eau bouillante, le tout à un comptoir face à la vitrine. Et on y règle sa vie pratique : retirer un colis, recharger sa carte de transport, envoyer un bagage, retirer de l'argent.</p>
        <p>Reste le sport national du lieu : les promotions <strong>1+1</strong> et <strong>2+1</strong>, affichées partout, qui font qu'on ressort systématiquement avec une boisson de plus que prévu. La première supérette 24 h/24 du pays a ouvert à Séoul en 1989 ; il y en a aujourd'hui dans à peu près chaque rue.</p>
-       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>도시락</strong> (dosirak) — le plateau-repas. Celui de la supérette est un vrai repas, pas un dépannage.</p>` }
+       <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>도시락</strong> (dosirak), le plateau-repas. Celui de la supérette est un vrai repas, pas un dépannage.</p>` }
   ]
 };
 
 // ── Palette « héros » par thème (bandeau coloré en haut de la newsletter) ────
 const THEME_META = {
-  culture:  { label: 'Culture',   bg: 'linear-gradient(135deg,#B8924E,#CAA96E)', color: '#1a1208' },
-  histoire: { label: 'Histoire',  bg: 'linear-gradient(135deg,#0F1B2D,#1a2f4a)', color: '#D5BA8A' },
-  actu:     { label: 'Tendances', bg: 'linear-gradient(135deg,#3E6B63,#5C9187)', color: '#F5F8FF' }
+  culture:  { label: 'Culture',   bg: '#C9A96E', color: '#1A1208' },
+  histoire: { label: 'Histoire',  bg: '#0F1B2D', color: '#D5BA8A' },
+  actu:     { label: 'Tendances', bg: '#3E6B63', color: '#F5F8FF' }
 };
 
 // ── Envoi hebdomadaire d'une édition (culture / histoire / actu) ─────────────
@@ -2438,7 +2555,7 @@ async function sendNewsletterDuJour(cron, env) {
     const n = parseInt(await env.KS_LICENSES.get('nl_rota') || '0', 10) || 0;
     theme = THEME_ROTATION[n % THEME_ROTATION.length];
     await env.KS_LICENSES.put('nl_rota', String(n + 1));
-    console.log('[KS] cron non répertorié (' + cron + ') — thème pris à la rotation :', theme);
+    console.log('[KS] cron non répertorié (' + cron + '), thème pris à la rotation :', theme);
   }
   await env.KS_LICENSES.put('nl_dernier_envoi', maintenant.toISOString());
   return sendNewsletterEdition(theme, env);
@@ -2472,13 +2589,17 @@ async function sendNewsletterEdition(theme, env, testRecipient = null, dateForce
   // La dernière ligne de chaque édition (mot du jour / anecdote) est mise en
   // avant dans une carte « À retenir » façon fiche de vocabulaire, plutôt que
   // noyée dans le corps du texte.
-  const meta = THEME_META[theme] || { label: theme, bg: 'linear-gradient(135deg,#0F1B2D,#1a2f4a)', color: '#FFFFFF' };
+  const meta = THEME_META[theme] || { label: theme, bg: '#0F1B2D', color: '#FFFFFF' };
+  const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const dj = new Date(aujourdhui + 'T12:00:00Z');
+  const dateLabel = JOURS[dj.getUTCDay()] + ' ' + dj.getUTCDate() + ' ' + MOIS[dj.getUTCMonth()];
   const heroFontSize = edition.hangeul.length <= 2 ? 56 : edition.hangeul.length === 3 ? 46 : 36;
   const noteMatch = edition.html.match(/<p style="font-size:13px;color:#475E78">([\s\S]*?)<\/p>\s*$/);
   const noteHtml = noteMatch ? noteMatch[1] : '';
   const bodyHtml = noteMatch ? edition.html.slice(0, noteMatch.index).trim() : edition.html;
   // Accroche punchy affichée juste après le salut, avant le corps factuel.
-  const hookHtml = edition.hook ? `<p style="font-size:17px;font-weight:700;color:#0F1B2D;line-height:1.4;margin:0 0 16px">${edition.hook}</p>` : '';
+  const hookHtml = edition.hook ? `<p class="t" style="font-size:17px;font-weight:700;color:#0F1B2D;line-height:1.4;margin:0 0 16px">${edition.hook}</p>` : '';
 
   let sent = 0, failed = 0;
   for (const contact of contacts) {
@@ -2490,12 +2611,13 @@ async function sendNewsletterEdition(theme, env, testRecipient = null, dateForce
       idx, envoi: idx * ENVOIS_PAR_SEMAINE + (RANG_SEMAINE[theme] || 0), theme,
       preheader: edition.title,
       title: edition.subject,
-      kicker: `Korean Stories · ${meta.label}`,
+      kicker: '',
       hero: { word: edition.hangeul, sub: edition.title, bg: meta.bg, color: meta.color, fontSize: heroFontSize, image: edition.related?.image || null },
       bodyHtml: greeting + hookHtml + bodyHtml,
       noteHtml,
       related: edition.related,
-      unsubUrl
+      unsubUrl,
+      dateLabel
     });
     try {
       /* Désinscription en un clic (RFC 8058). Gmail et Yahoo affichent alors le
@@ -2738,16 +2860,18 @@ async function handleParentalRequest(request, env, url) {
   const jeton = await signerJetonParental({ u: user.uid, exp }, env);
   const lien = url.origin + '/parental?t=' + encodeURIComponent(jeton);
 
-  const html =
-    '<div style="font-family:system-ui,sans-serif;max-width:540px;color:#0F1B2D;line-height:1.6">' +
-    '<h2 style="font-family:Georgia,serif;margin:0 0 8px">Accord d\'un parent : Korean Stories</h2>' +
-    '<p>Bonjour,</p>' +
-    '<p><strong>' + enfant + '</strong> a créé un compte sur <strong>Korean Stories</strong> (koreanstories.fr), une plateforme gratuite d\'apprentissage du coréen, en indiquant avoir moins de 15 ans. La loi demande l\'accord d\'un parent ou responsable légal pour certaines fonctions.</p>' +
-    '<p><strong>Sans votre accord</strong>, votre enfant peut apprendre normalement. Restent désactivés : le classement public (prénom et points affichés), les avis publics et la newsletter.</p>' +
-    '<p><strong>Avec votre accord</strong>, ces fonctions deviennent disponibles. Vous pouvez le retirer à tout moment en nous écrivant, et votre enfant peut supprimer son compte depuis ses réglages.</p>' +
-    '<p style="margin:20px 0"><a href="' + lien + '" style="background:#0F1B2D;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">Répondre à la demande</a></p>' +
-    '<p style="font-size:13px;color:#475E78">Ce lien est valable ' + PARENTAL_VALIDITE_JOURS + ' jours. Il ouvre une page où vous choisissez d\'autoriser ou de refuser. Si vous n\'êtes pas concerné·e, ignorez simplement ce message : rien ne sera activé. Votre adresse e-mail n\'est pas conservée.</p>' +
-    '<p style="font-size:13px;color:#475E78">Données personnelles : <a href="https://koreanstories.fr/confidentialite.html#mineurs">politique de confidentialité</a>. Contact : contact@koreanstories.fr</p></div>';
+  const inner =
+    eOpen({ title: 'Votre accord est demandé.', lead: '<strong>' + enfant + '</strong> a créé un compte sur Korean Stories (koreanstories.fr), une plateforme gratuite d\'apprentissage du coréen, en indiquant avoir moins de 15 ans. La loi demande l\'accord d\'un parent ou responsable légal pour certaines fonctions.' }) +
+    eRows('Ce qui change selon votre réponse', [
+      ['Sans votre accord', 'apprentissage normal'],
+      ['Restent désactivés', 'classement public, avis, newsletter'],
+      ['Avec votre accord', 'ces fonctions s\'ouvrent']
+    ]) +
+    eButton('Répondre à la demande', lien) +
+    eLinkLine('Le lien ouvre une page où vous choisissez d\'autoriser ou de refuser. Il est valable ' + PARENTAL_VALIDITE_JOURS + ' jours.') +
+    ePara('Vous pouvez retirer votre accord à tout moment en nous écrivant, et votre enfant peut supprimer son compte depuis ses réglages. Si vous n\'êtes pas concerné·e, ignorez simplement ce message : rien ne sera activé. Votre adresse e-mail n\'est pas conservée. Données personnelles : <a href="https://koreanstories.fr/confidentialite.html#mineurs" style="color:' + EC.goldText + ';font-weight:700">politique de confidentialité</a>.', { size: 13.5, color: EC.muted, top: 24 }) +
+    eHelp(true);
+  const html = emailShell({ title: 'Accord parental', preheader: enfant + ' souhaite utiliser Korean Stories : votre accord est demandé.', label: 'Accord parental', inner, reason: 'Vous recevez cet e-mail parce qu\'un compte Korean Stories a indiqué votre adresse comme celle d\'un parent.' });
   try {
     await sendEmail(parentEmail, 'Accord parental demandé pour Korean Stories', html, env);
   } catch (e) {
