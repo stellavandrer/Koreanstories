@@ -1549,6 +1549,10 @@ img{border:0;outline:none;text-decoration:none}
   .btn a{display:block!important}
   .key{font-size:18px!important;letter-spacing:1px!important}
   .hide-m{display:none!important}
+  .big{font-size:68px!important}
+  .colw{display:block!important;width:100%!important;padding:22px 0 0!important}
+  .colt{display:block!important;width:auto!important;padding:14px 22px 20px!important}
+  .col{display:block!important;width:100%!important;padding:0 0 10px!important}
 }
 @media (prefers-color-scheme:dark){
   .bg{background:#0B121C!important}
@@ -2103,7 +2107,7 @@ function histoireSemaineBlock(idx, imageHero = null) {
      le même e-mail — on décale alors d'une histoire. */
   const L = NEWSLETTER_HISTOIRES.length;
   let pos = (idx + 1) % L;
-  const img = n => `https://koreanstories.fr/img/email/histoire${n}.jpg`;
+  const img = n => `https://koreanstories.fr/img/email/nb/histoire${n}.jpg`;
   if (imageHero && img(NEWSLETTER_HISTOIRES[pos].n) === imageHero) pos = (pos + 1) % L;
   const h = NEWSLETTER_HISTOIRES[pos];
   return `
@@ -2111,7 +2115,7 @@ function histoireSemaineBlock(idx, imageHero = null) {
           <p style="margin:0 0 3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#66707E;font-weight:800">L'histoire de la semaine</p>
           <p style="margin:0 0 12px;font-size:18px;font-weight:800;color:#0F1B2D">Lis du vrai coréen, à ton niveau</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:1.5px solid #EDE6D8;border-radius:16px;overflow:hidden">
-            <tr><td><img src="https://koreanstories.fr/img/email/histoire${h.n}.jpg" width="536" alt="${h.titre}" style="display:block;width:100%;max-width:536px;height:auto"/></td></tr>
+            <tr><td><img src="https://koreanstories.fr/img/email/nb/histoire${h.n}.jpg" width="536" alt="${h.titre}" style="display:block;width:100%;max-width:536px;height:auto"/></td></tr>
             <tr><td style="padding:18px 22px 22px">
               <p style="margin:0 0 5px;font-size:17px;font-weight:800;color:#0F1B2D;line-height:1.35">${h.titre}</p>
               <p style="margin:0 0 15px;font-size:13.5px;color:#4E5968;line-height:1.6">${h.sous}</p>
@@ -2130,7 +2134,7 @@ function rejoindreBlock() {
   return `
         <tr><td style="padding:28px 32px 0">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F1B2D;border-radius:16px;overflow:hidden">
-            <tr><td><img src="https://koreanstories.fr/img/email/rejoindre.jpg" width="536" alt="Une case de la BD Korean Stories" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
+            <tr><td><img src="https://koreanstories.fr/img/email/nb/rejoindre.jpg" width="536" alt="Une case de la BD Korean Stories" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
             <tr><td style="padding:22px 24px 24px;text-align:center">
               <p style="margin:0 0 8px;font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.35">Le parcours complet est gratuit,<br/>du tout premier mot au niveau B2</p>
               <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, 42 histoires illustrées, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
@@ -2219,7 +2223,7 @@ function amazonBlock() {
                 <p class="t" style="margin:0 0 4px;font-size:17px;font-weight:800;color:#0F1B2D;line-height:1.3">${AMAZON_LIVRE.titre}</p>
                 <p class="t2" style="margin:0 0 10px;font-size:13px;color:#4E5968;line-height:1.55">140 histoires courtes de la Corée d'aujourd'hui, en coréen avec la traduction en face. Du débutant à l'avancé.</p>
                 <p class="t2" style="margin:0 0 12px;font-size:12px;color:#4E5968">${AMAZON_LIVRE.prix}</p>
-                <a href="${AMAZON_LIVRE.url}" style="display:inline-block;background:#0F1B2D;color:#FFFFFF;font-size:13px;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none">Voir le livre →</a>
+                <a href="${AMAZON_LIVRE.url}" style="display:inline-block;background:#0F1B2D;color:#FFFFFF;font-size:13px;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none;white-space:nowrap">Voir le livre →</a>
               </td>
             </tr>
           </table>
@@ -2227,36 +2231,109 @@ function amazonBlock() {
 }
 
 // L'e-mail spécial, envoyé une seule fois aux inscrits de la newsletter.
+/* Construit comme une affiche, pas comme un reçu : l'image de la BD, puis le
+   prix en très grand sur fond nuit, un vrai mot de coréen à apprendre (on
+   reste une école, même pour vendre), le comparatif maintenant / 2027, les
+   avantages en tuiles, et un P.S. (la ligne la plus lue d'un e-mail).
+   Tous les calculs annoncés sont vrais : 9 × 7 € = 63 € > 59 € ; 99 - 59 = 40. */
 function promoDecembreEmail(contact, unsubUrl) {
-  const prenom = contact && contact.first_name ? ' ' + escHtml(contact.first_name) : '';
-  const inner =
-    `<tr><td style="padding:0;line-height:0"><img src="https://koreanstories.fr/img/email/histoire1.jpg" width="600" alt="Une case de la nouvelle BD Korean Stories" style="display:block;width:100%;max-width:600px;height:auto;border:0"/></td></tr>` +
-    eOpen({ kr: '연말 선물', krFr: 'Cadeau de fin d\'année', title: `Salut${prenom}, l'accès à vie passe à ${PROMO_DECEMBRE.prix} €.`, lead: `Jusqu'au 31 décembre seulement. Paie une seule fois, et garde tout Korean Stories pour toujours. En 2027, l'accès à vie disparaît.` }) +
-    eRows('Le prix du Premium', [
-      ['Accès à vie, aujourd\'hui', `<span style="text-decoration:line-through">${PROMO_DECEMBRE.avant} €</span> <strong>${PROMO_DECEMBRE.prix} €</strong> une fois`],
-      ['Dès le 1er janvier 2027', '7 €/mois ou 99 €/an'],
-      ['L\'accès à vie en 2027', 'n\'existera plus']
-    ]) +
-    eButton(`Prendre l'accès à vie à ${PROMO_DECEMBRE.prix} €`, PROMO_DECEMBRE.url) +
-    eLinkLine('Paiement unique, sans abonnement. Tu préfères essayer d\'abord ? Les 7 jours gratuits, sans carte, sont toujours là.') +
-    eRows('Ce que tu gardes pour toujours', [
-      ['Les vies', 'illimitées'],
-      ['Les fiches PDF', '30 fiches à imprimer'],
-      ['Les livrets A1 et A2', '525 pages, inclus'],
-      ['Le certificat de niveau', 'inclus'],
-      ['Les nouveautés', 'toutes, sans supplément']
-    ]) +
-    ePara('Et rien à recopier : ton achat se range dans ton compte, et le Premium te suit sur tous tes appareils.', { size: 14, color: EC.muted, top: 16 }) +
-    `<tr><td class="px" style="padding:30px 36px 0"><p class="gold" style="margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">Aussi pour Noël</p></td></tr>` +
+  const prenom = contact && contact.first_name ? escHtml(contact.first_name) : '';
+  const P = PROMO_DECEMBRE;
+  const NUIT = '#0F1B2D', OR = '#C9A96E', ORC = '#E3CD9F';
+
+  const affiche = `
+        <tr><td style="padding:0;line-height:0"><img src="https://koreanstories.fr/img/email/nb/histoire1.jpg" width="600" alt="Une case de la BD Korean Stories : deux amis marchent dans une rue de Séoul en automne" style="display:block;width:100%;max-width:600px;height:auto;border:0"/></td></tr>
+        <tr><td align="center" style="background:${NUIT};padding:34px 28px 36px;text-align:center">
+          <p style="margin:0 0 4px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:${OR};font-weight:800">Offre de fin d'année</p>
+          <p lang="ko" style="margin:0 0 18px;font-family:${ESERIF};font-size:15px;letter-spacing:.3em;color:#8C99AB">연말 선물</p>
+          <p class="big" style="margin:0;font-family:${ESERIF};font-size:88px;line-height:1;font-weight:700;color:${ORC};letter-spacing:-.02em">${P.prix}&nbsp;€</p>
+          <p style="margin:12px 0 0;font-size:15px;color:#C9D2DE;line-height:1.5">au lieu de <span style="text-decoration:line-through;color:#8C99AB">${P.avant}&nbsp;€</span> &nbsp;·&nbsp; <strong style="color:#FFFFFF">une seule fois, pour toujours</strong></p>
+          <table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:26px auto 0">
+            <tr><td align="center" style="background:${OR};border-radius:999px">
+              <a href="${P.url}" style="display:inline-block;padding:16px 34px;font-family:${EFONT};font-size:16px;font-weight:800;color:${NUIT};text-decoration:none">Devenir membre à vie →</a>
+            </td></tr>
+          </table>
+          <p style="margin:16px 0 0;font-size:12.5px;letter-spacing:.08em;color:#8C99AB">Jusqu'au 31 décembre, minuit</p>
+        </td></tr>`;
+
+  const lettre = `
+        <tr><td class="px" style="padding:34px 40px 0">
+          <p class="t" style="margin:0 0 14px;font-family:${ESERIF};font-size:22px;line-height:1.35;color:${EC.navy};font-weight:700">${prenom ? `${prenom}, ` : ''}c'est la dernière fois que l'accès à vie existe.</p>
+          <p class="t2" style="margin:0 0 12px;font-size:15.5px;line-height:1.75;color:${EC.muted}">Le 1er janvier, Korean Stories passe à une formule simple : <strong class="t" style="color:${EC.text}">7&nbsp;€ par mois ou 99&nbsp;€ par an</strong>. L'accès à vie, lui, s'arrête.</p>
+          <p class="t2" style="margin:0;font-size:15.5px;line-height:1.75;color:${EC.muted}">Avant ça, un dernier cadeau : tu le prends pour <strong class="t" style="color:${EC.text}">${P.prix}&nbsp;€</strong>, tu paies une fois, et tu n'y penses plus jamais.</p>
+        </td></tr>`;
+
+  const motDuJour = `
+        <tr><td class="px" style="padding:30px 40px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:16px">
+            <tr>
+              <td width="150" align="center" valign="middle" class="colw" style="width:150px;padding:22px 0 22px 18px">
+                <p lang="ko" class="t" style="margin:0;font-family:${ESERIF};font-size:40px;line-height:1.1;font-weight:700;color:${EC.navy};white-space:nowrap">평생</p>
+                <p class="t2" style="margin:6px 0 0;font-size:12px;letter-spacing:.06em;color:${EC.faint}">pyeong-saeng</p>
+              </td>
+              <td valign="middle" class="colt" style="padding:20px 22px">
+                <p class="gold" style="margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">Le mot de l'offre</p>
+                <p class="t" style="margin:0 0 8px;font-size:15px;line-height:1.6;color:${EC.text}"><span lang="ko" style="font-weight:700">평생 회원</span>, c'est un <strong>membre à vie</strong>. <span lang="ko">평생</span> veut dire « toute la vie ».</p>
+                <p class="t2" style="margin:0;font-size:13.5px;line-height:1.6;color:${EC.muted}">Astuce : tu retrouves <span lang="ko" style="font-weight:700">생</span> (la vie, la naissance) dans <span lang="ko" style="font-weight:700">생일</span>, l'anniversaire, littéralement « le jour de la naissance ».</p>
+              </td>
+            </tr>
+          </table>
+        </td></tr>`;
+
+  const carte = (haut, titre, prix, bas, actif) => `
+              <td class="col" width="50%" valign="top" style="width:50%;padding:0 ${actif ? '6px 0 0' : '0 0 6px'}">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${actif ? `background:${NUIT};border:2px solid ${OR}` : `background:#FBF8F2;border:1px solid ${EC.line}`};border-radius:16px">
+                  <tr><td style="padding:18px 18px 20px">
+                    <p style="margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${actif ? OR : EC.faint}">${haut}</p>
+                    <p style="margin:0 0 4px;font-size:14px;font-weight:700;color:${actif ? '#FFFFFF' : EC.muted}">${titre}</p>
+                    <p style="margin:0 0 8px;font-family:${ESERIF};font-size:30px;line-height:1.15;font-weight:700;color:${actif ? ORC : EC.faint}">${prix}</p>
+                    <p style="margin:0;font-size:13px;line-height:1.5;color:${actif ? '#C9D2DE' : EC.faint}">${bas}</p>
+                  </td></tr>
+                </table>
+              </td>`;
+  const comparatif = `
+        <tr><td class="px" style="padding:30px 40px 0">
+          <p class="t2" style="margin:0 0 12px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.faint}">Maintenant ou en 2027</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            ${carte('Jusqu\'au 31 décembre', 'Accès à vie', `${P.prix}&nbsp;€`, 'Une seule fois. Tout, pour toujours.', true)}
+            ${carte('Dès le 1er janvier', 'Abonnement', '99&nbsp;€/an', 'ou 7 €/mois. L\'accès à vie n\'existe plus.', false)}
+          </tr></table>
+          <p class="t2" style="margin:14px 0 0;font-size:14px;line-height:1.6;color:${EC.muted};text-align:center">${P.prix}&nbsp;€, c'est <strong class="t" style="color:${EC.text}">moins que 9 mois d'abonnement</strong> en 2027, et 40&nbsp;€ de moins qu'une seule année.</p>
+        </td></tr>`;
+
+  const tuile = (chiffre, texte) => `
+                <td width="50%" valign="top" style="width:50%;padding:5px">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:14px">
+                    <tr><td style="padding:16px 16px 15px">
+                      <p class="gold" style="margin:0 0 2px;font-family:${ESERIF};font-size:28px;line-height:1.1;font-weight:700;color:${EC.goldText}">${chiffre}</p>
+                      <p class="t" style="margin:0;font-size:13.5px;line-height:1.45;color:${EC.text}">${texte}</p>
+                    </td></tr>
+                  </table>
+                </td>`;
+  const avantages = `
+        <tr><td class="px" style="padding:30px 35px 0">
+          <p class="t2" style="margin:0 0 7px 5px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.faint}">Ce que tu gardes pour toujours</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr>${tuile('∞', 'vies : tu révises sans jamais attendre')}${tuile('30', 'fiches PDF à imprimer')}</tr>
+            <tr>${tuile('525', 'pages : les livrets A1 et A2 en entier')}${tuile('1', 'certificat de niveau, et toutes les nouveautés')}</tr>
+          </table>
+          <p class="t2" style="margin:10px 5px 0;font-size:13.5px;line-height:1.6;color:${EC.muted}">Rien à recopier : l'achat se range dans ton compte et te suit sur tous tes appareils.</p>
+        </td></tr>`;
+
+  const inner = affiche + lettre + motDuJour + comparatif + avantages +
+    eButton(`Devenir membre à vie pour ${P.prix} €`, P.url, { top: 28 }) +
+    eLinkLine('Tu préfères essayer d\'abord ? <a href="https://koreanstories.fr/premium.html" class="gold" style="color:' + EC.goldText + ';font-weight:700;text-decoration:none">7 jours gratuits, sans carte</a>.') +
+    `<tr><td class="px" style="padding:34px 40px 0"><p class="gold" style="margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">Aussi pour Noël</p></td></tr>` +
     amazonBlock() +
-    eHelp();
+    `<tr><td class="px t2" style="padding:28px 40px 0;font-size:14px;line-height:1.7;color:${EC.muted}"><strong class="t" style="color:${EC.text}">P.S.</strong> Le parcours, du Hangeul au B2, reste gratuit pour tout le monde. Le Premium, c'est ce qui le finance. Et si tu as une question, réponds simplement à cet e-mail : une vraie personne te lit.</td></tr>`;
+
   return emailShell({
-    title: `L'accès à vie à ${PROMO_DECEMBRE.prix} €`,
-    preheader: `${PROMO_DECEMBRE.prix} € au lieu de ${PROMO_DECEMBRE.avant} €, jusqu'au 31 décembre. En 2027, l'accès à vie disparaît.`,
+    title: `L'accès à vie à ${P.prix} €`,
+    preheader: `${P.prix} € au lieu de ${P.avant} €, une seule fois. Le 1er janvier, l'accès à vie disparaît.`,
     label: 'Offre de décembre', inner, unsubUrl
   });
 }
-const PROMO_SUJET = `L'accès à vie à ${PROMO_DECEMBRE.prix} €, jusqu'au 31 décembre`;
+const PROMO_SUJET = `Dernière chance : l'accès à vie à ${PROMO_DECEMBRE.prix} € (au lieu de ${PROMO_DECEMBRE.avant} €)`;
 
 // ── Gabarit des numéros de newsletter ─────────────────────────────────────────
 // Distinct des e-mails transactionnels à dessein : une clé de licence ou une
@@ -2492,7 +2569,7 @@ const NEWSLETTER_CONTENT = {
   culture: [
     { subject: 'Le hanbok, bien plus qu\'un costume', hangeul: '한복', title: 'Le hanbok',
       hook: 'Un hanbok, ce n\'est jamais juste un vêtement : sous Joseon, c\'était presque une carte d\'identité brodée.',
-      related: { label: 'Suis Emma en hanbok à Gyeongbokgung, le grand palais de Séoul.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire29.html', image: 'https://koreanstories.fr/img/email/histoire29.jpg' }, html:
+      related: { label: 'Suis Emma en hanbok à Gyeongbokgung, le grand palais de Séoul.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire29.html', image: 'https://koreanstories.fr/img/email/nb/histoire29.jpg' }, html:
       `<p>Le <strong>hanbok</strong> (한복) est le vêtement traditionnel coréen, porté aujourd'hui surtout lors des grandes occasions : Seollal (nouvel an lunaire), Chuseok, mariages.</p>
        <p>Il se compose pour les femmes d'un <strong>jeogori</strong> (veste courte) et d'une <strong>chima</strong> (jupe ample et haute), et pour les hommes d'un <strong>jeogori</strong> plus long porté avec un <strong>baji</strong> (pantalon bouffant). Les couleurs et motifs n'étaient pas choisis au hasard sous Joseon : elles indiquaient le rang social, l'âge ou le statut marital.</p>
        <p>Aujourd'hui, de nombreux jeunes Coréens louent un hanbok moderne pour visiter les palais de Séoul (comme Gyeongbokgung), l'entrée y est même gratuite si tu en portes un !</p>
@@ -2506,7 +2583,7 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>김치 주세요</strong> (gimchi juseyo) : « du kimchi, s'il vous plaît ».</p>` },
     { subject: 'Chuseok : Noël, Thanksgiving et un road-trip, en un seul week-end', hangeul: '추석', title: 'Chuseok',
       hook: 'Imagine Noël, Thanksgiving et un road-trip familial compressés en un seul week-end. Bienvenue à Chuseok.',
-      related: { label: 'Vis un vrai Chuseok à travers l\'histoire d\'une famille coréenne.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire27.html', image: 'https://koreanstories.fr/img/email/histoire27.jpg' }, html:
+      related: { label: 'Vis un vrai Chuseok à travers l\'histoire d\'une famille coréenne.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire27.html', image: 'https://koreanstories.fr/img/email/nb/histoire27.jpg' }, html:
       `<p><strong>Chuseok</strong> (추석), parfois appelé « Thanksgiving coréen », est l'une des deux plus grandes fêtes du pays avec le nouvel an lunaire. Elle a lieu au 15e jour du 8e mois lunaire, généralement en septembre.</p>
        <p>Les familles se rassemblent, souvent après de longs trajets (les embouteillages de Chuseok sont légendaires en Corée), pour honorer les ancêtres lors d'un rite appelé <strong>charye</strong> (차례) et partager un repas de fête.</p>
        <p>Le plat emblématique est le <strong>songpyeon</strong> (송편), un petit gâteau de riz gluant en forme de demi-lune, fourré de sésame, haricots ou châtaignes, cuit à la vapeur sur des aiguilles de pin.</p>
@@ -2527,7 +2604,7 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>새해 복 많이 받으세요</strong> (saehae bok mani badeuseyo) : « bonne année », la formule qu'on utilise précisément à Seollal.</p>` },
     { subject: 'Le jjimjilbang, ou comment les Coréens réinventent la détente', hangeul: '찜질방', title: 'Le jjimjilbang',
       hook: 'Un sauna, une salle de sieste collective et des œufs cuits à la vapeur, ouvert 24h/24, bienvenue au jjimjilbang.',
-      related: { label: 'Suis Emma dans son premier jjimjilbang coréen.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire28.html', image: 'https://koreanstories.fr/img/email/histoire28.jpg' }, html:
+      related: { label: 'Suis Emma dans son premier jjimjilbang coréen.', cta: 'Lire l\'histoire', url: 'https://koreanstories.fr/histoire28.html', image: 'https://koreanstories.fr/img/email/nb/histoire28.jpg' }, html:
       `<p>Le <strong>jjimjilbang</strong> (찜질방) est un établissement de bains publics et de sauna, immense institution du quotidien coréen. Zones de bains séparées par sexe, mais espaces communs (saunas, salle de repos, restauration) mixtes, ouverts jour et nuit.</p>
        <p>Le détail qui ne trompe pas : la fameuse serviette pliée en forme d'oreilles de mouton (<strong>양머리</strong>, yangmeori) que tout le monde porte sur la tête. On y trouve aussi des saunas à thème (sel, charbon, glace), et deux en-cas incontournables : l'œuf cuit à la vapeur et le <strong>sikhye</strong> (식혜), une boisson sucrée au riz.</p>
        <p>Beaucoup de Coréens y passent la nuit, moins cher qu'un hôtel, et un vrai moment de détente entre amis ou en famille, pas juste un lieu d'hygiène.</p>
@@ -2631,7 +2708,7 @@ const NEWSLETTER_CONTENT = {
 
     { subject: 'Le grand palais de Séoul a été détruit deux fois, et le chantier n\'est pas fini', hangeul: '경복궁', title: 'Gyeongbokgung',
       hook: 'Quand tu visites Gyeongbokgung aujourd\'hui, tu regardes un chantier commencé il y a plus de trente ans, et prévu pour durer encore vingt.',
-      related: { label: 'Emma visite le palais royal en hanbok, la BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire29-bd.html', image: 'https://koreanstories.fr/img/email/histoire29.jpg' }, html:
+      related: { label: 'Emma visite le palais royal en hanbok, la BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire29-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire29.jpg' }, html:
       `<p><strong>경복궁</strong> (Gyeongbokgung, « le palais du bonheur resplendissant ») sort de terre en 1395, trois ans après la fondation de la dynastie Joseon. C'est le palais principal du royaume : le centre politique du pays.</p>
        <p>Il brûle en 1592, pendant l'invasion japonaise. Et là commence l'anomalie : au lieu d'être relevé, il reste en ruines pendant près de trois siècles. Il faut attendre les années 1860 et la volonté d'un régent, le Daewongun, pour qu'on le reconstruise, un chantier si colossal qu'il vide les caisses de l'État.</p>
        <p>Quarante ans plus tard, la colonisation japonaise le démonte presque entièrement et fait bâtir juste devant l'immense bâtiment du Gouvernement général, qui masque le palais depuis la rue. Ce bâtiment-là n'a été démoli qu'en 1995. Depuis, la Corée reconstruit, pavillon par pavillon, sur plans anciens : la porte principale, <strong>광화문</strong>, a retrouvé son bois et son emplacement d'origine en 2010.</p>
@@ -2655,14 +2732,14 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한류 팬이에요</strong> (hallyu paenieyo) : « je suis fan de la Hallyu ».</p>` },
     { subject: 'Pourquoi les Coréens adorent les cafés à thème', hangeul: '카페', title: 'La culture des cafés',
       hook: 'À Séoul, il existe littéralement un café pour chaque obsession possible. Toi aussi, tu as ta place quelque part.',
-      related: { label: 'Retrouve Mina dans un café coréen, en BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire32-bd.html', image: 'https://koreanstories.fr/img/email/histoire32.jpg' }, html:
+      related: { label: 'Retrouve Mina dans un café coréen, en BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire32-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire32.jpg' }, html:
       `<p>La Corée du Sud compte l'une des plus fortes densités de cafés au monde, en particulier à Séoul. Mais au-delà du café lui-même, ce sont des lieux de vie : on y étudie, on y travaille, on y retrouve des amis pendant des heures.</p>
        <p>Le pays s'est aussi fait une spécialité des <strong>cafés à thème</strong> : cafés à chats ou à chiens, cafés Lego, cafés dédiés à un groupe de K-pop, cafés robots... Le décor devient souvent aussi important que la boisson, pensé pour être partagé sur les réseaux sociaux.</p>
        <p>C'est aussi le reflet d'une vraie compétition entre commerces : pour se démarquer, les cafés innovent sans cesse sur l'ambiance et le concept plutôt que sur le prix.</p>
        <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>카페에 가요</strong> (kapeae gayo) : « je vais au café ».</p>` },
     { subject: 'Les webtoons, la BD qui se lit sur ton téléphone', hangeul: '웹툰', title: 'Le phénomène webtoon',
       hook: 'Pas de pages à tourner, pas de format fixe : la BD coréenne a réinventé ses propres règles, pensées pour ton téléphone.',
-      related: { label: 'Lis un vrai webtoon coréen, en lecture guidée avec vocabulaire expliqué.', cta: 'Lecture guidée', url: 'https://koreanstories.fr/histoire22.html', image: 'https://koreanstories.fr/img/email/histoire22.jpg' }, html:
+      related: { label: 'Lis un vrai webtoon coréen, en lecture guidée avec vocabulaire expliqué.', cta: 'Lecture guidée', url: 'https://koreanstories.fr/histoire22.html', image: 'https://koreanstories.fr/img/email/nb/histoire22.jpg' }, html:
       `<p>Le <strong>webtoon</strong> (웹툰) est un format de bande dessinée numérique né en Corée dans les années 2000 : lecture verticale, en scrollant sur le téléphone, souvent en couleur et parfois animée, pensé dès le départ pour le mobile plutôt qu'adapté du papier.</p>
        <p>Des plateformes comme Naver Webtoon ou Kakao Webtoon publient des milliers de séries, beaucoup gratuites (avec un système d'épisodes en avance-première payants), couvrant tous les genres : romance, fantasy, thriller, tranche de vie.</p>
        <p>De nombreux dramas et films à succès (comme <em>Sweet Home</em> ou <em>The Uncanny Counter</em>) sont aujourd'hui adaptés de webtoons, un vrai pilier de l'industrie culturelle coréenne.</p>
@@ -2692,7 +2769,7 @@ const NEWSLETTER_CONTENT = {
     /* ── Éditions DATÉES (quinzaine du 13 au 29 août 2026) ────────────────── */
     { subject: 'La plus grande terrasse de Séoul est gratuite et fait 41 km de long', hangeul: '한강', title: 'Le fleuve Han, l\'été',
       hook: 'À Séoul, l\'été, le rendez-vous du samedi soir n\'est ni un bar ni un restaurant : c\'est une pelouse au bord du fleuve.',
-      related: { label: 'Tente, photos et ramyeon de minuit au bord du Han, la BD niveau B1, avec audio.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire38-bd.html', image: 'https://koreanstories.fr/img/email/histoire38.jpg' }, html:
+      related: { label: 'Tente, photos et ramyeon de minuit au bord du Han, la BD niveau B1, avec audio.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire38-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire38.jpg' }, html:
       `<p>Le <strong>한강</strong> (hangang) traverse Séoul sur une quarantaine de kilomètres, et la ville a transformé ses deux berges en une douzaine de parcs publics ouverts à tous. L'été, quand la chaleur et l'humidité rendent la journée pénible, tout se déplace au soir : on loue une natte, on s'installe sur l'herbe, et on y reste.</p>
        <p>Deux institutions rendent la chose typiquement coréenne. La première : les supérettes des parcs ont des machines à eau bouillante, faites pour cuire un <strong>라면</strong> sur place, le « ramyeon du Han » est un plat à part entière dans l'imaginaire local. La seconde : la livraison. On commande son poulet frit depuis la pelouse et on donne un repère au livreur (« près du troisième lampadaire »), qui traverse le parc pour venir jusqu'à la couverture.</p>
        <p>Au coucher du soleil, le pont de Banpo se met à cracher de l'eau éclairée sur toute sa longueur, la plus longue fontaine sur pont du monde. C'est gratuit, ça dure une vingtaine de minutes, et ça se regarde assis dans l'herbe.</p>
@@ -2708,7 +2785,7 @@ const NEWSLETTER_CONTENT = {
 
     { subject: 'En Corée, le meilleur repas chaud à 3 € est vendu dans une supérette', hangeul: '편의점', title: 'Le pyeonuijeom',
       hook: 'Un repas chaud, un colis à récupérer, une carte de transport rechargée et un café : la même boutique, à trois heures du matin.',
-      related: { label: 'Mina et Joon à la supérette à 23 h, la BD niveau A1, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire5-bd.html', image: 'https://koreanstories.fr/img/email/histoire5.jpg' }, html:
+      related: { label: 'Mina et Joon à la supérette à 23 h, la BD niveau A1, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire5-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire5.jpg' }, html:
       `<p>Le <strong>편의점</strong> (pyeonuijeom) est la supérette de quartier coréenne, et la Corée du Sud en compte plus de cinquante mille, l'une des densités les plus fortes au monde. Dans certains quartiers de Séoul, tu en croises trois en marchant cinq minutes.</p>
        <p>La différence avec une supérette française tient à ce qu'on peut y faire. On y mange sur place : un <strong>도시락</strong> (plateau-repas complet) passé au micro-ondes, un triangle de riz à l'algue, des nouilles cuites à la machine à eau bouillante, le tout à un comptoir face à la vitrine. Et on y règle sa vie pratique : retirer un colis, recharger sa carte de transport, envoyer un bagage, retirer de l'argent.</p>
        <p>Reste le sport national du lieu : les promotions <strong>1+1</strong> et <strong>2+1</strong>, affichées partout, qui font qu'on ressort systématiquement avec une boisson de plus que prévu. La première supérette 24 h/24 du pays a ouvert à Séoul en 1989 ; il y en a aujourd'hui dans à peu près chaque rue.</p>
