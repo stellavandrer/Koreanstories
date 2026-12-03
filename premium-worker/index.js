@@ -257,7 +257,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-03.1 (achat rattache au compte)\n' +
+      'Korean Stories Premium API, v2026-12-03.2 (promo decembre 59 EUR)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -2174,7 +2174,7 @@ const PROMO_DECEMBRE = { fin: '2026-12-31', prix: 59, avant: 79, url: 'https://k
 /* Interrupteur : reste à false tant que le lien de paiement à 59 € n'existe
    pas sur premium.html. Sinon la newsletter annoncerait 59 € et la page
    afficherait encore 79 €. */
-const PROMO_PRETE = false;
+const PROMO_PRETE = true;
 function promoActive(jour) {
   const d = jour || new Date().toISOString().slice(0, 10);
   return PROMO_PRETE && d >= '2026-12-01' && d <= PROMO_DECEMBRE.fin;
