@@ -137,7 +137,7 @@ def page(code):
         for c in PAGES if c != code)
 
     desc = ('%s %d mots avec l\'audio de chacun, la romanisation et la lecture à la française. '
-            'Gratuit, sans compte.' % (chapeau, len(mots)))[:300]
+            "L'outil est gratuit." % (chapeau, len(mots)))[:300]
 
     fil = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Korean Stories", "item": SITE},
@@ -279,7 +279,7 @@ INDEX = '''<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Vocabulaire coréen par thème : {n} mots à écouter · Korean Stories</title>
-  <meta name="description" content="Le vocabulaire coréen du quotidien, rangé par situation : au restaurant, chez le médecin, à la maison, en boutique. {n} mots avec l'audio de chacun et la prononciation écrite à la française. Gratuit, sans compte."/>
+  <meta name="description" content="Le vocabulaire coréen du quotidien, rangé par situation : au restaurant, chez le médecin, à la maison, en boutique. {n} mots avec l'audio de chacun et la prononciation écrite à la française. L'outil est gratuit."/>
   <link rel="canonical" href="https://koreanstories.fr/vocabulaire-coreen.html"/>
   <meta name="robots" content="index, follow, max-image-preview:large"/>
   <meta property="og:title" content="Vocabulaire coréen par thème : {n} mots à écouter"/>

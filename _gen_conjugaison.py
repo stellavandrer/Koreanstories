@@ -404,10 +404,39 @@ def bloc_registres(mot, e, nature):
     return h, faq
 
 
+LECT = {}
+POLI = {}
+
+
+# Titres Google : quand la glose seule serait ambiguë ou en double (하다 et
+# 만들다 donnaient tous deux « Faire »).
+TITRE_SENS = {'만들다': 'Fabriquer', '있다': 'Il y a, avoir', '없다': "Il n'y a pas, ne pas avoir",
+              '타다': 'Prendre (bus, métro)'}
+
+
+def sens_titre(e, mot=None):
+    """« être grand » -> « Grand » ; « aimer (qqch) » -> « Aimer »."""
+    if mot in TITRE_SENS:
+        return TITRE_SENS[mot]
+    t = re.sub(r'\s*\(.*?\)', '', e['fr'].split(' / ')[0]).strip()
+    if e['pos'] == 'adj' and t.startswith('être '):
+        t = t[5:]
+    return t[:1].upper() + t[1:]
+
+
+def lectures(textes):
+    js = ("global.window={};eval(require('fs').readFileSync('ks-lecture-fr.js','utf8'));"
+          "const K=global.window.KSLectureFR;const t=JSON.parse(process.argv[1]);"
+          "console.log(JSON.stringify(Object.fromEntries(t.map(x=>[x,K.lire(x)]))))")
+    r = subprocess.run(['node', '-e', js, json.dumps(textes, ensure_ascii=False)],
+                       capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
 def page(mot, e, voisins):
     s = slug(mot)
     fr = e['fr']
-    titre = 'Conjuguer %s (%s) en coréen' % (mot, fr.split(' / ')[0])
+    titre = '%s en coréen : %s, conjugaison et prononciation' % (sens_titre(e, mot), mot)
     irr = e['irr']
     nature = 'adjectif' if e['pos'] == 'adj' else 'verbe'
 
@@ -506,9 +535,11 @@ def page(mot, e, voisins):
     ld = json.dumps({"@context": "https://schema.org", "@graph": graphe},
                     ensure_ascii=False, indent=2)
 
-    desc = ('%s (%s) : toutes les formes du présent, du passé, du futur et de l\'impératif, '
-            'avec l\'audio de chacune et la lecture à la française.%s Gratuit, sans compte.'
-            % (mot, fr, ' Verbe irrégulier de la famille %s, expliquée.' % irr['famille'] if irr else ''))
+    poli = POLI[mot]
+    desc = ('« %s » se dit %s (%s). Poliment : %s (%s). Présent, passé, futur, impératif, '
+            'chaque forme avec son audio et sa lecture à la française.%s L\'outil est gratuit.'
+            % (fr.split(' / ')[0], mot, LECT.get(mot, ''), poli, LECT.get(poli, ''),
+               ' Irrégulier : famille %s, expliquée.' % irr['famille'] if irr else ''))
 
     return TEMPLATE.replace('__TITRE__', titre).replace('__DESC__', desc) \
                    .replace('__SLUG__', s).replace('__CORPS__', corps) \
@@ -684,7 +715,7 @@ def index(d):
                     ensure_ascii=False, indent=2)
     desc = ('Conjuguer %d verbes coréens, forme par forme : présent, passé, futur, impératif et '
             'tutoiement, avec l\'audio et la lecture à la française. Les sept familles '
-            'd\'irréguliers expliquées. Gratuit, sans compte.' % len(VERBES))
+            'd\'irréguliers expliquées. L\'outil est gratuit.' % len(VERBES))
     return TEMPLATE.replace('__TITRE__', 'Conjugaison coréenne : %d verbes' % len(VERBES)) \
                    .replace('__DESC__', desc).replace('__SLUG__', 'coreen') \
                    .replace('__CORPS__', corps).replace('__LD__', ld) \
@@ -704,6 +735,8 @@ def main():
         print('\n'.join(manque))
         sys.stderr.write('%d formes sans audio\n' % len(manque))
         return
+    POLI.update({v: forme(d[v], 'Présent (poli)') for v in VERBES})
+    LECT.update(lectures(sorted(set(VERBES) | set(POLI.values()))))
     n = 0
     for i, v in enumerate(VERBES):
         voisins = [(VERBES[(i + k) % len(VERBES)], d[VERBES[(i + k) % len(VERBES)]]['fr'])
