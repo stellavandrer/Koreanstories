@@ -1578,6 +1578,7 @@ img{border:0;outline:none;text-decoration:none}
   .colw{display:block!important;width:100%!important;padding:22px 0 0!important}
   .colt{display:block!important;width:auto!important;padding:14px 22px 20px!important}
   .col{display:block!important;width:100%!important;padding:0 0 10px!important}
+  .fullm{width:100%!important;max-width:100%!important}
 }
 @media (prefers-color-scheme:dark){
   .bg{background:#0B121C!important}
@@ -2650,6 +2651,8 @@ function aventEmail({ jours, prenom = '', stopUrl = null, unsubUrl = null, rattr
   const inner = (rattrapage ? intro + manquees + `<tr><td style="padding:30px 0 0"></td></tr>` : '') +
     aventCaseHtml(auj, true) +
     eLinkLine(`<a href="${AVENT.url}" class="gold" style="color:${EC.goldText};font-weight:700;text-decoration:none">Voir tout le calendrier</a>`, 22) +
+    (promoActive(jourParis()) ? promoDecembreBlock() : '') +
+    aventSuiteBlock(auj.j) +
     (newsletter ? '' : `<tr><td class="px t2" align="center" style="padding:10px 40px 0;font-size:12.5px;line-height:1.6;color:${EC.faint}">Tu reçois cet e-mail parce que tu t'es inscrit·e au calendrier de l'Avent. <a href="${stopUrl}" class="t2" style="color:${EC.faint};text-decoration:underline">Ne plus le recevoir</a>.</td></tr>`);
   return emailShell({
     title: `Calendrier de l'Avent · jour ${auj.j}`,
@@ -2658,6 +2661,44 @@ function aventEmail({ jours, prenom = '', stopUrl = null, unsubUrl = null, rattr
     unsubUrl: newsletter ? unsubUrl : null,
     reason: newsletter ? 'Tu reçois cet e-mail parce que tu es inscrit·e à la newsletter Korean Stories. En décembre, elle laisse la place au calendrier de l\'Avent, puis reprend le 26.' : ''
   });
+}
+
+/* Sous la case du jour (demande de Stella, 3 décembre) : une histoire
+   illustrée et deux articles du blog, qui tournent avec le numéro du jour.
+   Vignette à gauche, texte à droite ; les deux colonnes s'empilent sur mobile. */
+function aventSuiteBlock(j) {
+  const L = NEWSLETTER_HISTOIRES.length;
+  let h = NEWSLETTER_HISTOIRES[j % L];
+  if (h.n === j) h = NEWSLETTER_HISTOIRES[(j + 1) % L]; // pas deux fois la même case de BD
+  const articles = [0, 1].map(i => NEWSLETTER_BLOG[(j * 2 + i) % NEWSLETTER_BLOG.length]);
+  const titre = (k, t) => `<p class="t2" style="margin:0 0 3px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:${EC.faint};font-weight:800">${k}</p><p class="t" style="margin:0 0 12px;font-family:${ESERIF};font-size:20px;font-weight:700;color:${EC.navy};line-height:1.3">${t}</p>`;
+  const art = articles.map(a => `
+            <tr><td style="padding:12px 0;border-top:1px solid ${EC.line}">
+              <a href="https://koreanstories.fr/${a.url}" style="text-decoration:none">
+                <span class="t" style="display:block;font-size:15px;font-weight:700;color:${EC.navy};line-height:1.4">${a.titre}</span>
+                <span class="gold" style="display:block;font-size:12.5px;font-weight:700;color:${EC.goldText};margin-top:5px">Lire l'article →</span>
+              </a>
+            </td></tr>`).join('');
+  return `
+        <tr><td class="px" style="padding:34px 40px 0">
+          ${titre('Les histoires illustrées', 'Lis du vrai coréen, case par case')}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:14px;overflow:hidden">
+            <tr>
+              <td class="col" width="180" valign="top" style="width:180px;padding:0!important;line-height:0"><a href="https://koreanstories.fr/histoire${h.n}.html"><img src="https://koreanstories.fr/img/email/nb/histoire${h.n}.jpg" width="180" alt="${h.titre}" class="fullm" style="display:block;width:100%;max-width:180px;height:auto;border:0"/></a></td>
+              <td class="colt" valign="middle" style="padding:16px 18px">
+                <p class="t" style="margin:0 0 5px;font-size:16px;font-weight:700;color:${EC.navy};line-height:1.35">${h.titre}</p>
+                <p class="t2" style="margin:0 0 12px;font-size:13.5px;color:${EC.muted};line-height:1.55">${h.sous}</p>
+                <p style="margin:0;font-size:13.5px;line-height:1.9"><a href="https://koreanstories.fr/histoire${h.n}.html" class="gold" style="color:${EC.goldText};font-weight:800;text-decoration:none">Lire l'histoire →</a><br/><a href="https://koreanstories.fr/histoires.html" class="t2" style="color:${EC.muted};font-weight:700;text-decoration:none">Toutes les histoires →</a></p>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td class="px" style="padding:30px 40px 0">
+          ${titre('Sur le blog', 'Deux articles pour aller plus loin')}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${art}
+            <tr><td style="padding:12px 0 0;border-top:1px solid ${EC.line}"><a href="https://koreanstories.fr/blog.html" class="t2" style="font-size:13.5px;color:${EC.muted};font-weight:700;text-decoration:none">Tout le blog →</a></td></tr>
+          </table>
+        </td></tr>`;
 }
 
 /* Bloc d'invitation, glissé dans la newsletter du 1er au 23 décembre. */
