@@ -317,6 +317,56 @@ em{font-style:italic;color:var(--or-fonce)}
   letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .compteur .q{font-size:14.5px;color:var(--gris);margin-top:8px;line-height:1.45}
 
+/* ── Ce mois-ci : l'offre Premium de décembre + le livre ─────────
+   La carte promo et la pastille du hero sont cachées (attribut hidden)
+   et n'apparaissent que si le script en bas de page confirme qu'on est
+   encore avant le 31 décembre 2026 (date de Paris). Le livre reste. */
+.offres{padding-top:0}
+.offre h3 [lang=ko]{display:block;font-family:'Noto Sans KR','Inter',sans-serif;
+  font-size:.7em;color:var(--or-fonce);word-break:keep-all;margin-top:6px}
+.offres-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
+  gap:18px;margin-top:46px;text-align:left}
+.offre{border-radius:var(--r);padding:34px 32px;box-shadow:var(--ombre);display:flex;
+  flex-direction:column}
+.offre-promo{background:var(--marine);color:#C9D3E0;--t:#EDF2FA;--t3:#8FA5BE;--gray:#8FA5BE;--gold-text:#D5BA8A;--green-text:#22c55e;--red-text:#F36E6E;--amber-text:#f59e0b;--purple-text:#a78bfa;--teal-text:#22B0A3;--blue-text:#6CA1F8;--pink-text:#F7748A;}
+.offre-promo[hidden]{display:none}
+.offre .etiq{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--or-fonce);margin-bottom:14px}
+.offre-promo .etiq{color:var(--or-clair)}
+.offre h3{font-size:clamp(24px,2.6vw,30px);margin-bottom:10px}
+.offre-promo h3{color:#fff}
+.prix{display:flex;align-items:baseline;gap:12px;margin:6px 0 4px}
+.prix b{font-size:clamp(52px,6vw,68px);font-weight:800;color:#fff;letter-spacing:-.04em;line-height:1}
+.prix s{font-size:22px;color:#8E9CB0}
+.offre .det{font-size:15.5px;line-height:1.55;margin-bottom:18px}
+.offre-promo .det{color:#B4C0D0}
+.offre ul{list-style:none;display:grid;gap:9px;margin-bottom:26px}
+.offre li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px}
+.offre li svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--or-clair)}
+.offre .btn{align-self:flex-start;margin-top:auto}
+.offre-livre{background:var(--blanc);display:grid;grid-template-columns:150px 1fr;gap:26px;
+  align-items:start}
+.offre-livre img{width:150px;border-radius:8px;box-shadow:var(--ombre-h)}
+.offre-livre .det{color:var(--gris)}
+.formats{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.formats a{display:flex;flex-direction:column;padding:10px 16px;border-radius:var(--r-xs);
+  border:1.5px solid var(--bord);background:var(--fond);min-width:96px}
+.formats a:hover{border-color:var(--or)}
+.formats b{font-size:14.5px;color:var(--titre)}
+.formats span{font-size:14px;color:var(--gris)}
+.offre-livre .petit{font-size:13px;color:var(--gris)}
+@media(max-width:560px){
+  .offre{padding:28px 22px}
+  .offre-livre{grid-template-columns:1fr}
+  .offre-livre img{width:140px}
+  .offre .btn{width:100%}
+}
+.hero-promo{display:inline-flex;align-items:center;gap:8px;margin:20px auto 0;
+  padding:9px 16px;border-radius:999px;background:var(--or-doux);color:var(--or-fonce);
+  font-size:14.5px;font-weight:700}
+.hero-promo[hidden]{display:none}
+.hero-promo:hover{background:var(--or);color:#17120A}
+
 /* ── Avis réels (le gros du style vient de ks-reviews-feed.js) ─── */
 .avis{background:var(--fond-2)}
 .krv .krv-avg{font-family:'Inter',system-ui,sans-serif;font-weight:800;letter-spacing:-.04em}
@@ -424,6 +474,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <a class="btn btn-grand" href="cours.html">Commencer, c'est gratuit</a>
       <a class="btn btn-grand btn-clair" href="histoires.html">Voir les histoires</a>
     </div>
+    <div><a class="hero-promo" id="ksHeroPromo" href="#offres" hidden>Jusqu'au 31 décembre : l'accès à vie à 59 € au lieu de 79 €</a></div>
     <a class="hero-note" id="ksHeroNote" href="#avis"></a>
     <div class="confiance ap">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Gratuit, sans carte bancaire</span>
@@ -563,6 +614,43 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="compteur ap"><p class="n">250+</p><p class="q">étapes, du hangeul au B2</p></div>
       <div class="compteur ap"><p class="n">2&nbsp;767</p><p class="q">phrases à écouter</p></div>
       <div class="compteur ap"><p class="n">0 €</p><p class="q">pour tout le parcours</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section offres centre" id="offres">
+  <div class="enveloppe">
+    <span class="pastille"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.8-.7z"/></svg>Ce mois-ci</span>
+    <h2>Pour aller plus loin,<br><em>ou pour offrir.</em></h2>
+    <p class="sous">Le parcours reste gratuit. Le Premium et le livre, c'est en plus, et c'est ce qui fait vivre le site.</p>
+    <div class="offres-grille">
+      <article class="offre offre-promo ap" id="ksPromoCarte" hidden>
+        <p class="etiq">Jusqu'au 31 décembre</p>
+        <h3>L'accès à vie au Premium</h3>
+        <div class="prix"><b>59 €</b><s>79 €</s></div>
+        <p class="det">Payé une seule fois, pour toujours. En 2027, l'accès à vie disparaît.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Vies illimitées</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Les Livrets A1 et A2 en entier</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Les 30 fiches PDF à imprimer</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Le certificat de progression</li>
+        </ul>
+        <a class="btn btn-grand" href="premium.html#offre-vie">Voir l'offre à 59 €</a>
+      </article>
+      <article class="offre offre-livre ap">
+        <a href="boutique.html#amazon"><img src="img/coreen-au-quotidien.webp" width="562" height="900" loading="lazy" decoding="async" alt="Couverture du livre « Le coréen au quotidien, 일상 속 한국어 »"></a>
+        <div>
+          <p class="etiq">Le livre, sur Amazon</p>
+          <h3>Le coréen au quotidien <span lang="ko">일상 속 한국어</span></h3>
+          <p class="det">140 histoires courtes et bilingues, du niveau débutant au niveau avancé. Une idée de cadeau pour Noël.</p>
+          <div class="formats">
+            <a href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener"><b>Kindle</b><span>6,99 €</span></a>
+            <a href="https://www.amazon.fr/dp/B0HTKHY88N" target="_blank" rel="noopener"><b>Broché</b><span>14,90 €</span></a>
+            <a href="https://www.amazon.fr/dp/B0HTKTNMKN" target="_blank" rel="noopener"><b>Relié</b><span>24,90 €</span></a>
+          </div>
+          <p class="petit">Vendu et livré par Amazon. Prix relevés sur Amazon.fr le 3 décembre 2026.</p>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -757,6 +845,20 @@ document.documentElement.classList.add('js');
 })();
 
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+<script>
+/* Offre de décembre 2026 : même règle que premium.html. Visible jusqu'au
+   31/12 inclus (date de Paris), puis la carte et la pastille restent
+   cachées d'elles-mêmes. Le bloc du livre, lui, ne dépend pas de la date. */
+(function(){
+  var FIN = '2026-12-31', jour;
+  try { jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); }
+  catch (e) { jour = new Date().toISOString().slice(0, 10); }
+  if (jour > FIN) return;
+  ['ksPromoCarte', 'ksHeroPromo'].forEach(function(id){
+    var el = document.getElementById(id); if (el) el.hidden = false;
+  });
+})();
 </script>
 <script src="ks-reviews-feed.js" defer></script>
 </body>
