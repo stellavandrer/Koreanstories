@@ -274,7 +274,20 @@
     } catch (e) {}
   }
 
-  window.KSLives = { get: get, lose: lose, gain: gain, canPlay: canPlay, render: render, isPremium: isPremium, nextRegenMs: nextRegenMs, estUneLecon: estUneLecon, recompense: recompense };
+  /* Cadeau (calendrier de l'Avent) : contrairement à gain(), ces vies
+     passent AU-DESSUS du plafond. regen() ne touche pas à un compteur au-dessus
+     de MAX, et lose() le fait redescendre normalement. */
+  function bonus(n) {
+    if (isPremium()) return MAX;
+    var apres = get() + (n || 0);
+    try { localStorage.setItem(CKEY, String(apres)); if (apres >= MAX) localStorage.removeItem(TKEY); } catch (e) {}
+    render();
+    var bloque = document.getElementById('ks-lives-blocked');
+    if (bloque) bloque.remove();
+    return apres;
+  }
+
+  window.KSLives = { get: get, lose: lose, gain: gain, bonus: bonus, canPlay: canPlay, render: render, isPremium: isPremium, nextRegenMs: nextRegenMs, estUneLecon: estUneLecon, recompense: recompense };
 
   function init() {
     ensureStyle();

@@ -182,6 +182,23 @@ export default {
 
     // Offre de décembre : test à soi-même, puis envoi unique à tous les inscrits.
     // /promo/send exige &confirm=OUI et ne part qu'une fois (verrou KV).
+    // Calendrier de l'Avent 2026.
+    if ((request.method === 'GET' && url.pathname === '/avent') || (request.method === 'POST' && url.pathname === '/avent/inscription')) {
+      return handleAvent(request, env, url);
+    }
+    if ((request.method === 'GET' || request.method === 'POST') && url.pathname === '/avent/stop') { return handleAventStop(url, env); }
+    if (request.method === 'GET' && url.pathname === '/avent/test-send') {
+      const token = url.searchParams.get('token');
+      if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
+      const n = Math.max(1, Math.min(24, parseInt(url.searchParams.get('jour') || '1', 10) || 1));
+      const tous = AVENT_JOURS.filter(x => x.j <= n).map(x => Object.assign({}, x, { cadeau: aventCadeauPublic(x.cadeau), image: `https://koreanstories.fr/img/email/nb/histoire${x.j}.jpg` }));
+      const rattrapage = url.searchParams.get('rattrapage') === '1';
+      const jours = rattrapage ? tous : tous.slice(-1);
+      const to = testRecipient(env);
+      await sendEmail(to, aventSujet(jours, rattrapage), aventEmail({ jours, prenom: 'Léa', stopUrl: 'https://koreanstories.fr/calendrier.html', rattrapage }), env);
+      return json({ success: true, message: `Calendrier (jour ${n}${rattrapage ? ', rattrapage' : ''}) envoyé en test à ${to}.` });
+    }
+
     if (request.method === 'GET' && (url.pathname === '/promo/test-send' || url.pathname === '/promo/send')) {
       const token = url.searchParams.get('token');
       if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
@@ -257,7 +274,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-03.2 (promo decembre 59 EUR)\n' +
+      'Korean Stories Premium API, v2026-12-03.3 (calendrier de l Avent)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -281,6 +298,9 @@ export default {
        arrêtait tous les envois, en silence. Le jour d'envoi se règle donc
        uniquement dans Cloudflare → Triggers, et des déclencheurs oubliés ne
        peuvent plus produire qu'un décalage de jour, jamais un doublon. */
+    /* Le calendrier de l'Avent a son propre déclencheur quotidien : il ne
+       doit surtout pas lancer la newsletter (elle partirait un jour de trop). */
+    if (controller.cron === AVENT.cron) { ctx.waitUntil(sendAventDuJour(env)); return; }
     ctx.waitUntil(sendNewsletterDuJour(controller.cron, env));
   }
 };
@@ -701,6 +721,10 @@ async function handlePdfDownload(request, env) {
   if (!data && user) {
     const offerte = await cadeauDe(user, env);
     if (offerte && offerte === file) data = { type: 'cadeau', fiches: [offerte] };
+  }
+  /* Fiche offerte par une case ouverte du calendrier de l'Avent. */
+  if (!data && user && user.emailVerified && aventFicheOuverte(file)) {
+    data = { type: 'cadeau', fiches: [file] };
   }
   if (!data) {
     return corsResponse(
@@ -2335,6 +2359,293 @@ function promoDecembreEmail(contact, unsubUrl) {
 }
 const PROMO_SUJET = `Dernière chance : l'accès à vie à ${PROMO_DECEMBRE.prix} € (au lieu de ${PROMO_DECEMBRE.avant} €)`;
 
+// ══════════════════════════════════════════════════════════════════════════
+// CALENDRIER DE L'AVENT 2026 (décision de Stella, 2026-12-03)
+// Un mot et une phrase de coréen par jour, avec un petit cadeau. Sur
+// INSCRIPTION seulement (depuis calendrier.html, compte à adresse vérifiée) :
+// un e-mail par jour à toute la liste ferait fuir et abîmerait la
+// délivrabilité. Les cases s'ouvrent à la date de Paris ; la page reste
+// ouverte jusqu'au 6 janvier pour qui veut rattraper.
+// Lectures : calculées par ks-lecture-fr.js, puis corrigées à la main là où
+// il ne gère pas la règle (aspiration par ㅎ, palatalisation, tension).
+// ══════════════════════════════════════════════════════════════════════════
+const AVENT = {
+  debut: '2026-12-01', fin: '2026-12-24', fermeture: '2027-01-06',
+  url: 'https://koreanstories.fr/calendrier.html',
+  cron: '0 6 * * *',            // 7 h à Paris en hiver
+  // Code Stripe du 24 (premier mois offert) : à créer par Stella dans Stripe.
+  // Tant qu'il est vide, la case du 24 offre des vies à la place.
+  code24: ''
+};
+
+const AVENT_JOURS = [
+  { j: 1,  kr: '눈', lec: 'noun', fr: 'la neige', ph: '눈이 와요.', phLec: 'nou-ni wa-yo', phFr: 'Il neige.',
+    astuce: '눈 veut aussi dire « l\'œil ». Seul le contexte fait la différence : 눈이 와요, c\'est la neige qui vient, 눈이 예뻐요, ce sont de jolis yeux.', cadeau: { type: 'vies', n: 10 } },
+  { j: 2,  kr: '겨울', lec: 'gyo-oul', fr: 'l\'hiver', ph: '겨울이 왔어요.', phLec: 'gyo-ou-ri wa-sso-yo', phFr: 'L\'hiver est arrivé.',
+    astuce: 'Les quatre saisons : 봄 (le printemps), 여름 (l\'été), 가을 (l\'automne), 겨울 (l\'hiver).', cadeau: { type: 'fond' } },
+  { j: 3,  kr: '춥다', lec: 'tchoup-da', fr: 'faire froid, avoir froid', ph: '오늘 너무 추워요.', phLec: 'o-neul no-mou tchou-wo-yo', phFr: 'Il fait trop froid aujourd\'hui.',
+    astuce: '춥다 est un verbe irrégulier en ㅂ : le ㅂ devient 우 devant une voyelle. 춥다 → 추워요, comme 덥다 (faire chaud) → 더워요.', cadeau: { type: 'fiche', file: 'vocab-a2', titre: 'Vocabulaire thématique A2' } },
+  { j: 4,  kr: '선물', lec: 'son-moul', fr: 'le cadeau', ph: '선물 고마워요!', phLec: 'son-moul go-ma-wo-yo', phFr: 'Merci pour le cadeau !',
+    astuce: 'En Corée, on offre souvent un cadeau à deux mains : c\'est une marque de respect.', cadeau: { type: 'vies', n: 10 } },
+  { j: 5,  kr: '캐럴', lec: 'kè-rol', fr: 'le chant de Noël', ph: '캐럴을 들어요.', phLec: 'kè-ro-reul deu-ro-yo', phFr: 'J\'écoute des chants de Noël.',
+    astuce: '들어요 vient de 듣다 (écouter), irrégulier en ㄷ : le ㄷ devient ㄹ devant une voyelle.', cadeau: { type: 'vies', n: 10 } },
+  { j: 6,  kr: '트리', lec: 'teu-ri', fr: 'le sapin de Noël', ph: '트리를 꾸며요.', phLec: 'teu-ri-reul kkou-myo-yo', phFr: 'On décore le sapin.',
+    astuce: '트리 vient de l\'anglais tree. On dit aussi 크리스마스 트리. Le verbe 꾸미다 veut dire décorer.', cadeau: { type: 'fond' } },
+  { j: 7,  kr: '장갑', lec: 'djang-gap', fr: 'les gants', ph: '장갑을 꼈어요.', phLec: 'djang-ga-beul kkyo-sso-yo', phFr: 'J\'ai mis mes gants.',
+    astuce: 'Le coréen change de verbe selon ce qu\'on met : 입다 pour les vêtements, 신다 pour les chaussures, 쓰다 pour un bonnet, 끼다 pour des gants.', cadeau: { type: 'vies', n: 10 } },
+  { j: 8,  kr: '목도리', lec: 'mok-tto-ri', fr: 'l\'écharpe', ph: '목도리를 했어요.', phLec: 'mok-tto-ri-reul hè-sso-yo', phFr: 'J\'ai mis mon écharpe.',
+    astuce: '목, c\'est le cou. Après le ㄱ final, le ㄷ se durcit : on entend « mok-tto-ri ».', cadeau: { type: 'vies', n: 10 } },
+  { j: 9,  kr: '붕어빵', lec: 'boung-o-ppang', fr: 'le gâteau en forme de poisson', ph: '붕어빵 하나 주세요.', phLec: 'boung-o-ppang ha-na djou-sé-yo', phFr: 'Un bungeoppang, s\'il vous plaît.',
+    astuce: '붕어 est un petit poisson d\'eau douce et 빵 veut dire pain. Rassure-toi : dedans, c\'est de la pâte de haricot rouge.', cadeau: { type: 'fiche', file: 'dialogues-a2', titre: 'Dialogues de la vie quotidienne A2' } },
+  { j: 10, kr: '호떡', lec: 'ho-ttok', fr: 'la crêpe sucrée fourrée', ph: '호떡이 정말 맛있어요.', phLec: 'ho-tto-gi djong-mal ma-chi-sso-yo', phFr: 'Le hotteok est vraiment bon.',
+    astuce: 'Le hotteok se vend dans la rue en hiver, fourré de sucre brun, de cannelle et de graines. Attention, le sirop brûle !', cadeau: { type: 'vies', n: 10 } },
+  { j: 11, kr: '따뜻하다', lec: 'tta-tteu-ta-da', fr: 'être chaud, chaleureux', ph: '방이 따뜻해요.', phLec: 'bang-i tta-tteu-tè-yo', phFr: 'La pièce est bien chaude.',
+    astuce: 'Le ㅎ fusionne avec la consonne d\'avant : 따뜻하다 se prononce « tta-tteu-ta-da ». On l\'utilise aussi pour une personne chaleureuse.', cadeau: { type: 'vies', n: 10 } },
+  { j: 12, kr: '카드', lec: 'ka-deu', fr: 'la carte', ph: '크리스마스 카드를 썼어요.', phLec: 'keu-ri-seu-ma-seu ka-deu-reul sso-sso-yo', phFr: 'J\'ai écrit une carte de Noël.',
+    astuce: '썼어요 vient de 쓰다, qui veut dire écrire, mais aussi porter un chapeau ou utiliser. Un mot, trois sens.', cadeau: { type: 'carte' } },
+  { j: 13, kr: '케이크', lec: 'ké-i-keu', fr: 'le gâteau', ph: '케이크를 샀어요.', phLec: 'ké-i-keu-reul sa-sso-yo', phFr: 'J\'ai acheté un gâteau.',
+    astuce: 'À Noël, les Coréens achètent un gâteau en boulangerie, souvent réservé des semaines à l\'avance.', cadeau: { type: 'vies', n: 10 } },
+  { j: 14, kr: '데이트', lec: 'dé-i-teu', fr: 'le rendez-vous amoureux', ph: '크리스마스에 데이트해요.', phLec: 'keu-ri-seu-ma-seu-é dé-i-teu-hè-yo', phFr: 'On sort en amoureux à Noël.',
+    astuce: 'En Corée, Noël est surtout une fête de couple. La fête en famille, c\'est plutôt pour le Nouvel An lunaire.', cadeau: { type: 'fond' } },
+  { j: 15, kr: '불빛', lec: 'boul-bit', fr: 'la lumière', ph: '거리의 불빛이 예뻐요.', phLec: 'go-ri-é boul-ppi-tchi yé-ppo-yo', phFr: 'Les lumières de la rue sont jolies.',
+    astuce: '불 (le feu) + 빛 (la lumière). Devant 이, le ㅊ de 빛 se fait entendre : « boul-ppi-tchi ». La particule 의 se dit souvent « é ».', cadeau: { type: 'vies', n: 10 } },
+  { j: 16, kr: '썰매', lec: 'ssol-mè', fr: 'la luge, le traîneau', ph: '썰매를 타요.', phLec: 'ssol-mè-reul ta-yo', phFr: 'On fait de la luge.',
+    astuce: '타다 veut dire monter dans un véhicule : 버스를 타요, 썰매를 타요. Et aussi faire du ski : 스키를 타요.', cadeau: { type: 'vies', n: 10 } },
+  { j: 17, kr: '눈사람', lec: 'noun-ssa-ram', fr: 'le bonhomme de neige', ph: '눈사람을 만들어요.', phLec: 'noun-ssa-ra-meul man-deu-ro-yo', phFr: 'On fait un bonhomme de neige.',
+    astuce: '눈 (la neige) + 사람 (une personne). Les mots composés coréens se lisent souvent comme une petite devinette.', cadeau: { type: 'fiche', file: 'culture-a2', titre: 'Culture coréenne A2' } },
+  { j: 18, kr: '핫초코', lec: 'hat-tcho-ko', fr: 'le chocolat chaud', ph: '핫초코 한 잔 주세요.', phLec: 'hat-tcho-ko han djan djou-sé-yo', phFr: 'Un chocolat chaud, s\'il vous plaît.',
+    astuce: '잔 sert à compter les tasses et les verres : 한 잔, 두 잔, 세 잔.', cadeau: { type: 'vies', n: 10 } },
+  { j: 19, kr: '연말', lec: 'yon-mal', fr: 'la fin d\'année', ph: '연말 잘 보내세요!', phLec: 'yon-mal djal bo-nè-sé-yo', phFr: 'Passe une bonne fin d\'année !',
+    astuce: '잘 보내세요 veut dire « passe-le bien ». Ça marche avec tout : 주말 잘 보내세요, bon week-end.', cadeau: { type: 'fiche', file: 'expressions-a1', titre: '50 expressions essentielles A1' } },
+  { j: 20, kr: '송년회', lec: 'song-nyon-hwé', fr: 'la fête de fin d\'année', ph: '오늘 송년회가 있어요.', phLec: 'o-neul song-nyon-hwé-ga i-sso-yo', phFr: 'Aujourd\'hui, il y a la fête de fin d\'année.',
+    astuce: 'En décembre, les Coréens enchaînent les 송년회 entre collègues ou entre amis, pour dire au revoir à l\'année.', cadeau: { type: 'vies', n: 10 } },
+  { j: 21, kr: '가족', lec: 'ga-djok', fr: 'la famille', ph: '가족이랑 같이 있어요.', phLec: 'ga-djo-gi-rang ga-tchi i-sso-yo', phFr: 'Je suis avec ma famille.',
+    astuce: '같이 se prononce « ga-tchi » : devant 이, le ㅌ devient ㅊ.', cadeau: { type: 'fond' } },
+  { j: 22, kr: '소원', lec: 'so-won', fr: 'le vœu', ph: '소원을 빌어요.', phLec: 'so-wo-neul bi-ro-yo', phFr: 'Je fais un vœu.',
+    astuce: '빌다 veut dire souhaiter, prier pour. On dit 소원을 빌다 en soufflant des bougies ou devant la première lune de l\'année.', cadeau: { type: 'vies', n: 15 } },
+  { j: 23, kr: '행복', lec: 'hèng-bok', fr: 'le bonheur', ph: '행복하세요!', phLec: 'hèng-bo-ka-sé-yo', phFr: 'Sois heureux, sois heureuse !',
+    astuce: '하세요 est la forme polie qui sert à souhaiter. Le ㅎ fusionne avec le ㄱ d\'avant : « hèng-bo-ka-sé-yo ».', cadeau: { type: 'fiche', file: 'politesse-b1', titre: 'Politesse et niveaux de langage B1' } },
+  { j: 24, kr: '크리스마스', lec: 'keu-ri-seu-ma-seu', fr: 'Noël', ph: '메리 크리스마스!', phLec: 'mé-ri keu-ri-seu-ma-seu', phFr: 'Joyeux Noël !',
+    astuce: 'On dit aussi 즐거운 크리스마스 보내세요 : passe un joyeux Noël. Le 25 décembre est un jour férié en Corée.', cadeau: { type: 'code', n: 25 } }
+];
+
+/* Date de Paris (AAAA-MM-JJ). */
+function jourParis(d) {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d || new Date()); }
+  catch (e) { return (d || new Date()).toISOString().slice(0, 10); }
+}
+/* Numéro de la dernière case ouverte (0 avant le 1er décembre, 24 après le 24,
+   -1 une fois le calendrier fermé). */
+function aventJourOuvert(jour) {
+  const d = jour || jourParis();
+  if (d < AVENT.debut) return 0;
+  if (d > AVENT.fermeture) return -1;
+  if (d > AVENT.fin) return 24;
+  return parseInt(d.slice(8, 10), 10);
+}
+function aventCadeauPublic(c) {
+  if (c.type === 'code') return AVENT.code24 ? { type: 'code', code: AVENT.code24, n: c.n } : { type: 'vies', n: c.n };
+  return c;
+}
+function aventJoursOuverts(jour) {
+  const n = aventJourOuvert(jour);
+  if (n <= 0) return [];
+  return AVENT_JOURS.filter(x => x.j <= n).map(x => Object.assign({}, x, { cadeau: aventCadeauPublic(x.cadeau), image: `https://koreanstories.fr/img/email/nb/histoire${x.j}.jpg` }));
+}
+/* Fiche offerte par une case déjà ouverte : seule porte d'entrée du
+   calendrier vers les PDF, vérifiée dans handlePdfDownload. */
+function aventFicheOuverte(file) {
+  return aventJoursOuverts().some(x => x.cadeau.type === 'fiche' && x.cadeau.file === file);
+}
+
+async function aventSignature(uid, env) {
+  const secret = env.NEWSLETTER_TEST_TOKEN || env.STRIPE_WEBHOOK_SECRET || 'ks';
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('avent:' + secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(uid));
+  return [...new Uint8Array(s)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function aventStopUrl(uid, env) {
+  return `https://ks-premium.delicate-voice-1d19.workers.dev/avent/stop?u=${encodeURIComponent(uid)}&s=${await aventSignature(uid, env)}`;
+}
+
+// GET /avent : les cases ouvertes (+ l'état d'inscription si connecté).
+// POST /avent/inscription {action:'on'|'off'} : compte connecté, adresse vérifiée.
+async function handleAvent(request, env, url) {
+  const token = request.headers.get('X-Firebase-Token') || '';
+  const user = token ? await verifyFirebaseToken(token) : null;
+  if (request.method === 'GET') {
+    let inscrit = false;
+    if (user && user.uid) inscrit = !!(await env.KS_LICENSES.get('avent:inscrit:' + user.uid));
+    return json({ success: true, aujourdhui: jourParis(), ouvert: aventJourOuvert(), jours: aventJoursOuverts(), inscrit, connecte: !!user });
+  }
+  if (!user) return json({ success: false, message: 'Connecte-toi pour t\'inscrire.' }, 401);
+  if (!user.emailVerified || !user.email) return json({ success: false, message: 'Confirme d\'abord ton adresse e-mail : on t\'a envoyé un lien à l\'inscription.' }, 403);
+  if (await rateLimited(request, env, 'avent', 8, 3600)) return json({ success: false, message: 'Trop de tentatives, réessaie plus tard.' }, 429);
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  const cle = 'avent:inscrit:' + user.uid;
+  if (body.action === 'off') {
+    await env.KS_LICENSES.delete(cle);
+    return json({ success: true, inscrit: false });
+  }
+  if (aventJourOuvert() < 0 || jourParis() > AVENT.fin) return json({ success: false, message: 'Le calendrier est terminé pour cette année.' }, 400);
+  const deja = await env.KS_LICENSES.get(cle);
+  const prenom = String(body.prenom || user.name || '').trim().split(/\s+/)[0].slice(0, 30).replace(/[<>&"]/g, '');
+  await env.KS_LICENSES.put(cle, JSON.stringify({ email: user.email, prenom, depuis: jourParis() }));
+  if (!deja) {
+    // Premier e-mail : les cases déjà ouvertes, pour rattraper.
+    try {
+      const jours = aventJoursOuverts();
+      if (jours.length) await sendEmail(user.email, aventSujet(jours, true), aventEmail({ jours, prenom, stopUrl: await aventStopUrl(user.uid, env), rattrapage: true }), env);
+    } catch (e) { console.log('[KS] avent bienvenue', e && e.message); }
+  }
+  return json({ success: true, inscrit: true });
+}
+
+async function handleAventStop(url, env) {
+  const uid = url.searchParams.get('u') || '';
+  const s = url.searchParams.get('s') || '';
+  const page = (titre, texte) => new Response(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="margin:0;background:#F5F0E6;font-family:-apple-system,Segoe UI,sans-serif;color:#1A2433;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center"><div style="max-width:420px"><p style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin:0 0 10px">${titre}</p><p style="font-size:16px;line-height:1.6;color:#4E5968;margin:0 0 20px">${texte}</p><a href="https://koreanstories.fr/calendrier.html" style="color:#7E6130;font-weight:700">Revenir au calendrier</a></div></body></html>`, { status: 200, headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
+  if (!uid || s !== await aventSignature(uid, env)) return page('Lien invalide', 'Ce lien de désinscription ne fonctionne pas. Tu peux te désinscrire depuis la page du calendrier.');
+  await env.KS_LICENSES.delete('avent:inscrit:' + uid);
+  return page('C\'est noté', 'Tu ne recevras plus le calendrier de l\'Avent par e-mail. Les cases restent ouvertes sur le site.');
+}
+
+/* Envoi quotidien (cron AVENT.cron). Verrou par jour : un second
+   déclenchement le même jour ne renvoie rien. */
+async function sendAventDuJour(env) {
+  const d = jourParis();
+  if (d < AVENT.debut || d > AVENT.fin) return;
+  const verrou = 'avent:envoye:' + d;
+  if (await env.KS_LICENSES.get(verrou)) return;
+  await env.KS_LICENSES.put(verrou, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 40 });
+  const jours = aventJoursOuverts(d);
+  const aujourdhui = jours[jours.length - 1];
+  let cursor = undefined, ok = 0, ko = 0;
+  do {
+    const page = await env.KS_LICENSES.list({ prefix: 'avent:inscrit:', cursor });
+    for (const k of page.keys) {
+      const uid = k.name.slice('avent:inscrit:'.length);
+      let c = null;
+      try { c = JSON.parse(await env.KS_LICENSES.get(k.name)); } catch (e) {}
+      if (!c || !c.email || c.depuis === d) continue; // inscrit aujourd'hui : il a déjà reçu le rattrapage
+      const stopUrl = await aventStopUrl(uid, env);
+      try {
+        await sendEmail(c.email, aventSujet([aujourdhui], false), aventEmail({ jours: [aujourdhui], prenom: c.prenom, stopUrl }), env, {
+          'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+        });
+        ok++;
+      } catch (e) { ko++; }
+      await new Promise(r => setTimeout(r, 150));
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  console.log('[KS] avent', d, ok, 'envoyés', ko, 'échecs');
+}
+
+function aventSujet(jours, rattrapage) {
+  const x = jours[jours.length - 1];
+  if (rattrapage && jours.length > 1) return `Ton calendrier de l'Avent : ${jours.length} cases t'attendent`;
+  return `Jour ${x.j} · ${x.kr}, ${x.fr}`;
+}
+
+function aventCadeauTexte(c) {
+  if (c.type === 'vies') return { titre: `${c.n} vies en cadeau`, texte: 'Elles s\'ajoutent à ton compteur, même s\'il est déjà plein.', cta: 'Récupérer mes vies' };
+  if (c.type === 'fiche') return { titre: `La fiche « ${c.titre} »`, texte: 'Une fiche PDF du Premium, offerte : à télécharger et à imprimer.', cta: 'Télécharger la fiche' };
+  if (c.type === 'fond') return { titre: 'Un fond d\'écran', texte: 'Le mot du jour en grand, pour ton téléphone.', cta: 'Créer mon fond d\'écran' };
+  if (c.type === 'carte') return { titre: 'Ta carte de vœux en coréen', texte: 'Avec le prénom de ton choix écrit en hangeul, à envoyer ou à imprimer.', cta: 'Créer ma carte' };
+  if (c.type === 'code') return { titre: 'Le cadeau de Noël', texte: `Un code pour ton premier mois de Premium : ${escHtml(c.code)}`, cta: 'Ouvrir mon cadeau' };
+  return { titre: 'Un cadeau', texte: '', cta: 'Ouvrir la case' };
+}
+
+function aventCaseHtml(x, grand) {
+  const c = aventCadeauTexte(x.cadeau);
+  const lien = `${AVENT.url}#jour-${x.j}`;
+  if (!grand) {
+    return `
+        <tr><td class="px" style="padding:12px 40px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:14px">
+            <tr>
+              <td width="58" align="center" valign="middle" style="width:58px;padding:14px 0 14px 14px"><p class="gold" style="margin:0;font-family:${ESERIF};font-size:26px;font-weight:700;color:${EC.goldText}">${x.j}</p></td>
+              <td valign="middle" style="padding:14px 16px">
+                <p class="t" style="margin:0 0 2px;font-size:15px;color:${EC.text}"><span lang="ko" style="font-weight:700;font-size:17px">${x.kr}</span> &nbsp;<span class="t2" style="color:${EC.faint}">${x.lec}</span> &nbsp;·&nbsp; ${x.fr}</p>
+                <p class="t2" style="margin:0;font-size:13px;color:${EC.muted}">${c.titre} &nbsp;<a href="${lien}" class="gold" style="color:${EC.goldText};font-weight:700;text-decoration:none">Ouvrir →</a></p>
+              </td>
+            </tr>
+          </table>
+        </td></tr>`;
+  }
+  return `
+        <tr><td style="padding:0;line-height:0"><img src="${x.image}" width="600" alt="Une case de la BD Korean Stories, en noir et blanc" style="display:block;width:100%;max-width:600px;height:auto;border:0"/></td></tr>
+        <tr><td align="center" style="background:#0F1B2D;padding:30px 28px 34px;text-align:center">
+          <p style="margin:0 0 14px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#C9A96E;font-weight:800">Jour ${x.j} sur 24</p>
+          <p lang="ko" class="big" style="margin:0;font-family:${ESERIF};font-size:84px;line-height:1.05;font-weight:700;color:#FFFFFF;white-space:nowrap">${x.kr}</p>
+          <p style="margin:12px 0 0;font-size:16px;letter-spacing:.06em;color:#E3CD9F">${x.lec}</p>
+          <p style="margin:6px 0 0;font-size:15px;color:#C9D2DE">${x.fr}</p>
+        </td></tr>
+        <tr><td class="px" style="padding:30px 40px 0">
+          <p class="t2" style="margin:0 0 10px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.faint}">La phrase du jour</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:3px solid ${EC.goldL}"><tr><td style="padding:2px 0 2px 18px">
+            <p lang="ko" class="t" style="margin:0 0 6px;font-family:${ESERIF};font-size:26px;line-height:1.3;font-weight:700;color:${EC.navy}">${x.ph}</p>
+            <p class="gold" style="margin:0 0 4px;font-size:14px;letter-spacing:.04em;color:${EC.goldText}">${x.phLec}</p>
+            <p class="t2" style="margin:0;font-size:15px;color:${EC.muted}">${x.phFr}</p>
+          </td></tr></table>
+          <p class="t2" style="margin:14px 0 0;font-size:13.5px;line-height:1.6;color:${EC.muted}">Écoute-la sur la page du calendrier, puis répète-la à voix haute.</p>
+        </td></tr>
+        <tr><td class="px" style="padding:24px 40px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:14px"><tr><td style="padding:16px 18px">
+            <p class="gold" style="margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${EC.goldText}">L'astuce</p>
+            <p class="t" style="margin:0;font-size:14.5px;line-height:1.65;color:${EC.text}">${x.astuce}</p>
+          </td></tr></table>
+        </td></tr>
+        <tr><td class="px" style="padding:24px 40px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F1B2D;border:2px solid #C9A96E;border-radius:16px"><tr><td align="center" style="padding:22px 22px 24px;text-align:center">
+            <p style="margin:0 0 6px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#C9A96E;font-weight:800">Le cadeau du jour</p>
+            <p style="margin:0 0 6px;font-family:${ESERIF};font-size:22px;font-weight:700;color:#FFFFFF;line-height:1.3">${c.titre}</p>
+            <p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#C9D2DE">${c.texte}</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:0 auto"><tr><td align="center" style="background:#C9A96E;border-radius:999px">
+              <a href="${lien}" style="display:inline-block;padding:14px 30px;font-family:${EFONT};font-size:15px;font-weight:800;color:#0F1B2D;text-decoration:none">${c.cta} →</a>
+            </td></tr></table>
+          </td></tr></table>
+        </td></tr>`;
+}
+
+function aventEmail({ jours, prenom = '', stopUrl, rattrapage = false }) {
+  const auj = jours[jours.length - 1];
+  const avant = jours.slice(0, -1);
+  const p = prenom ? escHtml(prenom) : '';
+  const intro = rattrapage
+    ? `<tr><td class="px" style="padding:30px 40px 0"><p class="t" style="margin:0 0 10px;font-family:${ESERIF};font-size:22px;line-height:1.35;font-weight:700;color:${EC.navy}">${p ? p + ', bienvenue' : 'Bienvenue'} dans le calendrier de l'Avent !</p><p class="t2" style="margin:0;font-size:15px;line-height:1.7;color:${EC.muted}">Chaque matin jusqu'au 24 décembre, un mot et une phrase de coréen, et un petit cadeau.${avant.length ? ` Tu arrives au jour ${auj.j} : voici d'abord les cases que tu as manquées.` : ''}</p></td></tr>`
+    : '';
+  const manquees = avant.length ? avant.map(x => aventCaseHtml(x, false)).join('') : '';
+  const inner = (rattrapage ? intro + manquees + `<tr><td style="padding:30px 0 0"></td></tr>` : '') +
+    aventCaseHtml(auj, true) +
+    eLinkLine(`<a href="${AVENT.url}" class="gold" style="color:${EC.goldText};font-weight:700;text-decoration:none">Voir tout le calendrier</a>`, 22) +
+    `<tr><td class="px t2" align="center" style="padding:10px 40px 0;font-size:12.5px;line-height:1.6;color:${EC.faint}">Tu reçois cet e-mail parce que tu t'es inscrit·e au calendrier de l'Avent. <a href="${stopUrl}" class="t2" style="color:${EC.faint};text-decoration:underline">Ne plus le recevoir</a>.</td></tr>`;
+  return emailShell({
+    title: `Calendrier de l'Avent · jour ${auj.j}`,
+    preheader: `${auj.kr} (${auj.lec}) : ${auj.fr}. Et un cadeau : ${aventCadeauTexte(auj.cadeau).titre.toLowerCase()}.`,
+    label: `Calendrier de l'Avent · ${auj.j}/24`, inner
+  });
+}
+
+/* Bloc d'invitation, glissé dans la newsletter du 1er au 23 décembre. */
+function aventInviteBlock() {
+  return `
+        <tr><td class="px" style="padding:28px 32px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F1B2D;border-radius:16px">
+            <tr><td align="center" style="padding:24px 24px 26px;text-align:center">
+              <p style="margin:0 0 8px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#C9A96E;font-weight:800">Calendrier de l'Avent</p>
+              <p style="margin:0 0 8px;font-family:${ESERIF};font-size:23px;font-weight:700;color:#FFFFFF;line-height:1.3">Un mot de coréen par jour, et un cadeau</p>
+              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">Jusqu'au 24 décembre : un mot, une phrase à écouter, une astuce, et chaque jour une surprise (vies, fiches PDF, fond d'écran, carte de vœux).</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr><td style="background:#C9A96E;border-radius:999px">
+                <a href="${AVENT.url}" style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:800;color:#0F1B2D;text-decoration:none">Ouvrir le calendrier →</a>
+              </td></tr></table>
+            </td></tr>
+          </table>
+        </td></tr>`;
+}
+
 // ── Gabarit des numéros de newsletter ─────────────────────────────────────────
 // Distinct des e-mails transactionnels à dessein : une clé de licence ou une
 // résiliation ne doit surtout pas embarquer des mots croisés et une promo.
@@ -2399,7 +2710,7 @@ function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null
         ${minuteLangueBlock(idx, noteHtml)}
         ${blogTrioBlock(idx)}
         ${motsCroisesBlock(nEnvoi)}
-        ${/* Un seul bloc de promotion par envoi, en alternance ; en décembre 2026, l'offre à vie (et le livre Amazon un numéro sur deux). */ promoActive(jour) ? promoDecembreBlock() + (nEnvoi % 2 ? amazonBlock() : '') : (idx % 2 === 0 ? rejoindreBlock() : livretBlock())}`;
+        ${/* Un seul bloc de promotion par envoi, en alternance ; en décembre 2026, l'offre à vie (et le livre Amazon un numéro sur deux). */ promoActive(jour) ? ((jour || jourParis()) <= '2026-12-23' ? aventInviteBlock() : '') + promoDecembreBlock() + (nEnvoi % 2 ? amazonBlock() : '') : (idx % 2 === 0 ? rejoindreBlock() : livretBlock())}`;
 
   const label = `${meta.label}${dateLabel ? ' · ' + dateLabel : ''}`;
   return emailShell({ title, preheader, label, inner, unsubUrl });

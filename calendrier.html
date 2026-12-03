@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<script>try{if(localStorage.getItem('ks_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script src="gate.js"></script>
+<script src="ks-account-gate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendrier de l'Avent · Korean Stories</title>
+<meta name="description" content="Jusqu'au 24 décembre, un mot et une phrase de coréen par jour, à écouter, avec une astuce et un petit cadeau.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://koreanstories.fr/calendrier.html">
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="fonts/ks-fonts.css">
+<link rel="stylesheet" href="fonts/ks-fonts-kr.css">
+<style>
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:'Inter','Segoe UI',system-ui,sans-serif}
+  .av-wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+  .av-back{display:inline-flex;align-items:center;gap:6px;color:var(--t3);font-size:.88rem;text-decoration:none;padding:22px 4px 0 64px}
+
+  /* ── En-tête ── */
+  .av-hero{margin:14px 0 22px;background:#0F1B2D;color:#fff;border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr}
+  .av-hero-txt{padding:34px 30px 32px}
+  .av-kick{word-break:keep-all;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#D5BA8A;font-weight:800;margin:0 0 12px}
+  .av-hero h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,2.8rem);line-height:1.08;margin:0 0 12px;color:#fff}
+  .av-hero p{margin:0;color:#C9D2DE;line-height:1.65;font-size:1rem}
+  .av-hero-img{background:#000 center/cover no-repeat;min-height:220px}
+  .av-sub{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .av-btn{appearance:none;border:0;cursor:pointer;font:800 .95rem/1 'Inter',system-ui,sans-serif;border-radius:999px;padding:14px 22px;background:#C9A96E;color:#0F1B2D;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .av-btn.ghost{background:transparent;color:#E3CD9F;border:1.5px solid rgba(201,169,110,.5)}
+  .av-btn[disabled]{opacity:.6;cursor:default}
+  .av-subnote{font-size:.85rem;color:#AFBccd;color:#B4C0CF;width:100%;margin-top:2px}
+
+  /* ── Grille des 24 cases ── */
+  .av-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .av-door{position:relative;aspect-ratio:1/1.08;border-radius:16px;border:1px solid var(--bd);background:var(--surf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font:inherit;color:inherit;padding:8px;transition:transform .15s,box-shadow .15s}
+  .av-door:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .av-door .n{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:1.7rem;line-height:1;color:var(--gold-text)}
+  .av-door .w{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:1rem;color:var(--tx)}
+  .av-door.locked{cursor:default;background:var(--s2);border-style:dashed}
+  .av-door.locked:hover{transform:none;box-shadow:none}
+  .av-door.locked .n{color:var(--t3);opacity:.7}
+  .av-door.locked .w{font-size:.72rem;font-weight:600;color:var(--t3);font-family:inherit}
+  .av-door.today{background:#0F1B2D;border:2px solid #C9A96E}
+  .av-door.today .n{color:#E3CD9F}.av-door.today .w{color:#fff}
+  .av-door .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#C9A96E}
+  .av-door.seen .dot{display:none}
+  .av-legend{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 12px;gap:12px;flex-wrap:wrap}
+  .av-legend h2{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;margin:0}
+  .av-legend span{font-size:.88rem;color:var(--t3)}
+  .av-msg{padding:16px 18px;border-radius:14px;background:var(--s2);border:1px solid var(--bd);color:var(--t2);font-size:.95rem;line-height:1.6;margin:0 0 16px}
+
+  /* ── Case ouverte ── */
+  .av-dlg{border:0;padding:0;border-radius:22px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;background:var(--surf);color:var(--tx);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+  .av-dlg::backdrop{background:rgba(8,14,24,.65)}
+  .av-dlg-in{display:flex;flex-direction:column}
+  .av-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(15,27,45,.75);color:#fff;font-size:20px;cursor:pointer;z-index:2}
+  .av-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#222}
+  .av-word{background:#0F1B2D;color:#fff;text-align:center;padding:24px 20px 26px}
+  .av-word .k{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#C9A96E;font-weight:800}
+  .av-word .kr{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:clamp(3rem,12vw,4.4rem);line-height:1.1;margin:8px 0 4px}
+  .av-word .lec{color:#E3CD9F;letter-spacing:.05em}
+  .av-word .fr{color:#C9D2DE;font-size:.95rem;margin-top:2px}
+  .av-play{appearance:none;border:1.5px solid rgba(201,169,110,.55);background:transparent;color:#E3CD9F;border-radius:999px;padding:8px 14px;font:700 .85rem/1 'Inter',system-ui,sans-serif;cursor:pointer;margin-top:12px;display:inline-flex;gap:6px;align-items:center}
+  .av-body{padding:22px 22px 24px;display:flex;flex-direction:column;gap:16px}
+  .av-lab{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--t3);margin:0 0 8px}
+  .av-ph{border-left:3px solid #C9A96E;padding:2px 0 2px 14px}
+  .av-ph .kr{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:1.45rem;line-height:1.35}
+  .av-ph .lec{color:var(--gold-text);font-size:.92rem;margin-top:2px}
+  .av-ph .fr{color:var(--t2);margin-top:2px}
+  .av-ph .av-play{color:var(--gold-text);border-color:var(--goldbd)}
+  .av-tip{background:var(--goldbg);border:1px solid var(--goldbd);border-radius:14px;padding:14px 16px;line-height:1.65;font-size:.95rem}
+  .av-gift{background:#0F1B2D;color:#fff;border:2px solid #C9A96E;border-radius:16px;padding:18px;text-align:center}
+  .av-gift .t{font-family:'Playfair Display',Georgia,serif;font-size:1.25rem;font-weight:700;margin:4px 0 6px}
+  .av-gift p{color:#C9D2DE;margin:0 0 14px;font-size:.92rem;line-height:1.55}
+  .av-gift .ok{color:#E3CD9F;font-weight:700;margin:12px 0 0;min-height:1.2em}
+  .av-gift input{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid rgba(201,169,110,.5);background:rgba(255,255,255,.06);color:#fff;padding:12px 14px;font:600 1rem 'Inter',system-ui,sans-serif;margin:0 0 12px;text-align:center}
+  .av-gift canvas{width:100%;height:auto;border-radius:10px;margin:0 0 12px;display:block}
+  .av-gift canvas[height="960"]{max-width:220px;margin:0 auto 14px}
+  .av-code{font-family:'SFMono-Regular',Menlo,monospace;font-size:1.3rem;letter-spacing:.12em;background:rgba(255,255,255,.08);border:1.5px dashed #C9A96E;border-radius:12px;padding:12px;margin:0 0 12px;user-select:all}
+
+  @media (max-width:720px){
+    .av-hero{grid-template-columns:1fr}
+    .av-hero-img{min-height:180px;order:-1}
+    .av-hero-txt{padding:26px 22px 26px}
+    .av-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+    .av-door .n{font-size:1.45rem}
+    .av-door .w{font-size:.9rem}
+  }
+</style>
+</head>
+<body>
+<div class="av-wrap">
+  <a class="av-back" href="app.html">← Retour</a>
+
+  <section class="av-hero">
+    <div class="av-hero-txt">
+      <p class="av-kick">Calendrier de l'Avent · <span lang="ko">대림절 달력</span></p>
+      <h1>Un mot de coréen par jour, jusqu'à Noël</h1>
+      <p>Chaque case s'ouvre le matin : un mot, une phrase à écouter, une astuce, et un petit cadeau (des vies, des fiches PDF, un fond d'écran, une carte de vœux).</p>
+      <div class="av-sub" id="avSub">
+        <button class="av-btn" id="avSubBtn" type="button" disabled>Chargement…</button>
+        <span class="av-subnote" id="avSubNote"></span>
+      </div>
+    </div>
+    <div class="av-hero-img" style="background-image:url('img/email/nb/histoire24.jpg')" role="img" aria-label="Une case de la BD Korean Stories, en noir et blanc"></div>
+  </section>
+
+  <div class="av-legend"><h2>Les 24 cases</h2><span id="avCount"></span></div>
+  <div id="avMsg"></div>
+  <div class="av-grid" id="avGrid" aria-label="Cases du calendrier"></div>
+</div>
+
+<dialog class="av-dlg" id="avDlg" aria-labelledby="avDlgTitle">
+  <div class="av-dlg-in" id="avDlgIn"></div>
+</dialog>
+
+<script src="ks.js"></script>
+<script src="ks-prenom.js"></script>
+<script src="ks-achat.js"></script>
+<script>
+(function(){
+  var WORKER = 'https://ks-premium.delicate-voice-1d19.workers.dev';
+  var grid = document.getElementById('avGrid');
+  var dlg = document.getElementById('avDlg'), dlgIn = document.getElementById('avDlgIn');
+  var subBtn = document.getElementById('avSubBtn'), subNote = document.getElementById('avSubNote');
+  var JOURS = {}, OUVERT = 0, INSCRIT = false;
+
+  function lire(k, d){ try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch(e){ return d; } }
+  function ecrire(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function jeton(){
+    if (!window.KSAchat) return Promise.resolve(null);
+    return KSAchat.utilisateur().then(function(u){ return u ? u.getIdToken().then(function(t){ return { user: u, token: t }; }) : null; }).catch(function(){ return null; });
+  }
+
+  /* ── Grille ── */
+  function dessiner(){
+    var vus = lire('ks_avent_vus', []);
+    var html = '';
+    for (var j = 1; j <= 24; j++) {
+      var x = JOURS[j];
+      if (x) {
+        var auj = j === OUVERT && OUVERT <= 24;
+        html += '<button type="button" class="av-door' + (auj ? ' today' : '') + (vus.indexOf(j) !== -1 ? ' seen' : '') + '" data-j="' + j + '" aria-label="Jour ' + j + ' : ' + esc(x.fr) + '">' +
+          '<span class="dot" aria-hidden="true"></span><span class="n">' + j + '</span><span class="w" lang="ko">' + esc(x.kr) + '</span></button>';
+      } else {
+        html += '<div class="av-door locked" aria-label="Jour ' + j + ', pas encore ouvert"><span class="n">' + j + '</span><span class="w">le ' + j + ' déc.</span></div>';
+      }
+    }
+    grid.innerHTML = html;
+    var n = Object.keys(JOURS).length;
+    document.getElementById('avCount').textContent = n ? n + ' case' + (n > 1 ? 's' : '') + ' ouverte' + (n > 1 ? 's' : '') + ' sur 24' : '';
+  }
+  grid.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-j]'); if (!b) return;
+    ouvrir(parseInt(b.getAttribute('data-j'), 10), true);
+  });
+
+  /* ── Audio ── */
+  var audio = null;
+  function jouer(src){ try { if (audio) audio.pause(); audio = new Audio(src); audio.play().catch(function(){}); } catch(e){} }
+  var ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4z"/></svg>';
+
+  /* ── Case ouverte ── */
+  function ouvrir(j, pousserHash){
+    var x = JOURS[j]; if (!x) return;
+    var vus = lire('ks_avent_vus', []); if (vus.indexOf(j) === -1) { vus.push(j); ecrire('ks_avent_vus', vus); }
+    if (pousserHash) { try { history.replaceState(null, '', '#jour-' + j); } catch(e){} }
+    dlgIn.innerHTML =
+      '<button class="av-x" type="button" aria-label="Fermer" id="avClose">×</button>' +
+      '<img class="av-img" src="img/email/nb/histoire' + j + '.jpg" alt="Une case de la BD Korean Stories, en noir et blanc">' +
+      '<div class="av-word"><div class="k" id="avDlgTitle">Jour ' + j + ' sur 24</div>' +
+        '<div class="kr" lang="ko">' + esc(x.kr) + '</div><div class="lec">' + esc(x.lec) + '</div><div class="fr">' + esc(x.fr) + '</div>' +
+        '<button class="av-play" type="button" data-src="audio/avent/j' + pad(j) + '-mot.mp3">' + ICO + ' Écouter le mot</button></div>' +
+      '<div class="av-body">' +
+        '<div><p class="av-lab">La phrase du jour</p><div class="av-ph"><div class="kr" lang="ko">' + esc(x.ph) + '</div><div class="lec">' + esc(x.phLec) + '</div><div class="fr">' + esc(x.phFr) + '</div>' +
+        '<button class="av-play" type="button" data-src="audio/avent/j' + pad(j) + '-phrase.mp3">' + ICO + ' Écouter la phrase</button></div></div>' +
+        '<div><p class="av-lab">L\'astuce</p><div class="av-tip">' + esc(x.astuce) + '</div></div>' +
+        '<div class="av-gift" id="avGift"></div>' +
+      '</div>';
+    cadeau(x, document.getElementById('avGift'));
+    if (!dlg.open) { try { dlg.showModal(); } catch(e){ dlg.setAttribute('open', ''); } }
+    document.getElementById('avClose').onclick = fermer;
+    dlgIn.querySelectorAll('.av-play').forEach(function(b){ b.onclick = function(){ jouer(b.getAttribute('data-src')); }; });
+    dessiner();
+  }
+  function fermer(){ try { dlg.close(); } catch(e){ dlg.removeAttribute('open'); } if (audio) audio.pause(); try { history.replaceState(null, '', location.pathname); } catch(e){} }
+  dlg.addEventListener('click', function(e){ if (e.target === dlg) fermer(); });
+  dlg.addEventListener('close', function(){ if (audio) audio.pause(); });
+
+  /* ── Cadeaux ── */
+  function cadeau(x, el){
+    var c = x.cadeau, j = x.j;
+    var tete = '<div style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#C9A96E;font-weight:800">Le cadeau du jour</div>';
+    if (c.type === 'vies') {
+      var pris = lire('ks_avent_vies', []).indexOf(j) !== -1;
+      var prem = window.KSLives && KSLives.isPremium();
+      el.innerHTML = tete + '<div class="t">' + c.n + ' vies en cadeau</div>' +
+        '<p>' + (prem ? 'Avec le Premium, tes vies sont déjà illimitées : garde ce cadeau pour quelqu\'un à qui tu montres le site !' : 'Elles s\'ajoutent à ton compteur, même s\'il est déjà plein.') + '</p>' +
+        (prem ? '' : '<button class="av-btn" type="button" id="avGo"' + (pris ? ' disabled' : '') + '>' + (pris ? 'Déjà récupérées' : 'Récupérer mes ' + c.n + ' vies') + '</button>') +
+        '<div class="ok" id="avOk" role="status"></div>';
+      var go = document.getElementById('avGo');
+      if (go && !pris) go.onclick = function(){
+        var l = lire('ks_avent_vies', []); if (l.indexOf(j) !== -1) return;
+        l.push(j); ecrire('ks_avent_vies', l);
+        var total = window.KSLives ? KSLives.bonus(c.n) : null;
+        go.disabled = true; go.textContent = 'Déjà récupérées';
+        document.getElementById('avOk').textContent = total != null ? 'C\'est fait : tu as maintenant ' + total + ' vies.' : 'C\'est fait !';
+      };
+      return;
+    }
+    if (c.type === 'fiche') {
+      el.innerHTML = tete + '<div class="t">La fiche « ' + esc(c.titre) + ' »</div><p>Une fiche PDF du Premium, offerte : à télécharger et à imprimer.</p>' +
+        '<button class="av-btn" type="button" id="avGo">Télécharger la fiche</button><div class="ok" id="avOk" role="status"></div>';
+      document.getElementById('avGo').onclick = function(){ telecharger(c.file, this, document.getElementById('avOk')); };
+      return;
+    }
+    if (c.type === 'fond') {
+      el.innerHTML = tete + '<div class="t">Ton fond d\'écran</div><p>Le mot du jour en grand, au format téléphone.</p>' +
+        '<canvas id="avCv" width="540" height="960" aria-label="Aperçu du fond d\'écran"></canvas>' +
+        '<button class="av-btn" type="button" id="avGo">Télécharger le fond d\'écran</button>';
+      fondEcran(x, document.getElementById('avCv'), 1).then(function(){});
+      document.getElementById('avGo').onclick = function(){
+        var big = document.createElement('canvas'); big.width = 1080; big.height = 1920;
+        fondEcran(x, big, 2).then(function(){ enregistrer(big, 'korean-stories-' + x.lec.replace(/[^a-z-]/g, '') + '.png'); });
+      };
+      return;
+    }
+    if (c.type === 'carte') {
+      var nom = ((lire('ks_user', {}) || {}).name || '').split(/\s+/)[0];
+      el.innerHTML = tete + '<div class="t">Ta carte de vœux en coréen</div><p>Écris le prénom de la personne : on l\'écrit pour toi en hangeul.</p>' +
+        '<input id="avNom" type="text" maxlength="24" placeholder="Son prénom" autocomplete="off" value="' + esc(nom) + '" aria-label="Prénom de la personne">' +
+        '<canvas id="avCv" width="750" height="525" aria-label="Aperçu de la carte"></canvas>' +
+        '<button class="av-btn" type="button" id="avGo">Télécharger la carte</button>';
+      var inp = document.getElementById('avNom'), cv = document.getElementById('avCv');
+      var maj = function(){ carte(inp.value, cv, 1); };
+      inp.oninput = maj; maj();
+      document.getElementById('avGo').onclick = function(){
+        var big = document.createElement('canvas'); big.width = 1500; big.height = 1050;
+        carte(inp.value, big, 2).then(function(){ enregistrer(big, 'carte-de-voeux-korean-stories.png'); });
+      };
+      return;
+    }
+    if (c.type === 'code') {
+      el.innerHTML = tete + '<div class="t">Le cadeau de Noël</div><p>Ton premier mois de Premium offert, avec ce code à saisir au moment du paiement :</p>' +
+        '<div class="av-code">' + esc(c.code) + '</div><a class="av-btn" href="premium.html">Voir le Premium</a>';
+    }
+  }
+
+  function telecharger(file, btn, ok){
+    btn.disabled = true; ok.textContent = 'Préparation…';
+    jeton().then(function(s){
+      if (!s) { ok.textContent = 'Connecte-toi pour télécharger la fiche.'; btn.disabled = false; return; }
+      return fetch(WORKER + '/pdf?file=' + encodeURIComponent(file), { headers: { 'X-Firebase-Token': s.token } }).then(function(r){
+        if (!r.ok) return r.text().then(function(t){ throw new Error(t || 'Erreur ' + r.status); });
+        return r.blob();
+      }).then(function(b){
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file + '.pdf';
+        document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        ok.textContent = 'C\'est téléchargé. Bonne révision !'; btn.disabled = false;
+      });
+    }).catch(function(e){ ok.textContent = (e && e.message) || 'Le téléchargement a échoué, réessaie.'; btn.disabled = false; });
+  }
+
+  function enregistrer(cv, nom){
+    cv.toBlob(function(b){
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom;
+      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }, 'image/png');
+  }
+
+  function image(src){ return new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = function(){ res(null); }; i.src = src; }); }
+  function polices(txt){
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([document.fonts.load('700 100px "Noto Sans KR"', txt), document.fonts.load('700 40px "Playfair Display"'), document.fonts.load('600 20px "Inter"')]).catch(function(){});
+  }
+  function couvrir(ctx, img, x, y, w, h){
+    var r = Math.max(w / img.width, h / img.height), iw = img.width * r, ih = img.height * r;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); ctx.restore();
+  }
+  function ajuster(ctx, txt, police, max, taille){
+    var t = taille; ctx.font = police.replace('{t}', t);
+    while (ctx.measureText(txt).width > max && t > 20) { t -= 4; ctx.font = police.replace('{t}', t); }
+  }
+
+  /* Fond d'écran 9:16 : la case de la BD en haut, le mot en très grand. */
+  function fondEcran(x, cv, k){
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    return Promise.all([image('img/email/nb/histoire' + x.j + '.jpg'), polices(x.kr)]).then(function(r){
+      var img = r[0];
+      ctx.fillStyle = '#0F1B2D'; ctx.fillRect(0, 0, W, H);
+      if (img) {
+        couvrir(ctx, img, 0, 0, W, H * .46);
+        var g = ctx.createLinearGradient(0, H * .30, 0, H * .46); g.addColorStop(0, 'rgba(15,27,45,0)'); g.addColorStop(1, '#0F1B2D');
+        ctx.fillStyle = g; ctx.fillRect(0, H * .30, W, H * .17);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#C9A96E'; ctx.font = '800 ' + (13 * k) + 'px Inter, system-ui, sans-serif';
+      ctx.fillText('JOUR ' + x.j + ' · CALENDRIER DE L\'AVENT', W / 2, H * .55);
+      ctx.fillStyle = '#FFFFFF'; ajuster(ctx, x.kr, '700 {t}px "Noto Sans KR", sans-serif', W * .86, 150 * k);
+      ctx.fillText(x.kr, W / 2, H * .70);
+      ctx.fillStyle = '#E3CD9F'; ctx.font = '600 ' + (24 * k) + 'px Inter, system-ui, sans-serif'; ctx.fillText(x.lec, W / 2, H * .765);
+      ctx.fillStyle = '#C9D2DE'; ctx.font = '400 ' + (21 * k) + 'px Inter, system-ui, sans-serif'; ctx.fillText(x.fr, W / 2, H * .805);
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '700 ' + (16 * k) + 'px Inter, system-ui, sans-serif'; ctx.fillText('Korean Stories', W / 2, H * .94);
+    });
+  }
+
+  /* Carte de vœux 10:7 : la BD à gauche, les vœux à droite. */
+  function carte(prenom, cv, k){
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    var p = String(prenom || '').trim().slice(0, 24);
+    var hg = p && window.KSPrenom ? KSPrenom.transcrire(p).hangeul : '';
+    return Promise.all([image('img/email/nb/histoire12.jpg'), polices('메리 크리스마스 행복한 연말 보내세요 에게' + hg)]).then(function(r){
+      var img = r[0];
+      ctx.fillStyle = '#F5F0E6'; ctx.fillRect(0, 0, W, H);
+      if (img) couvrir(ctx, img, 0, 0, W * .42, H);
+      ctx.strokeStyle = '#C9A96E'; ctx.lineWidth = 3 * k; ctx.strokeRect(W * .42 + 18 * k, 18 * k, W * .58 - 36 * k, H - 36 * k);
+      var cx = W * .71; ctx.textAlign = 'center';
+      if (hg) {
+        ctx.fillStyle = '#7E6130'; ajuster(ctx, hg + '에게', '700 {t}px "Noto Sans KR", sans-serif', W * .48, 26 * k);
+        ctx.fillText(hg + '에게', cx, H * .19);
+        ctx.fillStyle = '#66707E'; ctx.font = '500 ' + (12 * k) + 'px Inter, system-ui, sans-serif'; ctx.fillText('pour ' + p, cx, H * .25);
+      } else {
+        ctx.fillStyle = '#7E6130'; ctx.font = '800 ' + (12 * k) + 'px Inter, system-ui, sans-serif'; ctx.fillText('POUR TOI', cx, H * .21);
+      }
+      ctx.fillStyle = '#0F1B2D'; ajuster(ctx, '메리', '700 {t}px "Noto Sans KR", sans-serif', W * .48, 64 * k); ctx.fillText('메리', cx, H * .45);
+      ajuster(ctx, '크리스마스', '700 {t}px "Noto Sans KR", sans-serif', W * .48, 64 * k); ctx.fillText('크리스마스', cx, H * .59);
+      ctx.fillStyle = '#7E6130'; ctx.font = '500 ' + (17 * k) + 'px "Noto Sans KR", sans-serif'; ctx.fillText('행복한 연말 보내세요', cx, H * .72);
+      ctx.fillStyle = '#4E5968'; ctx.font = 'italic 400 ' + (13 * k) + 'px "Playfair Display", Georgia, serif';
+      ctx.fillText('Joyeux Noël, et une belle fin d\'année', cx, H * .79);
+      ctx.fillStyle = '#9AA3AE'; ctx.font = '700 ' + (10 * k) + 'px Inter, system-ui, sans-serif'; ctx.fillText('KOREAN STORIES', cx, H * .9);
+    });
+  }
+
+  /* ── Inscription aux e-mails ── */
+  function majInscription(){
+    if (OUVERT < 0 || new Date() > new Date('2026-12-24T23:00:00+01:00')) { subBtn.style.display = 'none'; subNote.textContent = ''; return; }
+    subBtn.disabled = false;
+    subBtn.className = 'av-btn' + (INSCRIT ? ' ghost' : '');
+    subBtn.textContent = INSCRIT ? 'Ne plus recevoir les e-mails' : 'Recevoir chaque case par e-mail';
+    subNote.textContent = INSCRIT ? 'Tu es inscrit·e : chaque matin vers 7 h, la case du jour arrive dans ta boîte.' : 'Un e-mail court chaque matin jusqu\'au 24. Désinscription en un clic.';
+  }
+  subBtn.addEventListener('click', function(){
+    subBtn.disabled = true;
+    jeton().then(function(s){
+      if (!s) { subNote.textContent = 'Connecte-toi d\'abord.'; subBtn.disabled = false; return; }
+      var prenom = ((lire('ks_user', {}) || {}).name || '').split(/\s+/)[0];
+      return fetch(WORKER + '/avent/inscription', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Firebase-Token': s.token }, body: JSON.stringify({ action: INSCRIT ? 'off' : 'on', prenom: prenom }) })
+        .then(function(r){ return r.json(); }).then(function(d){
+          if (!d.success) { subNote.textContent = d.message || 'Ça n\'a pas marché, réessaie.'; subBtn.disabled = false; return; }
+          INSCRIT = d.inscrit; majInscription();
+          if (INSCRIT) subNote.textContent = 'C\'est fait ! Un premier e-mail avec les cases déjà ouvertes vient de partir.';
+        });
+    }).catch(function(){ subNote.textContent = 'Ça n\'a pas marché, réessaie.'; subBtn.disabled = false; });
+  });
+
+  /* ── Chargement ── */
+  /* Les cases d'abord (rien de privé dedans), l'état d'inscription ensuite :
+     attendre Firebase avant d'afficher la grille coûtait plusieurs secondes. */
+  function charger(){
+    fetch(WORKER + '/avent').then(function(r){ return r.json(); }).then(function(d){
+      OUVERT = d.ouvert; JOURS = {};
+      (d.jours || []).forEach(function(x){ JOURS[x.j] = x; });
+      var msg = document.getElementById('avMsg');
+      if (OUVERT === 0) msg.innerHTML = '<p class="av-msg">Patience : la première case s\'ouvre le 1er décembre.</p>';
+      else if (OUVERT < 0) msg.innerHTML = '<p class="av-msg">Le calendrier est fermé pour cette année. Rendez-vous en décembre prochain !</p>';
+      else msg.innerHTML = '';
+      dessiner();
+      var m = /^#jour-(\d+)$/.exec(location.hash); if (m && JOURS[+m[1]]) ouvrir(+m[1], false);
+      return jeton().then(function(s){
+        if (!s) { majInscription(); return; }
+        return fetch(WORKER + '/avent', { headers: { 'X-Firebase-Token': s.token } }).then(function(r){ return r.json(); })
+          .then(function(d2){ INSCRIT = !!d2.inscrit; majInscription(); });
+      }).catch(function(){ majInscription(); });
+    }).catch(function(){
+      document.getElementById('avMsg').innerHTML = '<p class="av-msg">Le calendrier n\'a pas pu se charger. Vérifie ta connexion et recharge la page.</p>';
+      dessiner(); subBtn.textContent = 'Indisponible';
+    });
+  }
+  dessiner(); charger();
+})();
+</script>
+<script src="ks-menu.js" defer></script>
+</body>
+</html>
