@@ -195,7 +195,8 @@ export default {
       const rattrapage = url.searchParams.get('rattrapage') === '1';
       const jours = rattrapage ? tous : tous.slice(-1);
       const to = testRecipient(env);
-      await sendEmail(to, aventSujet(jours, rattrapage), aventEmail({ jours, prenom: 'Léa', stopUrl: 'https://koreanstories.fr/calendrier.html', rattrapage }), env);
+      const nl = url.searchParams.get('nl') === '1';
+      await sendEmail(to, aventSujet(jours, rattrapage), aventEmail({ jours, prenom: 'Léa', stopUrl: 'https://koreanstories.fr/calendrier.html', unsubUrl: 'https://koreanstories.fr/', rattrapage, newsletter: nl }), env);
       return json({ success: true, message: `Calendrier (jour ${n}${rattrapage ? ', rattrapage' : ''}) envoyé en test à ${to}.` });
     }
 
@@ -274,7 +275,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-03.3 (calendrier de l Avent)\n' +
+      'Korean Stories Premium API, v2026-12-03.4 (calendrier de l Avent pour tous les abonnes)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -2373,6 +2374,8 @@ const AVENT = {
   debut: '2026-12-01', fin: '2026-12-24', fermeture: '2027-01-06',
   url: 'https://koreanstories.fr/calendrier.html',
   cron: '0 6 * * *',            // 7 h à Paris en hiver
+  // La newsletter se tait du 1er au 25 inclus : un seul e-mail par jour.
+  pauseNewsletterFin: '2026-12-25',
   // Code Stripe du 24 (premier mois offert) : à créer par Stella dans Stripe.
   // Tant qu'il est vide, la case du 24 offre des vies à la place.
   code24: ''
@@ -2512,7 +2515,11 @@ async function handleAventStop(url, env) {
 }
 
 /* Envoi quotidien (cron AVENT.cron). Verrou par jour : un second
-   déclenchement le même jour ne renvoie rien. */
+   déclenchement le même jour ne renvoie rien.
+   Destinataires (décision de Stella, 3 décembre : « un e-mail par jour ») :
+   tous les abonnés à la newsletter, qui se tait pendant ce temps, plus les
+   inscrits au calendrier depuis la page. Une adresse ne reçoit qu'un e-mail.
+   Le premier envoi aux abonnés newsletter rattrape les cases déjà passées. */
 async function sendAventDuJour(env) {
   const d = jourParis();
   if (d < AVENT.debut || d > AVENT.fin) return;
@@ -2521,26 +2528,48 @@ async function sendAventDuJour(env) {
   await env.KS_LICENSES.put(verrou, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 40 });
   const jours = aventJoursOuverts(d);
   const aujourdhui = jours[jours.length - 1];
-  let cursor = undefined, ok = 0, ko = 0;
+  const dejaEnvoye = new Set();
+  let ok = 0, ko = 0;
+  const envoyer = async (email, sujet, html, unsub) => {
+    try {
+      await sendEmail(email, sujet, html, env, { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+      ok++;
+    } catch (e) { ko++; console.log('[KS] avent échec', email, String(e)); }
+    await new Promise(r => setTimeout(r, 150));
+  };
+
+  // 1. Les inscrits au calendrier (ils ont eu leur rattrapage à l'inscription).
+  let cursor = undefined;
   do {
     const page = await env.KS_LICENSES.list({ prefix: 'avent:inscrit:', cursor });
     for (const k of page.keys) {
       const uid = k.name.slice('avent:inscrit:'.length);
       let c = null;
       try { c = JSON.parse(await env.KS_LICENSES.get(k.name)); } catch (e) {}
-      if (!c || !c.email || c.depuis === d) continue; // inscrit aujourd'hui : il a déjà reçu le rattrapage
+      if (!c || !c.email) continue;
+      const cle = c.email.trim().toLowerCase();
+      if (dejaEnvoye.has(cle)) continue;
+      dejaEnvoye.add(cle);
+      if (c.depuis === d) continue; // inscrit aujourd'hui : il a déjà reçu le rattrapage
       const stopUrl = await aventStopUrl(uid, env);
-      try {
-        await sendEmail(c.email, aventSujet([aujourdhui], false), aventEmail({ jours: [aujourdhui], prenom: c.prenom, stopUrl }), env, {
-          'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
-        });
-        ok++;
-      } catch (e) { ko++; }
-      await new Promise(r => setTimeout(r, 150));
+      await envoyer(c.email, aventSujet([aujourdhui], false), aventEmail({ jours: [aujourdhui], prenom: c.prenom, stopUrl }), stopUrl);
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
-  console.log('[KS] avent', d, ok, 'envoyés', ko, 'échecs');
+
+  // 2. Tous les abonnés à la newsletter.
+  const premier = !(await env.KS_LICENSES.get('avent:nl_premier_envoi'));
+  if (premier) await env.KS_LICENSES.put('avent:nl_premier_envoi', d, { expirationTtl: 60 * 60 * 24 * 60 });
+  const contacts = await listActiveContacts(env);
+  for (const contact of contacts) {
+    const cle = contact.email.trim().toLowerCase();
+    if (dejaEnvoye.has(cle)) continue;
+    dejaEnvoye.add(cle);
+    const unsubUrl = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(contact.email);
+    const lot = premier ? jours : [aujourdhui];
+    await envoyer(contact.email, aventSujet(lot, premier), aventEmail({ jours: lot, prenom: contact.first_name || '', unsubUrl, rattrapage: premier, newsletter: true }), unsubUrl);
+  }
+  console.log('[KS] avent', d, ok, 'envoyés', ko, 'échecs', premier ? '(premier envoi aux abonnés : rattrapage)' : '');
 }
 
 function aventSujet(jours, rattrapage) {
@@ -2610,22 +2639,24 @@ function aventCaseHtml(x, grand) {
         </td></tr>`;
 }
 
-function aventEmail({ jours, prenom = '', stopUrl, rattrapage = false }) {
+function aventEmail({ jours, prenom = '', stopUrl = null, unsubUrl = null, rattrapage = false, newsletter = false }) {
   const auj = jours[jours.length - 1];
   const avant = jours.slice(0, -1);
   const p = prenom ? escHtml(prenom) : '';
-  const intro = rattrapage
-    ? `<tr><td class="px" style="padding:30px 40px 0"><p class="t" style="margin:0 0 10px;font-family:${ESERIF};font-size:22px;line-height:1.35;font-weight:700;color:${EC.navy}">${p ? p + ', bienvenue' : 'Bienvenue'} dans le calendrier de l'Avent !</p><p class="t2" style="margin:0;font-size:15px;line-height:1.7;color:${EC.muted}">Chaque matin jusqu'au 24 décembre, un mot et une phrase de coréen, et un petit cadeau.${avant.length ? ` Tu arrives au jour ${auj.j} : voici d'abord les cases que tu as manquées.` : ''}</p></td></tr>`
-    : '';
+  const intro = !rattrapage ? '' : newsletter
+    ? `<tr><td class="px" style="padding:30px 40px 0"><p class="t" style="margin:0 0 10px;font-family:${ESERIF};font-size:22px;line-height:1.35;font-weight:700;color:${EC.navy}">${p ? p + ', en' : 'En'} décembre, la newsletter devient un calendrier de l'Avent</p><p class="t2" style="margin:0;font-size:15px;line-height:1.7;color:${EC.muted}">Jusqu'au 24, tu reçois chaque matin une case : un mot et une phrase de coréen, une astuce et un petit cadeau. Un seul e-mail par jour, et la newsletter reprend le 26 décembre.${avant.length ? ` Le calendrier a commencé le 1er : voici d'abord les cases déjà ouvertes.` : ''}</p></td></tr>`
+    : `<tr><td class="px" style="padding:30px 40px 0"><p class="t" style="margin:0 0 10px;font-family:${ESERIF};font-size:22px;line-height:1.35;font-weight:700;color:${EC.navy}">${p ? p + ', bienvenue' : 'Bienvenue'} dans le calendrier de l'Avent !</p><p class="t2" style="margin:0;font-size:15px;line-height:1.7;color:${EC.muted}">Chaque matin jusqu'au 24 décembre, un mot et une phrase de coréen, et un petit cadeau.${avant.length ? ` Tu arrives au jour ${auj.j} : voici d'abord les cases que tu as manquées.` : ''}</p></td></tr>`;
   const manquees = avant.length ? avant.map(x => aventCaseHtml(x, false)).join('') : '';
   const inner = (rattrapage ? intro + manquees + `<tr><td style="padding:30px 0 0"></td></tr>` : '') +
     aventCaseHtml(auj, true) +
     eLinkLine(`<a href="${AVENT.url}" class="gold" style="color:${EC.goldText};font-weight:700;text-decoration:none">Voir tout le calendrier</a>`, 22) +
-    `<tr><td class="px t2" align="center" style="padding:10px 40px 0;font-size:12.5px;line-height:1.6;color:${EC.faint}">Tu reçois cet e-mail parce que tu t'es inscrit·e au calendrier de l'Avent. <a href="${stopUrl}" class="t2" style="color:${EC.faint};text-decoration:underline">Ne plus le recevoir</a>.</td></tr>`;
+    (newsletter ? '' : `<tr><td class="px t2" align="center" style="padding:10px 40px 0;font-size:12.5px;line-height:1.6;color:${EC.faint}">Tu reçois cet e-mail parce que tu t'es inscrit·e au calendrier de l'Avent. <a href="${stopUrl}" class="t2" style="color:${EC.faint};text-decoration:underline">Ne plus le recevoir</a>.</td></tr>`);
   return emailShell({
     title: `Calendrier de l'Avent · jour ${auj.j}`,
     preheader: `${auj.kr} (${auj.lec}) : ${auj.fr}. Et un cadeau : ${aventCadeauTexte(auj.cadeau).titre.toLowerCase()}.`,
-    label: `Calendrier de l'Avent · ${auj.j}/24`, inner
+    label: `Calendrier de l'Avent · ${auj.j}/24`, inner,
+    unsubUrl: newsletter ? unsubUrl : null,
+    reason: newsletter ? 'Tu reçois cet e-mail parce que tu es inscrit·e à la newsletter Korean Stories. En décembre, elle laisse la place au calendrier de l\'Avent, puis reprend le 26.' : ''
   });
 }
 
@@ -3117,6 +3148,14 @@ const THEME_META = {
 /* Envoi hebdomadaire : choisit le thème à la place du cron.
    Le compteur vit dans KV et n'avance qu'aux envois réels, jamais aux tests. */
 async function sendNewsletterDuJour(cron, env) {
+  /* Décembre 2026 (décision de Stella, 3 décembre) : un seul e-mail par jour.
+     Pendant le calendrier de l'Avent, la case du jour part à TOUS les abonnés
+     et la newsletter se tait jusqu'au 25 inclus ; elle reprend le samedi 26. */
+  const dParis = jourParis();
+  if (dParis >= AVENT.debut && dParis <= AVENT.pauseNewsletterFin) {
+    console.log('[KS] newsletter en pause : le calendrier de l\'Avent la remplace (' + dParis + ')');
+    return;
+  }
   /* Anti-doublon, pas anti-fréquence : 20 heures. Assez pour qu'un même cron
      qui se déclencherait deux fois dans la journée n'envoie qu'une fois ; bien
      trop court pour gêner l'envoi suivant, qui est à 48 heures au plus près
