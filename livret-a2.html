@@ -574,6 +574,8 @@ document.getElementById('lvMemberDl').addEventListener('click', function(){
   var key = null;
   try { key = localStorage.getItem('ks_premium_key'); } catch(e){}
   var msg = document.getElementById('lvMemberMsg');
+  /* Compte connecté : le jeton suffit, le worker retrouve l'achat lié au compte. */
+  if (!key && localStorage.getItem('ks_user')) { downloadLivret(null, msg, this, revealKeyBox); return; }
   if (!key) {
     msg.textContent = 'Aucune clé enregistrée sur cet appareil. Colle celle de ton e-mail d\'achat ci-dessous.';
     msg.className = 'lv-dl-msg err';
@@ -677,5 +679,6 @@ document.getElementById('cgvCheck').addEventListener('change', function(){
 });
 </script>
 <script src="ks-menu.js" defer></script>
+<script src="ks-achat.js" defer></script>
 </body>
 </html>

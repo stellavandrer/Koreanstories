@@ -127,6 +127,10 @@ export default {
     if (request.method === 'POST' && url.pathname === '/link-license') {
       return handleLinkLicense(request, env);
     }
+    // État Premium du compte connecté (achat rattaché au compte, sans clé).
+    if (request.method === 'GET' && url.pathname === '/me') {
+      return handleMe(request, env);
+    }
 
     if (request.method === 'POST' && url.pathname === '/admin-upload-pdf') {
       return handleAdminUploadPdf(request, env);
@@ -183,7 +187,7 @@ export default {
       const token = url.searchParams.get('token');
       if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
       if (type === 'license') {
-        await sendLicenseEmail(testRecipient(env), 'TEST-DEMO-0000-KSFR', env);
+        await sendLicenseEmail(testRecipient(env), 'TEST-DEMO-0000-KSFR', env, url.searchParams.get('compte') === '1');
       } else if (type === 'cancellation') {
         await sendCancellationEmail(testRecipient(env), env, Math.floor(Date.now() / 1000) + 15 * 24 * 3600);
       } else if (type === 'trial-ended') {
@@ -222,7 +226,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-09-25.1 (licences a duree limitee)\n' +
+      'Korean Stories Premium API, v2026-12-03.1 (achat rattache au compte)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -466,6 +470,61 @@ async function handleLinkLicense(request, env) {
 
   await env.KS_LICENSES.put('uid:' + user.uid, key);
   return json({ success: true, type: data.type });
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ACHAT RATTACHÉ AU COMPTE (2026-12-03)
+   Demande de Stella : « ce n'est pas trop chiant de toujours avoir une clé ? ».
+   Le site n'envoie plus vers Stripe qu'un compte connecté à l'e-mail VÉRIFIÉ,
+   et ajoute son identifiant au lien de paiement (client_reference_id). Stripe
+   le renvoie dans la session : on lie la licence au compte dès le paiement.
+   La clé existe toujours en coulisse (support, anciens clients), mais plus
+   personne n'a à la recopier.
+
+   ⚠️ client_reference_id vient d'une URL : n'importe qui peut y mettre
+   l'identifiant de quelqu'un d'autre. Au pire il lui OFFRE un achat. Le seul
+   vrai risque serait d'ÉCRASER une liaison existante par une licence moindre
+   (un livret à 5 € à la place d'un accès à vie) : on ne remplace donc une
+   liaison active que par une licence de rang supérieur. */
+const RANG_LICENCE = { booklet: 1, 'booklet-a1': 1, monthly: 2, lifetime: 3 };
+
+async function lierCompteAchat(session, key, env) {
+  const uid = String(session.client_reference_id || '');
+  if (!/^[A-Za-z0-9]{10,64}$/.test(uid)) return false;
+  try {
+    const actuelle = await env.KS_LICENSES.get('uid:' + uid);
+    if (actuelle && actuelle !== key) {
+      const a = await env.KS_LICENSES.get(actuelle, { type: 'json' });
+      const b = await env.KS_LICENSES.get(key, { type: 'json' });
+      if (a && !licenceInactive(a) && (RANG_LICENCE[a.type] || 0) >= (RANG_LICENCE[b && b.type] || 0)) {
+        console.log('[KS] liaison compte conservée (licence de rang égal ou supérieur déjà liée)');
+        return true;
+      }
+    }
+    await env.KS_LICENSES.put('uid:' + uid, key);
+    return true;
+  } catch (e) { console.log('[KS] liaison compte impossible :', String(e)); return false; }
+}
+
+// GET /me : ce que le compte connecté possède. Renvoie aussi la clé, qui est
+// SA clé (le jeton prouve qui il est) : les pages existantes s'en servent
+// encore pour télécharger, sans que la personne la voie jamais.
+async function handleMe(request, env) {
+  // Pas de limiteur ici : il écrit dans KV à chaque appel (quota gratuit de
+  // 1 000 écritures par jour). Le jeton vérifié suffit, et le site ne
+  // rappelle /me qu'une fois par heure et par appareil.
+  const user = await verifyFirebaseToken(request.headers.get('X-Firebase-Token') || '');
+  if (!user) return json({ success: false, message: 'Session invalide.' }, 401);
+  const lic = await licenseForAccount(user, env);
+  if (!lic) return json({ success: true, premium: false, booklets: [] });
+  const t = lic.data.type;
+  return json({
+    success: true,
+    premium: t === 'monthly' || t === 'lifetime',
+    type: t,
+    booklets: (t === 'monthly' || t === 'lifetime') ? ['a1', 'a2'] : bookletsOf(lic.data),
+    key: lic.key
+  });
 }
 
 // ── Entitlement par fichier ────────────────────────────────────────────────────
@@ -1255,7 +1314,8 @@ async function handleCheckout(session, env) {
       else if (data.type === 'booklet-a1') data.type = 'monthly'; // upgrade : avait juste le livret, prend un abonnement
       await env.KS_LICENSES.put(existingKey, JSON.stringify(data));
       if (session.customer) await env.KS_LICENSES.put('cust:' + session.customer, existingKey);
-      await sendLicenseEmail(email, existingKey, env);
+      const lie = await lierCompteAchat(session, existingKey, env);
+      await sendLicenseEmail(email, existingKey, env, lie);
       return;
     }
   }
@@ -1274,7 +1334,8 @@ async function handleCheckout(session, env) {
   // Index inverse client → clé (permet de retrouver la licence à la résiliation,
   // car l'événement subscription.deleted ne contient pas l'e-mail).
   if (session.customer) await env.KS_LICENSES.put('cust:' + session.customer, key);
-  await sendLicenseEmail(email, key, env);
+  const lie = await lierCompteAchat(session, key, env);
+  await sendLicenseEmail(email, key, env, lie);
 }
 
 // ── Achat unique du Livret A1 (hors Premium) ──────────────────────────────────
@@ -1307,6 +1368,7 @@ async function handleBookletCheckout(session, email, env, niveau) {
     const data = await env.KS_LICENSES.get(existingKey, { type: 'json' });
     if (data) {
       if (data.type === 'monthly' || data.type === 'lifetime') {
+        await lierCompteAchat(session, existingKey, env);
         await sendBookletAlreadyPremiumEmail(email, env, niveau);
         return;
       }
@@ -1323,7 +1385,8 @@ async function handleBookletCheckout(session, email, env, niveau) {
       data.status = 'active';
       await env.KS_LICENSES.put(existingKey, JSON.stringify(data));
       if (session.customer) await env.KS_LICENSES.put('cust:' + session.customer, existingKey);
-      await sendBookletEmail(email, existingKey, env, niveau);
+      const lie = await lierCompteAchat(session, existingKey, env);
+      await sendBookletEmail(email, existingKey, env, niveau, lie);
       return;
     }
   }
@@ -1340,7 +1403,8 @@ async function handleBookletCheckout(session, email, env, niveau) {
   }));
   await env.KS_LICENSES.put(`email:${email}`, key);
   if (session.customer) await env.KS_LICENSES.put('cust:' + session.customer, key);
-  await sendBookletEmail(email, key, env, niveau);
+  const lie = await lierCompteAchat(session, key, env);
+  await sendBookletEmail(email, key, env, niveau, lie);
 }
 
 // ── Renouvellement mensuel ────────────────────────────────────────────────────
@@ -2141,28 +2205,38 @@ function newsletterLayout({ preheader = '', title = '', kicker = '', hero = null
 /* La clé voyage dans le FRAGMENT de l'adresse (#cle=…) : un fragment n'est
    jamais envoyé au serveur ni aux statistiques, il reste dans le navigateur.
    La page le lit, pré-remplit le champ et l'efface aussitôt de la barre. */
-async function sendLicenseEmail(email, key, env) {
-  const lien = 'https://koreanstories.fr/premium-success.html#cle=' + encodeURIComponent(key);
-  const inner =
-    eOpen({ kr: '환영해요', krFr: 'Bienvenue', title: 'Ton Premium est prêt.', lead: 'Merci de soutenir Korean Stories : c\'est grâce à toi que le parcours reste gratuit pour tout le monde. Ta clé personnelle est juste en dessous.' }) +
-    eKey('Ta clé Premium', key, 'Garde cet e-mail : ta clé est unique.') +
-    eButton('Activer mon Premium', lien) +
-    eLinkLine('Le bouton remplit la clé pour toi, il ne reste qu\'à valider.') +
-    eRows('Ce que ton Premium débloque', [
-      ['Les vies', 'illimitées'],
-      ['Les fiches PDF', '30 fiches à imprimer'],
-      ['Les livrets A1 et A2', 'inclus'],
-      ['Le certificat de niveau', 'inclus']
-    ]) +
-    eSteps('Activer à la main, sur un autre appareil', [
-      'Connecte-toi sur <a href="https://koreanstories.fr/reglages.html" style="color:' + EC.goldText + ';font-weight:700">koreanstories.fr</a> et ouvre les <strong>Réglages</strong>.',
-      'Dans « Tu as déjà une clé de licence ? », colle ta clé.',
-      'Valide : le Premium est actif sur cet appareil.'
-    ]) +
-    ePara('Abonnement mensuel : tu peux le gérer ou le résilier à tout moment depuis le <a href="https://billing.stripe.com/p/login/5kQbJ35BtcZH36f1NSe7m00" style="color:' + EC.goldText + ';font-weight:700">portail client sécurisé</a>, en deux clics.', { size: 13.5, color: EC.muted, top: 18 }) +
-    eHelp();
-  const html = emailShell({ title: 'Ton Premium est prêt', preheader: 'Ta clé est dans cet e-mail : un clic pour activer le Premium.', label: 'Premium', inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
-  await sendEmail(email, 'Ta clé Premium Korean Stories', html, env);
+async function sendLicenseEmail(email, key, env, surCompte = false) {
+  const perks = eRows('Ce que ton Premium débloque', [
+    ['Les vies', 'illimitées'],
+    ['Les fiches PDF', '30 fiches à imprimer'],
+    ['Les livrets A1 et A2', 'inclus'],
+    ['Le certificat de niveau', 'inclus']
+  ]);
+  const portail = ePara('Abonnement mensuel : tu peux le gérer ou le résilier à tout moment depuis le <a href="https://billing.stripe.com/p/login/5kQbJ35BtcZH36f1NSe7m00" style="color:' + EC.goldText + ';font-weight:700">portail client sécurisé</a>, en deux clics.', { size: 13.5, color: EC.muted, top: 18 });
+  let inner, pre;
+  if (surCompte) {
+    // Chemin normal depuis le 2026-12-03 : rien à recopier, tout est sur le compte.
+    inner =
+      eOpen({ kr: '환영해요', krFr: 'Bienvenue', title: 'Ton Premium est actif.', lead: 'Merci de soutenir Korean Stories : c\'est grâce à toi que le parcours reste gratuit pour tout le monde. <strong>Il n\'y a rien à faire</strong> : le Premium est déjà activé sur ton compte, sur tous tes appareils.' }) +
+      eButton('Ouvrir Korean Stories', 'https://koreanstories.fr/app.html') +
+      eLinkLine('Connecte-toi avec ce compte, où que tu sois : le Premium te suit.') +
+      perks + portail +
+      ePara('Référence de ta commande, utile seulement si tu nous écris : <span style="font-family:Menlo,Consolas,monospace;white-space:nowrap">' + key + '</span>', { size: 12, color: EC.faint, top: 16 }) +
+      eHelp();
+    pre = 'Rien à faire : ton Premium est déjà actif sur ton compte.';
+  } else {
+    const lien = 'https://koreanstories.fr/premium-success.html#cle=' + encodeURIComponent(key);
+    inner =
+      eOpen({ kr: '환영해요', krFr: 'Bienvenue', title: 'Ton Premium est prêt.', lead: 'Merci de soutenir Korean Stories : c\'est grâce à toi que le parcours reste gratuit pour tout le monde. Un clic pour l\'activer sur ton compte.' }) +
+      eButton('Activer mon Premium', lien) +
+      eLinkLine('Connecte-toi si on te le demande : le Premium se rattache à ton compte, une fois pour toutes.') +
+      perks + portail +
+      ePara('Ta clé, au cas où : <span style="font-family:Menlo,Consolas,monospace;white-space:nowrap">' + key + '</span>', { size: 12, color: EC.faint, top: 16 }) +
+      eHelp();
+    pre = 'Un clic pour activer ton Premium sur ton compte.';
+  }
+  const html = emailShell({ title: surCompte ? 'Ton Premium est actif' : 'Ton Premium est prêt', preheader: pre, label: 'Premium', inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
+  await sendEmail(email, surCompte ? 'Ton Premium Korean Stories est actif' : 'Active ton Premium Korean Stories', html, env);
 }
 
 // ── E-mail de la clé Livret (achat unique, hors Premium) ─────────────────────
@@ -2171,27 +2245,25 @@ const LIVRETS = {
   a2: { nom: 'Livret A2', pages: 245, url: 'https://koreanstories.fr/livret-a2.html', sous: 'Nuancer, promettre, supposer, comparer, raconter' }
 };
 
-async function sendBookletEmail(email, key, env, niveau) {
+async function sendBookletEmail(email, key, env, niveau, surCompte = false) {
   const L = LIVRETS[niveau === 'a2' ? 'a2' : 'a1'];
+  const commande = eRows('Ta commande', [
+    ['Produit', `${L.nom}, PDF de ${L.pages} pages`],
+    ['Prix', '5 €'],
+    ['Livraison', 'téléchargement immédiat']
+  ]);
   const inner =
-    eOpen({ kr: '준비 완료', krFr: 'C\'est prêt', title: `Ton ${L.nom} est prêt.`, lead: `Merci pour ton achat ! Tes ${L.pages} pages t'attendent : un clic pour télécharger le PDF.` }) +
-    eKey('Ta clé de téléchargement', key, 'Elle te permet de retélécharger le livret quand tu veux.') +
-    eButton(`Télécharger mon ${L.nom}`, L.url + '#cle=' + encodeURIComponent(key)) +
-    eLinkLine('Le bouton ouvre la page du livret avec ta clé déjà remplie.') +
-    eRows('Ta commande', [
-      ['Produit', `${L.nom}, PDF de ${L.pages} pages`],
-      ['Prix', '5 €'],
-      ['Livraison', 'téléchargement immédiat']
-    ]) +
-    eSteps('Si le bouton ne marche pas', [
-      `Va sur <a href="${L.url}" style="color:${EC.goldText};font-weight:700">${L.url.replace('https://', '')}</a>.`,
-      'Dans « Déjà acheté ou déjà Premium ? », colle ta clé.',
-      'Clique sur <strong>Télécharger</strong>.'
-    ]) +
+    eOpen({ kr: '준비 완료', krFr: 'C\'est prêt', title: `Ton ${L.nom} est prêt.`, lead: surCompte
+      ? `Merci pour ton achat ! Tes ${L.pages} pages sont rattachées à ton compte : connecte-toi, et tu peux le télécharger quand tu veux, sur n'importe quel appareil.`
+      : `Merci pour ton achat ! Tes ${L.pages} pages t'attendent : un clic pour télécharger le PDF.` }) +
+    eButton(`Télécharger mon ${L.nom}`, surCompte ? L.url : L.url + '#cle=' + encodeURIComponent(key)) +
+    eLinkLine(surCompte ? 'Connecte-toi si on te le demande : aucun code à recopier.' : 'Le bouton ouvre la page du livret, prête à télécharger.') +
+    commande +
     eAside({ kicker: 'Avec ton livret', title: 'L\'audio de chaque mot est sur le site', text: 'Le livret suit le parcours en ligne, gratuit : chaque leçon y a son audio, ses exercices et ses jeux.', cta: 'Ouvrir le parcours', url: 'https://koreanstories.fr/cours.html' }) +
     ePara('Ce livret est réservé à ton usage personnel : merci de ne pas le partager ni le publier en ligne.', { size: 13, color: EC.faint, top: 22 }) +
+    ePara((surCompte ? 'Référence de ta commande, utile seulement si tu nous écris' : 'Ta clé, au cas où') + ' : <span style="font-family:Menlo,Consolas,monospace;white-space:nowrap">' + key + '</span>', { size: 12, color: EC.faint, top: 10 }) +
     eHelp();
-  const html = emailShell({ title: `Ton ${L.nom} est prêt`, preheader: `Ta clé de téléchargement est dans cet e-mail. ${L.sous}.`, label: L.nom, inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
+  const html = emailShell({ title: `Ton ${L.nom} est prêt`, preheader: surCompte ? 'Ton livret est rattaché à ton compte : rien à recopier.' : `Un clic pour télécharger. ${L.sous}.`, label: L.nom, inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });
   await sendEmail(email, `Ton ${L.nom} est prêt`, html, env);
 }
 
@@ -2203,7 +2275,7 @@ async function sendBookletAlreadyPremiumEmail(email, env, niveau = 'a1') {
   const inner =
     eOpen({ kr: '이미 있어요', krFr: 'Déjà à toi', title: `Ton ${L.nom} était déjà inclus.`, lead: `Ton compte a le Premium, qui comprend <strong>tous les livrets</strong>. Tu n'avais donc pas besoin de l'acheter.` }) +
     eButton(`Télécharger mon ${L.nom}`, L.url) +
-    eLinkLine('Utilise ta clé Premium habituelle sur la page du livret, ou connecte-toi à ton compte.') +
+    eLinkLine('Connecte-toi à ton compte : le livret se télécharge directement.') +
     eAside({ kicker: 'Remboursement', title: 'Tu veux récupérer tes 5 € ?', text: 'Réponds simplement à cet e-mail en le demandant : on te rembourse sur le même moyen de paiement, sans question.' }) +
     eHelp();
   const html = emailShell({ title: `Ton ${L.nom} était déjà inclus`, preheader: 'Ton Premium comprend déjà tous les livrets. On peut te rembourser.', label: L.nom, inner, reason: 'Tu reçois cet e-mail suite à ton achat sur koreanstories.fr.' });

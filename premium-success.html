@@ -50,24 +50,14 @@
     <svg viewBox="0 0 24 24"><path d="M2 20h20M5 20l-2-9 5 4 4-8 4 8 5-4-2 9z"/></svg>
   </div>
   <h1>Merci pour ton soutien !</h1>
-  <p class="sc-sub">Ta commande est confirmée. Tu vas recevoir un email avec ta clé de licence dans quelques instants.</p>
+  <p class="sc-sub" id="scSub">Ta commande est confirmée. On active ton Premium sur ton compte…</p>
 
-  <div class="sc-steps">
-    <div class="sc-steps-title">Comment activer ton Premium</div>
-    <div class="sc-step">
-      <div class="sc-num">1</div>
-      <div class="sc-step-text">Vérifie ta boîte mail (et les spams), tu recevras <strong>un email avec ta clé</strong></div>
-    </div>
-    <div class="sc-step">
-      <div class="sc-num">2</div>
-      <div class="sc-step-text">Copie ta clé et colle-la dans le champ ci-dessous</div>
-    </div>
-    <div class="sc-step">
-      <div class="sc-num">3</div>
-      <div class="sc-step-text">Clique <strong>Débloquer</strong>, ton Premium est activé instantanément</div>
-    </div>
+  <div class="sc-steps" id="scEtat" role="status">
+    <div class="sc-steps-title">Activation</div>
+    <div class="sc-step-text" id="scEtatTxt">Un instant, on vérifie ton paiement (quelques secondes).</div>
   </div>
-
+  <details id="scCle" style="text-align:left;margin-bottom:22px">
+    <summary style="cursor:pointer;font-size:.85rem;font-weight:700;color:var(--t3)">Tu as reçu une clé par e-mail ?</summary>
   <div class="sc-lic">
     <div class="sc-lic-label">Entre ta clé de licence</div>
     <div class="sc-lic-row">
@@ -76,15 +66,47 @@
     </div>
     <div class="sc-lic-msg" id="licMsg"></div>
   </div>
+  </details>
 
   <a href="app.html" class="sc-btn">Aller dans l'app →</a>
-  <p class="sc-note">Tu peux aussi activer ta clé plus tard dans <strong>Réglages → Premium</strong></p>
+  <p class="sc-note">Ton Premium est rattaché à ton compte : connecte-toi sur n'importe quel appareil, il te suit.</p>
   <p class="sc-note" style="margin-top:10px"><a href="cgv.html" style="color:var(--gold-text)">CGV/CGU</a> · <a href="confidentialite.html" style="color:var(--gold-text)">Confidentialité</a> · <a href="mentions-legales.html" style="color:var(--gold-text)">Mentions légales</a></p>
 </div>
 
 </main>
 <script src="ks.js"></script>
+<script src="ks-achat.js"></script>
 <script>
+/* Retour de Stripe : le webhook rattache l'achat au compte en quelques
+   secondes. On interroge le worker plusieurs fois avant de conclure. */
+(function(){
+  var txt = document.getElementById('scEtatTxt'), sub = document.getElementById('scSub');
+  var essais = 0;
+  function fin(ok){
+    if (ok) {
+      sub.textContent = 'Ta commande est confirmée.';
+      txt.innerHTML = '<strong>Ton Premium est actif sur ton compte.</strong> Rien d\'autre à faire : il te suit sur tous tes appareils.';
+      var d = document.getElementById('scCle'); if (d) d.style.display = 'none';
+    } else {
+      txt.innerHTML = 'Ton paiement est bien reçu. L\'activation prend parfois une minute : recharge cette page, ou connecte-toi avec le compte utilisé pour l\'achat. Tu peux aussi utiliser le lien reçu par e-mail.';
+    }
+  }
+  function essai(){
+    if (!window.KSAchat) return setTimeout(essai, 200);
+    KSAchat.verifier(true).then(function(d){
+      if (d && d.premium) return fin(true);
+      if (d && d.booklets && d.booklets.length && essais >= 2) {
+        sub.textContent = 'Ta commande est confirmée.';
+        txt.innerHTML = '<strong>Ton livret est rattaché à ton compte.</strong> ' + d.booklets.map(function(n){ return '<a href="livret-' + n + '.html" style="color:var(--gold-text);font-weight:700">Télécharger le livret ' + n.toUpperCase() + '</a>'; }).join(' · ');
+        var c = document.getElementById('scCle'); if (c) c.style.display = 'none';
+        return;
+      }
+      if (d === null && essais === 0) { essais = 99; return fin(false); } /* pas connecté */
+      if (++essais < 8) setTimeout(essai, 2500); else fin(false);
+    });
+  }
+  essai();
+})();
 document.getElementById('licBtn').addEventListener('click', function(){
   var key = document.getElementById('licInput').value.trim();
   var msg = document.getElementById('licMsg');
