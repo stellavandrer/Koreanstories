@@ -278,7 +278,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-14.1 (demande d itineraire voyage)\n' +
+      'Korean Stories Premium API, v2026-12-14.2 (paiements des itineraires)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -1166,6 +1166,25 @@ async function handleReviewNotify(request, env) {
 // pourrait faire écrire ce qu'il veut à un inconnu depuis notre adresse.
 const VOYAGE_PRIX = { 'Essentiel': 15, 'Complet': 30, 'Sérénité': 50 };
 
+const VOYAGE_LINKS = {
+  plink_1UmfxePab8Hr1KXakuoBhlnb: 'Essentiel',
+  plink_1UmfzCPab8Hr1KXalH3rv62x: 'Complet',
+  plink_1Umg08Pab8Hr1KXaQxtdUems: 'Sérénité',
+  plink_1Umg1MPab8Hr1KXahx9HRqfx: 'Semaine supplémentaire',
+};
+
+// Prévient contact@ qu'un itinéraire vient d'être payé. Aucune licence créée.
+async function handleVoyagePaiement(session, email, env) {
+  const formule = VOYAGE_LINKS[session.payment_link];
+  const montant = ((session.amount_total || 0) / 100).toFixed(2).replace('.', ',');
+  const ref = String(session.custom_fields?.[0]?.text?.value || 'non indiquée').slice(0, 60);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  await sendEmail('contact@koreanstories.fr',
+    `Itinéraire payé : ${formule}, ${montant} € (${ref.replace(/[\r\n]+/g, ' ')})`,
+    `<p>Un paiement vient d'arriver.</p><p>Formule : <strong>${esc(formule)}</strong><br>Montant : ${montant} €<br>Référence : ${esc(ref)}<br>E-mail : ${esc(email)}</p>`,
+    env, { 'Reply-To': email });
+}
+
 async function handleVoyageRequest(request, env) {
   const repondre = (o, status) => corsResponse(JSON.stringify(o), status);
   let b = {};
@@ -1353,6 +1372,13 @@ async function handleCheckout(session, env) {
   const email = session.customer_email || session.customer_details?.email;
   console.log('[KS] checkout email:', email, '| mode:', session.mode);
   if (!email) { console.log('[KS] no email found, aborting'); return; }
+
+  // Paiement d'un itinéraire de voyage : ce n'est PAS un achat Premium.
+  // Sans ce retour, 15 € donnerait un livret et 30 ou 50 € l'accès à vie.
+  // NE PAS RETIRER ; tout nouveau lien de voyage doit être ajouté ici.
+  if (VOYAGE_LINKS[session.payment_link]) {
+    return handleVoyagePaiement(session, email, env);
+  }
 
   // Achat du Livret A1 seul (Payment Link distinct, 5€, hors abonnement) :
   // reconnu via la métadonnée `product=livret-a1` posée sur le Payment Link
