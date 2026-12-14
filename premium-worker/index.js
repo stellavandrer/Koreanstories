@@ -148,6 +148,9 @@ export default {
       return handleNewsletter(request, env);
     }
 
+    // Demande d'itinéraire (voyage.html) : deux e-mails, aucun paiement ici.
+    if (request.method === 'POST' && url.pathname === '/voyage-request') { return handleVoyageRequest(request, env); }
+
     // Alerte e-mail quand quelqu'un depose un avis (avis.html).
     if (request.method === 'POST' && url.pathname === '/review-notify') {
       return handleReviewNotify(request, env);
@@ -275,7 +278,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-03.5 (objet de l offre de decembre, lecture pyong-seng)\n' +
+      'Korean Stories Premium API, v2026-12-14.1 (demande d itineraire voyage)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -1155,6 +1158,61 @@ async function handleReviewNotify(request, env) {
   // On repond toujours OK : l'avis est deja enregistre cote Firestore, un echec
   // d'e-mail ne doit jamais faire croire a la visiteuse que son avis est perdu.
   return corsResponse(JSON.stringify({ ok: true }), 200);
+}
+
+// ── Demande d'itinéraire Corée (voyage.html) ─────────────────────────────────
+// Envoie la demande à contact@ et une confirmation à la personne. Rien n'est
+// stocké. La confirmation ne recopie AUCUN texte libre : sinon n'importe qui
+// pourrait faire écrire ce qu'il veut à un inconnu depuis notre adresse.
+const VOYAGE_PRIX = { 'Essentiel': 15, 'Complet': 30, 'Sérénité': 50 };
+
+async function handleVoyageRequest(request, env) {
+  const repondre = (o, status) => corsResponse(JSON.stringify(o), status);
+  let b = {};
+  try { b = await request.json(); } catch (e) {}
+  const brut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const esc = (v) => String(v).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  if (brut(b.website, 200)) return repondre({ ok: true, ref: 'VOY-0' }, 200); // robot
+  const email = brut(b.email, 120).toLowerCase();
+  const prenom = brut(b.prenom, 30).replace(/[^\p{L} '\-]/gu, '');
+  const formule = brut(b.formule, 20);
+  const d1 = brut(b.depart_date, 10), d2 = brut(b.retour_date, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/;
+  if (!prenom || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}$/.test(email) || !Object.hasOwn(VOYAGE_PRIX, formule)
+      || !date.test(d1) || !date.test(d2) || d2 < d1) {
+    return repondre({ ok: false, error: 'invalid' }, 400);
+  }
+  if (await rateLimited(request, env, 'voyage', 4, 3600)) return repondre({ ok: false, error: 'rate_limited' }, 429);
+
+  const jours = Math.round((Date.parse(d2) - Date.parse(d1)) / 86400000) + 1;
+  const prix = VOYAGE_PRIX[formule] + (jours > 14 ? Math.ceil((jours - 14) / 7) * 5 : 0);
+  const ref = 'VOY-' + Date.now().toString(36).toUpperCase();
+  const champs = [
+    ['Référence', ref], ['Prénom', prenom], ['Email', email], ['Formule', formule + ' (' + prix + ' €)'],
+    ['Départ', d1], ['Retour', d2 + (b.flex ? ' (dates flexibles)' : '')], ['Durée', jours + ' jours'],
+    ['Voyageurs', b.voyageurs], ['Ville de départ', b.depart], ['Budget', b.budget],
+    ['Première fois en Corée', b.premiere], ['Niveau de coréen', b.niveau], ['Hébergement réservé', b.hebergement],
+    ['Envies', b.envies], ['Villes', b.villes], ['Rythme', b.rythme], ['Lieux précis', b.lieux],
+    ['Contraintes', b.contraintes], ['Autre', b.autre]
+  ];
+  const lignes = champs.map(([k, v]) => '<p style="margin:0 0 6px"><strong>' + k + ' :</strong> ' +
+    (esc(brut(v, 1500)) || 'non précisé').replace(/\n/g, '<br>') + '</p>').join('');
+
+  const envoi = await sendEmail('contact@koreanstories.fr', 'Demande itinéraire Corée : ' + prenom + ' (' + formule + ')',
+    '<div style="font-family:system-ui,sans-serif">' + lignes + '</div>', env, { 'Reply-To': email });
+  if (!envoi || !envoi.id) return repondre({ ok: false, error: 'send_failed' }, 502);
+
+  try {
+    await sendEmail(email, 'Ta demande d’itinéraire est bien arrivée (' + ref + ')',
+      '<div style="font-family:system-ui,sans-serif;max-width:520px;line-height:1.7">' +
+      '<p>Bonjour ' + esc(prenom) + ',</p>' +
+      '<p>Ta demande d’itinéraire en Corée est bien arrivée : formule <strong>' + formule + '</strong> (' + prix + ' €), ' +
+      jours + ' jours, référence ' + ref + '.</p>' +
+      '<p>Je te réponds sous 48h ouvrées. Il n’y a rien à payer pour l’instant.</p>' +
+      '<p>Korean Stories</p></div>', env);
+  } catch (e) { console.log('[KS] voyage confirmation error', e); }
+  return repondre({ ok: true, ref }, 200);
 }
 
 async function handleNewsletter(request, env) {

@@ -402,6 +402,7 @@ CONFIDENTIALITE = """
         <tr><td><strong>Avis</strong> (facultatif) : prénom, note, commentaire, date, choix de publication</td><td>Publier ton avis, améliorer le site</td><td>Consentement</td><td>Jusqu'à ce que tu le supprimes, ou avec ton compte</td></tr>
         <tr><td><strong>Newsletter</strong> (facultatif) : e-mail, prénom si connu</td><td>T'envoyer la lettre</td><td>Consentement</td><td>Jusqu'à ta désinscription. Ensuite l'adresse reste marquée « désinscrite » pour ne plus te solliciter (intérêt légitime)</td></tr>
         <tr><td><strong>Achat Premium</strong> : e-mail, offre, date, montant, identifiant Stripe, clé de licence, statut</td><td>Te livrer l'accès, te facturer, gérer ton abonnement</td><td>Contrat ; obligation légale (comptabilité)</td><td>10 ans pour les pièces comptables ; clé et statut le temps de l'accès</td></tr>
+        <tr><td><strong>Demande d'itinéraire de voyage</strong> : prénom, e-mail, dates, voyageurs, budget, envies et ce que tu écris (n'indique que l'utile)</td><td>Répondre à ta demande et préparer l'itinéraire</td><td>Mesures précontractuelles puis contrat (art. 6.1.b RGPD)</td><td>3 ans maximum après le dernier échange ; pièces comptables 10 ans</td></tr>
         <tr><td><strong>Demande de rétractation ou message</strong> : nom, e-mail, contenu</td><td>Traiter ta demande, te répondre</td><td>Contrat ; obligation légale ; intérêt légitime</td><td>Le temps du traitement puis 3 ans maximum</td></tr>
         <tr><td><strong>Données techniques</strong> : adresse IP, date, page demandée</td><td>Servir le site et le protéger</td><td>Intérêt légitime</td><td>Selon l'hébergeur et nos prestataires (journaux courts). L'éditeur n'y a pas accès</td></tr>
         <tr><td><strong>Mesure d'audience</strong> (facultative) : pages vues, pays, navigateur, et passage aux étapes des leçons (compteurs sans identifiant), sans cookie</td><td>Savoir quelles pages améliorer</td><td>Consentement</td><td>Selon Cloudflare ; rien n'est collecté sans ton accord</td></tr>
@@ -430,7 +431,7 @@ CONFIDENTIALITE = """
       <tbody>
         <tr><td>GitHub, Inc.</td><td>Hébergement des pages du site</td><td>États-Unis</td></tr>
         <tr><td>Google (Firebase : authentification et base de données)</td><td>Comptes, synchronisation, classement, avis</td><td>Données stockées dans la région {{firebase_region}} ; société américaine</td></tr>
-        <tr><td>Cloudflare, Inc.</td><td>Traitement des licences Premium, de la newsletter et des demandes de rétractation ; mesure d'audience si tu l'acceptes</td><td>États-Unis</td></tr>
+        <tr><td>Cloudflare, Inc.</td><td>Traitement des licences Premium, de la newsletter, des demandes d'itinéraire et de rétractation ; mesure d'audience si tu l'acceptes</td><td>États-Unis</td></tr>
         <tr><td>Stripe Payments Europe, Ltd. (Irlande) et Stripe, LLC</td><td>Paiement. L'éditeur ne voit jamais ton numéro de carte</td><td>Irlande, États-Unis</td></tr>
         <tr><td>Resend</td><td>Envoi des e-mails (licence, accusés de réception, newsletter)</td><td>États-Unis</td></tr>
       </tbody>
@@ -487,6 +488,7 @@ CGV = """
   <nav class="toc" aria-label="Sommaire">
     <a href="#a1">A. Utiliser Korean Stories</a>
     <a href="#b1">B. Acheter le Premium</a>
+    <a href="#c1">C. Itinéraire de voyage</a>
     <a href="#b9">Garantie légale de conformité</a>
     <a href="#b11">Médiation et litiges</a>
   </nav>
@@ -610,6 +612,25 @@ CGV = """
 
   <h3>B12. Modification des conditions</h3>
   <div class="card"><p>Les conditions applicables à une commande sont celles en vigueur le jour où tu la passes. Si elles changent pendant un abonnement, tu en es informé·e et tu peux résilier.</p></div>
+
+  <h2 id="c1">C. Commander un itinéraire de voyage (CGV)</h2>
+
+  <h3>C1. La prestation</h3>
+  <div class="card">
+    <p>Un service de <strong>conseil et de planification</strong> d'un voyage en Corée du Sud, livré par écrit (PDF et e-mail). Il ne comprend ni vente ni réservation de transport, d'hébergement ou d'activités : tu réserves toi-même auprès des prestataires de ton choix. Les horaires, prix et ouvertures peuvent changer après la livraison : vérifie-les avant de partir.</p>
+    <ul>
+      <li><strong>Essentiel, 15 €</strong> : itinéraire jour par jour, liste d'adresses, conseils transports et budget, 1 série de modifications. Livré sous 5 jours ouvrés.</li>
+      <li><strong>Complet, 30 €</strong> : l'Essentiel, une fiche de phrases coréennes, des conseils de culture et de savoir-vivre, 2 séries de modifications. Livré sous 7 jours ouvrés.</li>
+      <li><strong>Sérénité, 50 €</strong> : le Complet, un suivi par e-mail pendant le voyage, avec réponse sous 24 h ouvrées (heure française), et des ajustements sur place. Livré sous 7 jours ouvrés.</li>
+    </ul>
+    <p>Tarifs d'ouverture, pour un voyage jusqu'à 14 jours et 4 personnes. Au-delà de 14 jours : 5 € par semaine supplémentaire entamée.</p>
+  </div>
+
+  <h3>C2. Commande, paiement et délais</h3>
+  <div class="card"><p>Le formulaire est une demande sans engagement. Après réponse (sous 48 h ouvrées), tu reçois le récapitulatif, le prix et le lien de paiement. La commande est ferme au paiement. Les délais de livraison courent à partir du paiement.</p></div>
+
+  <h3>C3. Droit de rétractation</h3>
+  <div class="card"><p>Tu as 14 jours à compter de ta commande pour te rétracter, avec la <a href="retractation.html">fonction de rétractation</a> ou par e-mail. Si tu demandes expressément que le travail commence avant la fin de ce délai et que tu te rétractes en cours de réalisation, tu paies la part du travail déjà fournie (art. L221-25 du Code de la consommation). Une fois la prestation entièrement réalisée, avec ton accord exprès et après que tu as reconnu perdre ce droit, la rétractation n'est plus possible (art. L221-28, 1°).</p></div>
 """
 
 # ═════════════════════════════════════════════════════════════════════════════
