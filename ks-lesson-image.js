@@ -493,7 +493,7 @@
       bp.className = 'ks-banner ks-banner--photo';
       var im = document.createElement('img');
       im.className = 'ks-banner-photo';
-      im.alt = ''; im.loading = 'lazy';
+      im.alt = ''; im.loading = 'eager'; im.decoding = 'async'; im.setAttribute('fetchpriority','high');
       im.onload = function(){ im.classList.add('loaded'); };
       im.src = local;
       bp.appendChild(im);
@@ -538,7 +538,10 @@
     });
   }
 
-  if (document.readyState === 'loading') {
+  /* Si le script est chargé de façon synchrone en fin de <body>, le contenu
+     est déjà dans le DOM : on insère tout de suite, avant le premier rendu,
+     pour que la bannière ne décale pas la page (CLS). */
+  if (document.readyState === 'loading' && !(document.body && document.querySelector('main, .main, .shell, .wrap'))) {
     document.addEventListener('DOMContentLoaded', inject);
   } else {
     inject();
