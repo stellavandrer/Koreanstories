@@ -203,6 +203,36 @@ export default {
       return json({ success: true, message: `Calendrier (jour ${n}${rattrapage ? ', rattrapage' : ''}) envoyé en test à ${to}.` });
     }
 
+    // Invitation à laisser un avis : test à soi-même, puis envoi unique à tous les inscrits.
+    // /avis-invite/send exige &confirm=OUI et ne part qu'une fois (verrou KV).
+    if (request.method === 'GET' && (url.pathname === '/avis-invite/test-send' || url.pathname === '/avis-invite/send')) {
+      const token = url.searchParams.get('token');
+      if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
+      if (url.pathname === '/avis-invite/test-send') {
+        const to = testRecipient(env);
+        const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(to);
+        await sendEmail(to, AVIS_SUJET, avisInviteEmail({}, u), env);
+        return json({ success: true, message: 'Invitation avis envoyée en test à ' + to + '.' });
+      }
+      if (url.searchParams.get('confirm') !== 'OUI') return json({ success: false, message: 'Ajoute &confirm=OUI pour envoyer à tous les inscrits.' }, 400);
+      if (await env.KS_LICENSES.get('avis:invite:envoye')) return json({ success: false, message: 'Déjà envoyé.' }, 409);
+      await env.KS_LICENSES.put('avis:invite:envoye', new Date().toISOString());
+      const contacts = await listActiveContacts(env);
+      let ok = 0, ko = 0;
+      for (const c of contacts) {
+        const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(c.email);
+        try {
+          await sendEmail(c.email, AVIS_SUJET, avisInviteEmail(c, u), env, {
+            'List-Unsubscribe': `<${u}>, <mailto:contact@koreanstories.fr?subject=Desinscription>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+          });
+          ok++;
+        } catch (e) { ko++; }
+        await new Promise(r => setTimeout(r, 150));
+      }
+      return json({ success: true, message: `Invitation envoyée : ${ok} réussis, ${ko} échecs.` });
+    }
+
     if (request.method === 'GET' && (url.pathname === '/promo/test-send' || url.pathname === '/promo/send')) {
       const token = url.searchParams.get('token');
       if (!env.NEWSLETTER_TEST_TOKEN || token !== env.NEWSLETTER_TEST_TOKEN) return new Response('Forbidden', { status: 403 });
@@ -278,7 +308,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-14.2 (paiements des itineraires)\n' +
+      'Korean Stories Premium API, v2026-12-21.1 (invitation avis)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -2443,6 +2473,28 @@ function promoDecembreEmail(contact, unsubUrl) {
     label: 'Offre de décembre', inner, unsubUrl
   });
 }
+/* ───── Invitation à laisser un avis (envoi unique aux inscrits) ───── */
+const AVIS_URL = 'https://koreanstories.fr/avis.html';
+const AVIS_SUJET = `Ton avis nous aide à faire évoluer Korean Stories`;
+function avisInviteEmail(contact, unsubUrl) {
+  const prenom = contact && contact.first_name ? escHtml(contact.first_name) : '';
+  const lettre = `
+        <tr><td class="px" style="padding:36px 40px 0">
+          <p class="t" style="margin:0 0 14px;font-family:${ESERIF};font-size:24px;line-height:1.35;color:${EC.navy};font-weight:700">${prenom ? `${prenom}, ` : ''}ton avis compte pour nous.</p>
+          <p class="t2" style="margin:0 0 12px;font-size:15.5px;line-height:1.75;color:${EC.muted}">Korean Stories est un petit projet, fait par une seule personne. Ce que tu y apprécies, ce qui te manque, ce qui t'a bloqué : c'est exactement ce qui nous aide à décider quoi améliorer ensuite.</p>
+          <p class="t2" style="margin:0;font-size:15.5px;line-height:1.75;color:${EC.muted}">Si tu as <strong class="t" style="color:${EC.text}">une minute</strong>, laisse-nous un petit mot sur la page des avis. Une note et quelques lignes suffisent. Les bons points comme les critiques sont les bienvenus, on lit tout.</p>
+        </td></tr>`;
+  const inner = lettre +
+    eButton('Laisser mon avis', AVIS_URL, { top: 28 }) +
+    eLinkLine('Il faut être connecté pour publier un avis. Pas encore de compte ? <a href="https://koreanstories.fr/signup.html?next=%2Favis.html" class="gold" style="color:' + EC.goldText + ';font-weight:700;text-decoration:none">Crée-le gratuitement</a>.') +
+    `<tr><td class="px t2" style="padding:28px 40px 0;font-size:14px;line-height:1.7;color:${EC.muted}"><strong class="t" style="color:${EC.text}">Merci</strong> d'apprendre le coréen avec nous. Tu préfères écrire en privé ? Réponds simplement à cet e-mail : une vraie personne te lit.</td></tr>`;
+  return emailShell({
+    title: 'Ton avis nous aide',
+    preheader: 'Une minute pour nous dire ce que tu penses de Korean Stories.',
+    label: 'Ton avis', inner, unsubUrl
+  });
+}
+
 const PROMO_SUJET = `Fin d'année : l'accès à vie à ${PROMO_DECEMBRE.prix} € au lieu de ${PROMO_DECEMBRE.avant} €, jusqu'au 31 décembre`;
 
 // ══════════════════════════════════════════════════════════════════════════
