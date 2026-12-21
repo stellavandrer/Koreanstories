@@ -215,22 +215,9 @@ export default {
         return json({ success: true, message: 'Invitation avis envoyée en test à ' + to + '.' });
       }
       if (url.searchParams.get('confirm') !== 'OUI') return json({ success: false, message: 'Ajoute &confirm=OUI pour envoyer à tous les inscrits.' }, 400);
-      if (await env.KS_LICENSES.get('avis:invite:envoye')) return json({ success: false, message: 'Déjà envoyé.' }, 409);
-      await env.KS_LICENSES.put('avis:invite:envoye', new Date().toISOString());
-      const contacts = await listActiveContacts(env);
-      let ok = 0, ko = 0;
-      for (const c of contacts) {
-        const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(c.email);
-        try {
-          await sendEmail(c.email, AVIS_SUJET, avisInviteEmail(c, u), env, {
-            'List-Unsubscribe': `<${u}>, <mailto:contact@koreanstories.fr?subject=Desinscription>`,
-            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
-          });
-          ok++;
-        } catch (e) { ko++; }
-        await new Promise(r => setTimeout(r, 150));
-      }
-      return json({ success: true, message: `Invitation envoyée : ${ok} réussis, ${ko} échecs.` });
+      const r = await sendAvisInviteATous(env);
+      if (r.deja) return json({ success: false, message: 'Déjà envoyé.' }, 409);
+      return json({ success: true, message: `Invitation envoyée : ${r.ok} réussis, ${r.ko} échecs.` });
     }
 
     if (request.method === 'GET' && (url.pathname === '/promo/test-send' || url.pathname === '/promo/send')) {
@@ -308,7 +295,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-21.1 (invitation avis)\n' +
+      'Korean Stories Premium API, v2026-12-21.2 (invitation avis, envoi programme 10h)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -335,6 +322,8 @@ export default {
     /* Le calendrier de l'Avent a son propre déclencheur quotidien : il ne
        doit surtout pas lancer la newsletter (elle partirait un jour de trop). */
     if (controller.cron === AVENT.cron) { ctx.waitUntil(sendAventDuJour(env)); return; }
+    /* Envoi programmé UNE FOIS de l'invitation aux avis (21/12/2026, 9h UTC = 10h à Paris). */
+    if (controller.cron === '0 9 21 12 *') { ctx.waitUntil(sendAvisInviteATous(env)); return; }
     ctx.waitUntil(sendNewsletterDuJour(controller.cron, env));
   }
 };
@@ -2493,6 +2482,26 @@ function avisInviteEmail(contact, unsubUrl) {
     preheader: 'Une minute pour nous dire ce que tu penses de Korean Stories.',
     label: 'Ton avis', inner, unsubUrl
   });
+}
+
+/* Envoi unique à tous les inscrits actifs (verrou KV : ne part qu'une fois). */
+async function sendAvisInviteATous(env) {
+  if (await env.KS_LICENSES.get('avis:invite:envoye')) return { deja: true, ok: 0, ko: 0 };
+  await env.KS_LICENSES.put('avis:invite:envoye', new Date().toISOString());
+  const contacts = await listActiveContacts(env);
+  let ok = 0, ko = 0;
+  for (const c of contacts) {
+    const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(c.email);
+    try {
+      await sendEmail(c.email, AVIS_SUJET, avisInviteEmail(c, u), env, {
+        'List-Unsubscribe': `<${u}>, <mailto:contact@koreanstories.fr?subject=Desinscription>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+      });
+      ok++;
+    } catch (e) { ko++; }
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return { deja: false, ok, ko };
 }
 
 const PROMO_SUJET = `Fin d'année : l'accès à vie à ${PROMO_DECEMBRE.prix} € au lieu de ${PROMO_DECEMBRE.avant} €, jusqu'au 31 décembre`;
