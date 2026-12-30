@@ -153,7 +153,7 @@
     /* Compteur d'engagement : combien de fois l'utilisateur a chargé une page */
     var views = parseInt(ls('ks_session_views') || '0', 10) + 1;
     lsSet('ks_session_views', String(views));
-    if (views < 2) return; /* on attend la 2e visite minimum */
+    if (views < 4) return; /* on attend la 4e visite : quelqu'un qui revient vraiment */
     setTimeout(function () {
       if (deferredPrompt) whenCookiesDone(showBanner);
     }, 4000);
@@ -234,7 +234,7 @@
   if (isIOSSafari()) {
     var iosViews = parseInt(ls('ks_session_views') || '0', 10) + 1;
     lsSet('ks_session_views', String(iosViews));
-    if (iosViews >= 2) {
+    if (iosViews >= 4) {
       setTimeout(function () { whenCookiesDone(showIOSBanner); }, 4000);
     }
   }
