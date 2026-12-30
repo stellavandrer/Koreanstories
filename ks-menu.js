@@ -61,8 +61,12 @@
       ['histoires.html','Histoires',IC.book],
       ['vocabulaire.html','Vocabulaire par thème',IC.cards],
       ['dictionnaire.html','Dictionnaire',IC.dico],
+      ['grammaire.html','Grammaire',IC.grammar]
+    ]},
+    /* Hangeul (tableau de référence) et les PDF à imprimer : utiles, mais pas
+       à chaque visite. Ils quittent la liste visible pour la garder à 5 lignes. */
+    { title:'Ressources', sub:true, items:[
       ['hangeul.html','Hangeul',IC.hangeul],
-      ['grammaire.html','Grammaire',IC.grammar],
       /* Une seule entree pour TOUT ce qui s'imprime — livrets ET fiches.
          Avant : « Livret A1 a imprimer » ici, plus « Ressources » dans la
          liste secondaire : deux lignes pour la meme idee, et chaque nouveau
