@@ -876,7 +876,7 @@ a.nc.active-card:hover{border-color:rgba(37,99,235,.45)}
   .hero-cta{grid-column:1/-1;margin-top:14px}
   .hero-cta-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e0c48a,var(--gold));color:#3a2c12;font-weight:800;font-size:14px;padding:12px 20px;border-radius:100px;text-decoration:none;box-shadow:0 8px 22px rgba(201,169,110,.35);}
   .hero-cta-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-  .hero-path{margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--t3)}
+  .hero-path{margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--t3)}
 
   /* Accordéon par niveau : seul le niveau courant est déplié */
   .lvc-toggle{cursor:pointer}
@@ -2179,7 +2179,7 @@ function rPdfs(lv){
       const cta=document.createElement('div'); cta.className='hero-cta';
       if(gDone===0){
         const pe=document.querySelector('.page-enter'); if(pe) pe.classList.add('ks-new');
-        cta.innerHTML=`<a class="hero-cta-btn" href="${activeHref||'lecon.html'}">Commencer par le Hangeul <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a><div class="hero-path">Hangeul → A1 → A2 → B1 → B2</div>`;
+        cta.innerHTML=`<a class="hero-cta-btn" href="${activeHref||'lecon.html'}">Commencer par le Hangeul <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a><div class="hero-path">Alphabet → A1 débutant → A2 → B1 → B2 avancé</div>`;
       } else {
         cta.innerHTML=`<a class="hero-cta-btn" href="${activeHref||'lecon.html'}"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Reprendre l'apprentissage</a><div class="hero-path">${gDone}/${gTotal} activités · ${pct}% du parcours complété</div>`;
       }
