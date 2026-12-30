@@ -178,6 +178,9 @@
         'text-align:center;font-size:.7rem;font-weight:700;color:var(--tx-muted,#626976);',
         'text-transform:uppercase;letter-spacing:.1em;margin:.4rem 0',
       '}',
+      '.ks-nav-position a{color:inherit;text-decoration:none}',
+      '.ks-nav-bar{height:6px;border-radius:99px;background:rgba(127,127,127,.22);margin:.45rem auto 0;max-width:260px;overflow:hidden}',
+      '.ks-nav-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e0c48a,#b08d4c)}',
       '@media (max-width:480px){',
         '.ks-nav-pair{grid-template-columns:1fr;gap:.5rem}',
         '.ks-nav-pair > a, .ks-nav-pair > div.placeholder{min-height:56px}',
@@ -251,7 +254,10 @@
     var container = document.createElement('div');
     container.innerHTML =
       '<div class="ks-nav-position">' +
-        n.current.lvlName + ' · Étape ' + n.position + ' sur ' + n.total +
+        '<a href="cours.html" title="Voir tout le parcours">' +
+        n.current.lvlName + ' · Étape ' + n.position + ' sur ' + n.total + ' · voir le parcours' +
+        '</a>' +
+        '<div class="ks-nav-bar" role="progressbar" aria-label="Avancée dans le parcours" aria-valuemin="0" aria-valuemax="' + n.total + '" aria-valuenow="' + n.position + '"><i style="width:' + Math.max(2, Math.round(100 * n.position / n.total)) + '%"></i></div>' +
       '</div>' +
       '<div class="ks-nav-pair">' + prevHtml + nextHtml + '</div>';
 
