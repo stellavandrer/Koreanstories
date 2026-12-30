@@ -299,6 +299,21 @@
     ensureStyle();
     ensureWidget();
     render();
+    /* Toucher le compteur de vies (téléphone) : petite bulle d'explication.
+       Les infobulles au survol n'existent pas au toucher. */
+    document.addEventListener('click', function (e) {
+      var row = e.target.closest && e.target.closest('.lives-row');
+      if (!row || !row.title) return;
+      var old = document.getElementById('ks-lives-tip'); if (old) old.remove();
+      var tip = document.createElement('div');
+      tip.id = 'ks-lives-tip';
+      tip.setAttribute('role', 'status');
+      tip.textContent = row.title;
+      tip.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:9500;max-width:360px;margin:0 auto;' +
+        'background:#0F1B2D;color:#fff;border-radius:12px;padding:10px 14px;font:13px/1.45 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28)';
+      document.body.appendChild(tip);
+      setTimeout(function () { if (tip.parentNode) tip.remove(); }, 4500);
+    });
     if (!canPlay()) showBlocked();
   }
 
