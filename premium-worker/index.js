@@ -307,7 +307,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-30.4 (invitation avis, envoi programme 10h, e-mail du matin, rétractation annuel)\n' +
+      'Korean Stories Premium API, v2026-12-30.5 (e-mail du matin, annonce 31/12, rétractation annuel)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -333,7 +333,7 @@ export default {
        peuvent plus produire qu'un décalage de jour, jamais un doublon. */
     /* Le calendrier de l'Avent a son propre déclencheur quotidien : il ne
        doit surtout pas lancer la newsletter (elle partirait un jour de trop). */
-    if (controller.cron === AVENT.cron) { ctx.waitUntil(sendAventDuJour(env)); return; }
+    if (controller.cron === AVENT.cron) { ctx.waitUntil(sendMatinAnnonce(env)); ctx.waitUntil(sendAventDuJour(env)); return; }
     /* Envoi programmé UNE FOIS de l'invitation aux avis (21/12/2026, 9h UTC = 10h à Paris). */
     if (controller.cron === MATIN.cron) { ctx.waitUntil(sendMatinDuJour(env)); return; }
     if (controller.cron === '0 9 21 12 *') { ctx.waitUntil(sendAvisInviteATous(env)); return; }
@@ -3947,4 +3947,47 @@ async function sendMatinDuJour(env) {
     await new Promise(r => setTimeout(r, 550)); // Resend : 2 envois par seconde
   }
   console.log('[KS] matin', d, ok, 'envoyés', ko, 'échecs');
+}
+
+// ═══ ANNONCE DE « MON CORÉEN DU MATIN » (décision de Stella, 2026-12-30)
+// Un seul message aux abonnés de la newsletter, le 31/12 à 7 h (cron 0 6),
+// avec un lien pour ne pas recevoir l'e-mail du matin. Verrou KV : une seule fois.
+const MATIN_ANNONCE_JOUR = '2026-12-31';
+const MATIN_ANNONCE_SUJET = 'À partir du 1er janvier : un petit e-mail de coréen chaque matin';
+
+function matinAnnonceHtml(contact, stopUrl, unsubUrl) {
+  const prenom = contact && contact.first_name ? escHtml(contact.first_name) : '';
+  const inner =
+    eOpen({ kr: '좋은 아침', krFr: 'Bonjour (le matin)', title: `${prenom ? prenom + ', e' : 'E'}n janvier, un peu de coréen chaque matin.`, lead: 'Du 1er au 31 janvier 2027, tu recevras « Mon coréen du matin » à 8 h.' }) +
+    ePara('Chaque e-mail est court et se lit en une minute : <strong>un mot du jour</strong>, <strong>une phrase facile à lire à voix haute</strong>, <strong>l\'heure et la météo à Séoul</strong>, et de temps en temps une chanson, une célébrité ou un lieu à découvrir.') +
+    ePara('Tu reçois ce message parce que tu es abonné·e à la newsletter de Korean Stories. Cet e-mail quotidien est plus fréquent que la newsletter habituelle : si tu préfères ne pas le recevoir, un clic suffit, et tu continues à recevoir la newsletter.') +
+    eButton('Je ne veux pas l\'e-mail du matin', stopUrl, { top: 24 }) +
+    eLinkLine('Tu peux aussi le gérer sur la page <a href="https://koreanstories.fr/matin.html" style="color:' + EC.goldText + ';font-weight:700;text-decoration:none">Mon coréen du matin</a>.') +
+    ePara('À demain matin, ou pas : c\'est toi qui décides. 화이팅 !', { size: 14, top: 24 });
+  return emailShell({ title: 'Mon coréen du matin', preheader: 'Un mot, une phrase, l\'heure à Séoul : chaque matin de janvier. Tu peux refuser en un clic.', label: 'Nouveau', inner, unsubUrl });
+}
+
+async function sendMatinAnnonce(env) {
+  if (env.MATIN_ACTIF === '0') return { off: true };
+  if (jourParis() !== MATIN_ANNONCE_JOUR) return { horsDate: true };
+  if (await env.KS_LICENSES.get('matin:annonce:envoye')) return { deja: true };
+  await env.KS_LICENSES.put('matin:annonce:envoye', new Date().toISOString());
+  const contacts = await listActiveContacts(env);
+  let ok = 0, ko = 0;
+  for (const c of contacts) {
+    const email = String(c.email || '').trim().toLowerCase();
+    if (!email || await env.KS_LICENSES.get(MATIN_EXCLU + email)) continue;
+    const stop = await matinMailStopUrl(email, env);
+    const u = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(email);
+    try {
+      await sendEmail(email, MATIN_ANNONCE_SUJET, matinAnnonceHtml(c, stop, u), env, {
+        'List-Unsubscribe': `<${u}>, <mailto:contact@koreanstories.fr?subject=Desinscription>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+      });
+      ok++;
+    } catch (e) { ko++; }
+    await new Promise(r => setTimeout(r, 550));
+  }
+  console.log('[KS] annonce matin', ok, 'ok', ko, 'ko');
+  return { ok, ko };
 }
