@@ -232,6 +232,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-heig
     .parent-box label{display:block;font-size:12px;font-weight:600;margin:10px 0 6px}
     .parent-box input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--bd,#DAE3F2);background:var(--surf,#fff);color:var(--t);font:inherit}
     .age-set input:focus-visible,.parent-box input:focus-visible,.terms-row input:focus-visible{outline:3px solid var(--gold-text);outline-offset:2px}
+  .field[hidden]{display:none!important}
 </style>
   <script src="ks.js" defer></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -374,10 +375,10 @@ window.ksFirestore = function () {
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" hidden>
           <label for="pw2">Confirmer le mot de passe</label>
           <div class="field-pw">
-            <input type="password" id="pw2" placeholder="••••••••" autocomplete="new-password" aria-describedby="pw2Err" required oninput="checkPwMatch()"/>
+            <input type="password" id="pw2" placeholder="••••••••" autocomplete="new-password" aria-describedby="pw2Err" oninput="checkPwMatch()"/>
             <button type="button" class="pw-toggle" onclick="togglePw('pw2','eyePw2')" aria-label="Afficher ou masquer le mot de passe">
               <svg id="eyePw2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
@@ -458,7 +459,8 @@ window.ksFirestore = function () {
     const firstName = document.getElementById('firstName').value.trim();
     const email     = document.getElementById('email').value.trim().toLowerCase();
     const pw        = document.getElementById('pw').value;
-    const pw2       = document.getElementById('pw2').value;
+    /* Plus de champ de confirmation (le bouton œil permet de vérifier). */
+    const pw2       = pw;
     const terms     = document.getElementById('terms').checked;
     const ageEl     = document.querySelector('input[name="age"]:checked');
     const minor     = !!ageEl && ageEl.value === 'under15';
