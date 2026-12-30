@@ -488,6 +488,11 @@
     sideNav.appendChild(sb);
   }
 
+  /* XP : explication en infobulle (ordinateur) et pour les lecteurs d'écran. */
+  document.querySelectorAll('.bar-xp, .side-xp').forEach(function (x) {
+    if (!x.title) x.title = 'XP : des points d\'expérience. Tu en gagnes à chaque activité terminée.';
+  });
+
   /* ── Logo cliquable → tableau de bord (app.html), sur toutes les pages ── */
   document.querySelectorAll('.bar-logo, .side-logo, .ksm-logo').forEach(function (lg) {
     lg.style.cursor = 'pointer';

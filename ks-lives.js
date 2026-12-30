@@ -156,8 +156,14 @@
   }
 
   function render() {
+    var aide = isPremium()
+      ? 'Vies illimitées.'
+      : (get() >= MAX
+          ? 'Tes vies : chaque erreur en coûte une. Elles reviennent toutes seules, une toutes les 30 minutes.'
+          : 'Chaque erreur coûte une vie. Prochaine vie dans ' + formatDelay(nextRegenMs()) + ' (une toutes les 30 minutes).');
     document.querySelectorAll('.lives-row').forEach(function (row) {
       row.innerHTML = heartsHtml();
+      row.title = aide;
     });
   }
 

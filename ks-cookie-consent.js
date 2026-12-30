@@ -103,7 +103,10 @@
       '.ks-ck-sw2 input:focus-visible + .ks-ck-sw{outline:3px solid var(--gold-text,#71582B);outline-offset:2px}',
       '.ks-ck-btn:focus-visible,.ks-ck-link:focus-visible{outline:3px solid var(--gold-text,#71582B);outline-offset:2px}',
       '[data-theme="dark"] .ks-ck{background:var(--surf,#141e30)}',
-      '@media(max-width:420px){.ks-ck-btns{flex-direction:column}.ks-ck-btn{width:100%}.ks-ck-link{order:3;text-align:center}}'
+      '@media(max-width:420px){.ks-ck-wrap{padding:8px}.ks-ck{padding:12px 14px;border-radius:16px}',
+        '.ks-ck-title{font-size:13.5px;margin-bottom:4px}.ks-ck-txt{font-size:12px;line-height:1.45;margin-bottom:8px}',
+        '.ks-ck-btns{flex-wrap:wrap;gap:6px}.ks-ck-btn{flex:1 1 40%;min-width:0;padding:9px 6px;font-size:12.5px}',
+        '.ks-ck-link{order:3;flex:1 1 100%;text-align:center;padding:2px;font-size:11.5px}}'
     ].join('');
     document.head.appendChild(s);
   }
