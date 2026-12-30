@@ -317,7 +317,7 @@
       if ((document.querySelector('.ks-ck-wrap') || document.querySelector('.ks-inst-banner')) && n < 40) { setTimeout(function () { attendre(n + 1); }, 1500); return; }
       show();
     }
-    function go() { setTimeout(function () { attendre(0); }, 1200); }
+    function go() { setTimeout(function () { attendre(0); }, 6500); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 
