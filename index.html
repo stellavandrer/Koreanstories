@@ -625,7 +625,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="enveloppe">
     <span class="pastille"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.8-.7z"/></svg>Ce mois-ci</span>
     <h2>Pour aller plus loin,<br><em>ou pour offrir.</em></h2>
-    <p class="sous">Le parcours reste gratuit. Le Premium et le livre, c'est en plus, et c'est ce qui fait vivre le site.</p>
+    <p class="sous">Le parcours reste gratuit. Le Premium est en pause pour le moment (plus de place), le livre est toujours disponible.</p>
     <div class="offres-grille">
       <article class="offre offre-promo ap" id="ksPromoCarte" hidden>
         <p class="etiq">Jusqu'au 31 décembre</p>
@@ -878,6 +878,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
   var FIN = '2026-12-31', jour;
   try { jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); }
   catch (e) { jour = new Date().toISOString().slice(0, 10); }
+  return; /* Premium en pause (2026-12-30) : promo masquée */
   if (jour > FIN) return;
   ['ksPromoCarte', 'ksHeroPromo'].forEach(function(id){
     var el = document.getElementById(id); if (el) el.hidden = false;

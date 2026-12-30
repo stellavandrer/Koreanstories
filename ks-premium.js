@@ -31,7 +31,8 @@
      cles, le telechargement des PDF, le portail de gestion d'abonnement. Les
      gens qui ont DEJA paye gardent tout. Fermer la vente n'est pas fermer le
      produit. */
-  var VENTES_OUVERTES = true;
+  var VENTES_OUVERTES = false; /* Premium en pause depuis le 2026-12-30 (décision de Stella). Les livrets restent en vente. */
+  function estLivret(a) { return /fZu14p8NF1gZfT178ce7m02|14A4gBbZRbVDcGP1NSe7m03/.test((a && a.href) || ''); }
 
   /* ── CONFIG Stripe + Cloudflare Worker ── */
   var BUY_URL_MONTHLY  = 'https://buy.stripe.com/aFaaEZfc3cZH9uDeAEe7m01';
@@ -245,10 +246,10 @@
       }).join('');
       var monthly = BUY_URL_MONTHLY
         ? '<a class="ksp-buy ksp-buy-main" href="premium.html">Premium : ' + (EN_2027 ? '7' : '5') + ' €<small>/mois</small></a>'
-        : '<a class="ksp-buy ksp-buy-main" aria-disabled="true">Premium : 5 €/mois <small>(bientôt)</small></a>';
+        : '<a class="ksp-buy ksp-buy-main" aria-disabled="true">Premium sur inscription <small>(plus de place pour le moment)</small></a>';
       var lifetime = BUY_URL_LIFETIME
         ? (EN_2027 ? '<a class="ksp-buy ksp-buy-alt" href="premium.html">Annuel : 79 €<small> /an</small></a>' : '<a class="ksp-buy ksp-buy-alt" href="premium.html">Accès à vie : 79 €<small> une fois</small></a>')
-        : '<a class="ksp-buy ksp-buy-alt" aria-disabled="true">Accès à vie : 79 € <small>(bientôt)</small></a>';
+        : '';
       inner =
         '<div class="ksp-head"><button class="ksp-close" aria-label="Fermer">×</button>' +
           '<span class="ksp-pill"><span class="d"></span> Soutiens le projet</span>' +
@@ -366,26 +367,30 @@
       document.head.appendChild(st);
     }
 
-    var liens = document.querySelectorAll('a[href^="https://buy.stripe.com"]');
+    var liens = Array.prototype.filter.call(document.querySelectorAll('a[href^="https://buy.stripe.com"]'), function (a) { return !estLivret(a); });
     var premier = true;
+    /* Page Premium : les cartes de prix et la case CGV n'ont plus d'objet quand la vente est en pause. */
+    var plans = document.querySelector('.pm-plans');
+    if (plans) { plans.style.display = 'none'; var cg = document.querySelector('.pm-cgv'); if (cg) cg.style.display = 'none'; var tr = document.querySelector('.pm-trust'); if (tr) tr.style.display = 'none'; }
     Array.prototype.forEach.call(liens, function (a) {
+      var full = premier;
       var d = document.createElement('div');
       d.className = 'ksv';
       /* Une seule annonce complete par page : les suivantes sont abregees,
          sinon on repete trois fois le meme formulaire sur premium.html. */
       d.innerHTML = premier
-        ? '<div class="ksv-k">Fermé pour le moment</div>' +
-          '<div class="ksv-t">Réouverture prochainement</div>' +
-          '<p class="ksv-p">Les accès Premium et les livrets sont temporairement fermés. ' +
-          'Laisse ton adresse : tu seras prévenue à la réouverture, avant l\'annonce publique.</p>' +
+        ? '<div class="ksv-k">Sur inscription</div>' +
+          '<div class="ksv-t">Plus de place pour le moment</div>' +
+          '<p class="ksv-p">L\'abonnement Premium est en pause : les inscriptions sont fermées. ' +
+          'Laisse ton adresse pour être prévenu·e à la réouverture, avant l\'annonce publique. Le parcours reste gratuit.</p>' +
           '<form class="ksv-f"><input type="email" inputmode="email" autocomplete="email" ' +
           'placeholder="ton@email.fr" aria-label="Ton adresse e-mail" required>' +
           '<button type="submit">Me prévenir</button></form>' +
           '<p class="ksv-m" role="status"></p>' +
           '<p class="ksv-n">Tu reçois la newsletter et l\'annonce de la réouverture. Désinscription en un clic.<br>' +
-          '<strong>Tu as déjà une clé&nbsp;?</strong> Ton accès n\'est pas affecté, rien ne change pour toi.</p>'
-        : '<div class="ksv-k">Fermé pour le moment</div>' +
-          '<div class="ksv-t">Réouverture prochainement</div>' +
+          '<strong>Tu as déjà le Premium&nbsp;?</strong> Ton accès n\'est pas affecté, rien ne change pour toi.</p>'
+        : '<div class="ksv-k">Sur inscription</div>' +
+          '<div class="ksv-t">Plus de place pour le moment</div>' +
           '<p class="ksv-p" style="margin:0">Le formulaire ci-dessus te préviendra dès la réouverture.</p>';
       premier = false;
       var f = d.querySelector('form');
@@ -401,12 +406,15 @@
             body: JSON.stringify({ email: v, action: 'subscribe' })
           }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
             .then(function (j) { if (!j || !j.success) throw 0;
-              f.style.display = 'none'; m.className = 'ksv-m ok'; m.textContent = 'C\'est noté, tu seras prévenue en premier.'; })
+              f.style.display = 'none'; m.className = 'ksv-m ok'; m.textContent = (j.pending ? 'Presque fini ! Ouvre l\'e-mail que je t\'envoie et clique sur « Oui, je m\'abonne ». ' : '') + 'Tu seras prévenu·e en premier.'; })
             .catch(function () { b.disabled = false; b.textContent = 'Me prévenir';
               m.className = 'ksv-m ko'; m.textContent = 'Une erreur est survenue. Réessaie dans un instant.'; });
         });
       }
-      if (a.parentNode) a.parentNode.replaceChild(d, a);
+      if (plans && plans.contains(a)) {
+        if (full) { d.style.cssText += ';margin:14px auto;width:calc(100% - 40px);max-width:520px'; plans.parentNode.insertBefore(d, plans); }
+        a.parentNode.removeChild(a);
+      } else if (a.parentNode) a.parentNode.replaceChild(d, a);
     });
   }
 
@@ -415,7 +423,7 @@
   document.addEventListener('click', function (e) {
     if (VENTES_OUVERTES) return;
     var a = e.target && e.target.closest && e.target.closest('a[href^="https://buy.stripe.com"]');
-    if (!a) return;
+    if (!a || estLivret(a)) return;
     e.preventDefault();
     poserAnnonce();
   }, true);
