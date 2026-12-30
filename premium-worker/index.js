@@ -307,7 +307,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-30.2 (invitation avis, envoi programme 10h, e-mail du matin)\n' +
+      'Korean Stories Premium API, v2026-12-30.3 (invitation avis, envoi programme 10h, e-mail du matin)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -3919,9 +3919,9 @@ async function handleMatinStop(url, env) {
 }
 
 /* Envoi quotidien (cron MATIN.cron). Destinataires : UNIQUEMENT les inscrits à
-   « Mon coréen du matin » (décision de Stella). Désactivé tant que MATIN_ACTIF != '1'. */
+   « Mon coréen du matin » (décision de Stella). Actif dès que le cron existe ; interrupteur d'arrêt : variable MATIN_ACTIF = '0'. */
 async function sendMatinDuJour(env) {
-  if (env.MATIN_ACTIF !== '1') { console.log('[KS] matin : désactivé'); return; }
+  if (env.MATIN_ACTIF === '0') { console.log('[KS] matin : désactivé'); return; }
   const d = jourParis();
   const i = matinIndexDuJour(d);
   if (i < 0 || i >= MATIN_JOURS.length) return;
