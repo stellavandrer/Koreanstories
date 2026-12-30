@@ -120,6 +120,17 @@
     });
   }
 
+  /* Pas d'invitation tant que le bandeau cookies est ouvert : les deux
+     occupaient le bas de l'écran en même temps sur téléphone. */
+  function whenCookiesDone(fn, n) {
+    n = n || 0;
+    if (document.querySelector('.ks-ck-wrap') && n < 60) {
+      setTimeout(function () { whenCookiesDone(fn, n + 1); }, 2000);
+      return;
+    }
+    fn();
+  }
+
   function hideBanner(banner) {
     if (!banner) return;
     banner.classList.remove('show');
@@ -141,7 +152,7 @@
     lsSet('ks_session_views', String(views));
     if (views < 2) return; /* on attend la 2e visite minimum */
     setTimeout(function () {
-      if (deferredPrompt) showBanner();
+      if (deferredPrompt) whenCookiesDone(showBanner);
     }, 4000);
   });
 
@@ -221,7 +232,7 @@
     var iosViews = parseInt(ls('ks_session_views') || '0', 10) + 1;
     lsSet('ks_session_views', String(iosViews));
     if (iosViews >= 2) {
-      setTimeout(showIOSBanner, 4000);
+      setTimeout(function () { whenCookiesDone(showIOSBanner); }, 4000);
     }
   }
 })();
