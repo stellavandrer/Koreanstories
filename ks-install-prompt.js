@@ -16,6 +16,9 @@
   var SKIP_PAGES = ['gate.html', 'login.html', 'signup.html', 'onboarding.html', 'installer.html'];
   var here = (location.pathname.split('/').pop() || '').toLowerCase();
   if (SKIP_PAGES.indexOf(here) !== -1) return;
+  /* Jamais pendant une activité (leçon, exercice, jeu, quiz, fiche, prononciation,
+     histoire) : on n'interrompt pas quelqu'un qui apprend. */
+  if (/^(lecon|exercice|jeu|quiz|flash|pro[0-9]|histoire|anecdote|chanson|conseil|vocabulaire|revision|topik)/.test(here)) return;
 
   /* Cooldown : si dismiss, on attend 7 jours avant de réessayer.
      Si install, on ne montre plus jamais. */
