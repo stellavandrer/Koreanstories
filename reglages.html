@@ -888,10 +888,11 @@
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ email: email, action:'subscribe', firstName: firstName })
     })
-    .then(function(res){ return res.json().then(function(d){ if(!res.ok || !d || !d.success) throw new Error('newsletter'); }); })
-    .then(function(){
+    .then(function(res){ return res.json().then(function(d){ if(!res.ok || !d || !d.success) throw new Error('newsletter'); return d; }); })
+    .then(function(d){
       try{ localStorage.setItem('ks_newsletter_opt','yes'); }catch(e){}
       syncNewsletterUI();
+      if(d && d.pending){ var nn=document.getElementById('nlNote'); if(nn){ nn.innerHTML='<strong>Dernier clic :</strong> nous venons de t\'envoyer un e-mail. Clique sur « Oui, je m\'abonne » pour confirmer (regarde aussi dans les indésirables).'; } }
     })
     .catch(function(){
       /* On marque quand même comme opt-in localement — le backup

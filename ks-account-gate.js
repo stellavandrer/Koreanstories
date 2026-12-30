@@ -208,7 +208,7 @@
     'prononc-hangeul.html': 1, 'clavier-coreen.html': 1,
     'nombres-coreens.html': 1, 'heure-date-coreen.html': 1,
     'verbes-irreguliers-coreen.html': 1,
-    'avis.html': 1, 'a-propos.html': 1, 'aide.html': 1,
+    'avis.html': 1, 'a-propos.html': 1, 'aide.html': 1, 'installer.html': 1,
     'mentions-legales.html': 1, 'cgv.html': 1, 'confidentialite.html': 1,
     '404.html': 1, 'reset.html': 1
   };
@@ -226,6 +226,100 @@
   }
 
   if (account()) return;
+
+  /* ESSAI LIBRE DE 24 HEURES (décision de Stella, 2026-12-30).
+     La première visite sur une page protégée démarre un compte à rebours
+     de 24 h dans ce navigateur. Pendant ce temps, tout s'ouvre et un petit
+     bandeau propose de créer un compte ou de s'abonner à la newsletter.
+     Une fois le délai écoulé, la porte ci-dessous se ferme comme avant.
+     Rideau côté navigateur, comme le reste : vider le stockage du
+     navigateur relance un essai, et c'est assumé. */
+  var NL_EP = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter';
+  var RE_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  var TRIAL_MS = 24 * 3600 * 1000;
+  var trialStarted = 0;
+  try {
+    trialStarted = parseInt(localStorage.getItem('ks_trial_start') || '0', 10) || 0;
+    if (!trialStarted) { trialStarted = Date.now(); localStorage.setItem('ks_trial_start', String(trialStarted)); }
+  } catch (e) { trialStarted = 0; }
+  var trialLeft = trialStarted ? TRIAL_MS - (Date.now() - trialStarted) : 0;
+  if (trialLeft > 0) { trialBanner(trialLeft); return; }
+
+  /* Formulaire newsletter partagé (bandeau d'essai et porte fermée). La
+     personne reçoit un e-mail et doit cliquer « Oui, je m'abonne ». */
+  function nlBox(dark) {
+    var box = document.createElement('div');
+    var txt = dark ? 'rgba(199,210,227,.85)' : 'rgba(199,210,227,.85)';
+    box.innerHTML =
+      '<form novalidate style="display:flex;gap:8px;margin:0">' +
+        '<input type="email" required autocomplete="email" placeholder="Ton e-mail" aria-label="Ton e-mail pour la newsletter" ' +
+          'style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-family:inherit">' +
+        '<button type="submit" style="padding:11px 16px;border-radius:10px;border:none;background:#C9A96E;color:#3a2c12;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Je m\'abonne</button>' +
+      '</form>' +
+      '<p style="margin:7px 0 0;font-size:11.5px;line-height:1.5;color:' + txt + '">En saisissant ton e-mail, tu demandes à recevoir la newsletter de Korean Stories (environ trois par semaine). Tu confirmes ensuite par un clic dans un e-mail. R&eacute;serv&eacute; aux personnes de 15 ans ou plus. ' +
+        '<a href="confidentialite.html" style="color:#C9A96E">Donn&eacute;es personnelles</a>.</p>' +
+      '<p role="status" style="margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#E0C48A"></p>';
+    var form = box.querySelector('form'), input = box.querySelector('input'), btn = box.querySelector('button'), msg = box.querySelector('[role=status]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = (input.value || '').trim();
+      if (!RE_MAIL.test(email)) { msg.textContent = 'E-mail invalide.'; input.focus(); return; }
+      if (window.KSMinor && KSMinor.publicBlocked && KSMinor.publicBlocked()) { msg.textContent = KSMinor.message(); return; }
+      btn.disabled = true; msg.textContent = '';
+      try { var l = JSON.parse(localStorage.getItem('ks_newsletter') || '[]'); if (l.indexOf(email) < 0) l.push(email); localStorage.setItem('ks_newsletter', JSON.stringify(l)); } catch (x) {}
+      fetch(NL_EP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, action: 'subscribe' }) })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+          if (!d || !d.success) throw 0;
+          form.style.display = 'none';
+          msg.textContent = 'Presque fini ! Ouvre l\'e-mail que nous venons de t\'envoyer et clique sur « Oui, je m\'abonne ». Pense à regarder dans les indésirables.';
+        })
+        .catch(function () { btn.disabled = false; msg.textContent = 'Réessaie dans un instant.'; });
+    });
+    return box;
+  }
+
+  /* Bandeau discret pendant l'essai : temps restant, création de compte, newsletter. */
+  function trialBanner(left) {
+    try { if (sessionStorage.getItem('ks_trial_banner_hidden')) return; } catch (e) {}
+    function show() {
+      if (document.getElementById('ks-trial-banner')) return;
+      var h = Math.max(1, Math.ceil(left / 3600000));
+      var b = document.createElement('div');
+      b.id = 'ks-trial-banner';
+      b.setAttribute('role', 'region');
+      b.setAttribute('aria-label', 'Essai libre');
+      b.style.cssText = 'position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9300;width:340px;max-width:calc(100vw - 24px);' +
+        'background:#0F1B2D;color:#fff;border-radius:16px;padding:14px 16px 14px;box-shadow:0 12px 36px rgba(0,0,0,.3);' +
+        "font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.5;border:1px solid rgba(255,255,255,.1)";
+      b.innerHTML =
+        '<button type="button" aria-label="Fermer" style="position:absolute;top:6px;right:8px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;line-height:1;padding:6px">&times;</button>' +
+        '<div style="font-weight:700;font-size:14px;margin-bottom:3px;padding-right:22px">Essai libre : il te reste ' + h + '&nbsp;h</div>' +
+        '<div style="color:rgba(199,210,227,.9);margin-bottom:10px">Cr&eacute;e ton compte gratuit pour garder ta progression et ta s&eacute;rie sur tous tes appareils.</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="signup.html' + nextParam() + '" style="flex:1;text-align:center;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#e0c48a,#C9A96E);color:#3a2c12;font-weight:700;text-decoration:none;white-space:nowrap">Cr&eacute;er mon compte</a>' +
+        '<button type="button" id="ksTrialNl" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-weight:600;cursor:pointer;font-family:inherit">Newsletter</button></div>' +
+        '<div id="ksTrialNlBox" style="display:none;margin-top:10px"></div>';
+      document.body.appendChild(b);
+      b.querySelector('button[aria-label=Fermer]').addEventListener('click', function () {
+        try { sessionStorage.setItem('ks_trial_banner_hidden', '1'); } catch (e) {}
+        b.remove();
+      });
+      b.querySelector('#ksTrialNl').addEventListener('click', function () {
+        var holder = b.querySelector('#ksTrialNlBox');
+        if (!holder.firstChild) holder.appendChild(nlBox());
+        holder.style.display = holder.style.display === 'none' ? 'block' : 'none';
+        var i = holder.querySelector('input'); if (i && holder.style.display === 'block') i.focus();
+      });
+    }
+    /* Laisse la priorité au bandeau cookies tant qu'il est ouvert. */
+    function attendre(n) {
+      if (document.querySelector('.ks-ck-wrap') && n < 40) { setTimeout(function () { attendre(n + 1); }, 1500); return; }
+      show();
+    }
+    function go() { setTimeout(function () { attendre(0); }, 1200); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
 
   /* Masquer tout de suite : sinon la lecon s'affiche une fraction de
      seconde avant la porte, ce qui la rend inutile ET donne un a-coup. */
@@ -263,7 +357,7 @@
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>' +
         '<h2 id="ksAcctTitle" style="font-family:Georgia,\'Playfair Display\',serif;font-size:22px;font-weight:700;margin:0 0 10px;line-height:1.25">' +
-          'Cr&eacute;e ton compte pour continuer</h2>' +
+          (trialStarted ? 'Ton essai de 24&nbsp;heures est termin&eacute;' : 'Cr&eacute;e ton compte pour continuer') + '</h2>' +
         '<p style="font-size:14.5px;line-height:1.6;color:rgba(199,210,227,.9);margin:0 auto 22px;max-width:33ch">' +
           'L\'apprentissage est gratuit, mais il demande un compte : c\'est ce qui garde ta progression, ' +
           'ta s&eacute;rie et tes mots enregistr&eacute;s d\'un appareil &agrave; l\'autre.</p>' +
@@ -276,9 +370,13 @@
         '<div style="font-size:12.5px;color:rgba(199,210,227,.65);line-height:1.6">' +
           'Gratuit, sans carte bancaire. &middot; ' +
           '<a href="index.html" style="color:rgba(199,210,227,.8)">Retour &agrave; l\'accueil</a><br>' +
-          'Tu peux lire le <a href="blog.html" style="color:#C9A96E">blog</a> librement, sans compte.' +
+          'Le <a href="blog.html" style="color:#C9A96E">blog</a> reste en acc&egrave;s libre.' +
+        '</div>' +
+        '<div id="ksGateNl" style="margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);text-align:left">' +
+          '<div style="font-weight:700;font-size:14px;margin-bottom:8px;text-align:center">Pas encore pr&ecirc;t&middot;e ? Re&ccedil;ois la newsletter</div>' +
         '</div>' +
       '</div>';
+    var gateNl = ov.querySelector('#ksGateNl'); if (gateNl) gateNl.appendChild(nlBox());
 
     document.documentElement.appendChild(ov);
     var first = ov.querySelector('a');

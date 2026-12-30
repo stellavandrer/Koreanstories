@@ -163,6 +163,9 @@ export default {
     if (request.method === 'POST' && url.pathname === '/parental/decide') { return handleParentalDecide(request, env); }
     if (request.method === 'GET'  && url.pathname === '/parental/status') { return handleParentalStatus(url, env); }
 
+    if (request.method === 'GET' && url.pathname === '/newsletter/confirm') {
+      return handleNewsletterConfirm(request, env);
+    }
     if ((request.method === 'GET' || request.method === 'POST') && url.pathname === '/newsletter/unsubscribe') {
       return handleNewsletterUnsubscribeLink(request, env);
     }
@@ -307,7 +310,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-30.5 (e-mail du matin, annonce 31/12, rétractation annuel)\n' +
+      'Korean Stories Premium API, v2026-12-30.6 (double confirmation newsletter, e-mail du matin, annonce 31/12)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -1291,10 +1294,62 @@ async function handleNewsletter(request, env) {
     return json({ success: true });
   }
 
+  /* Double confirmation (décision de Stella, 2026-12-30) : on ne peut pas
+     savoir à qui appartient l'adresse saisie. On envoie un e-mail avec un
+     lien « Oui, je m'abonne » ; l'abonnement n'existe qu'après ce clic.
+     Un seul e-mail de confirmation par adresse et par 10 minutes, pour ne
+     pas servir à harceler quelqu'un en saisissant son adresse en boucle. */
+  const verrou = 'nlconf:' + email;
+  if (!(await env.KS_LICENSES.get(verrou))) {
+    await env.KS_LICENSES.put(verrou, '1', { expirationTtl: 600 });
+    try { await sendNewsletterConfirmEmail(email, env, firstName); }
+    catch (e) { console.log('[KS] confirmation newsletter échec', String(e)); return json({ success: false, message: 'Erreur serveur' }, 502); }
+  }
+  return json({ success: true, pending: true });
+}
+
+async function newsletterConfirmUrl(email, env, firstName) {
+  const sig = await aventSignature('nlconfirm:' + email, env);
+  return 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/confirm?e=' + encodeURIComponent(email) +
+    (firstName ? '&n=' + encodeURIComponent(firstName) : '') + '&s=' + sig;
+}
+
+async function sendNewsletterConfirmEmail(email, env, firstName = null) {
+  const url = await newsletterConfirmUrl(email, env, firstName);
+  const inner =
+    eOpen({ kr: '확인', krFr: 'Confirmation', title: `${firstName ? escHtml(firstName) + ', c' : 'C'}onfirme ton abonnement.`, lead: 'Un dernier clic, et tu reçois la newsletter Korean Stories.' }) +
+    ePara('Quelqu\'un (sans doute toi) a saisi cette adresse sur koreanstories.fr pour recevoir la newsletter : des histoires, un mot à retenir et des conseils, environ trois fois par semaine.') +
+    eButton('Oui, je m\'abonne', url, { top: 24 }) +
+    ePara('Ce n\'est pas toi ? Ignore simplement cet e-mail : sans ton clic, rien ne sera envoyé, et aucune autre relance ne suivra.', { size: 13.5, top: 22 }) +
+    eHelp();
+  const html = emailShell({ title: 'Confirme ton abonnement', preheader: 'Un clic pour confirmer ton abonnement à la newsletter.', label: 'Newsletter', inner,
+    reason: 'Tu reçois ce message parce que cette adresse a été saisie sur koreanstories.fr. Sans confirmation de ta part, elle ne sera pas inscrite.' });
+  await sendEmail(email, 'Confirme ton abonnement à la newsletter Korean Stories', html, env);
+}
+
+async function handleNewsletterConfirm(request, env) {
+  const u = new URL(request.url);
+  const email = (u.searchParams.get('e') || '').trim().toLowerCase();
+  const firstName = (u.searchParams.get('n') || '').trim().slice(0, 40).replace(/[<>&"']/g, '') || null;
+  const sig = u.searchParams.get('s') || '';
+  const page = (title, msg, status = 200) => new Response(
+    `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title} · Korean Stories</title>
+     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"></head>
+     <body style="font-family:sans-serif;max-width:480px;margin:80px auto;padding:0 24px;text-align:center;color:#0F1B2D">
+       <h2>${title}</h2><p>${msg}</p>
+       <p style="margin-top:24px"><a href="https://koreanstories.fr" style="color:#71582B;font-weight:bold">Retour à Korean Stories</a></p>
+     </body></html>`,
+    { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || sig !== await aventSignature('nlconfirm:' + email, env)) {
+    return page('Lien invalide', 'Ce lien de confirmation n\'est pas valide. Tu peux t\'inscrire à nouveau depuis le site.', 400);
+  }
   const ok = await resendSubscribe(email, env, firstName);
-  if (!ok) return json({ success: false, message: 'Erreur serveur' }, 502);
-  await sendNewsletterWelcomeEmail(email, env, firstName);
-  return json({ success: true });
+  if (!ok) return page('Erreur', 'Une erreur est survenue, réessaie plus tard ou écris-nous à contact@koreanstories.fr.', 502);
+  if (!(await env.KS_LICENSES.get('nlwelcome:' + email))) {
+    await env.KS_LICENSES.put('nlwelcome:' + email, '1', { expirationTtl: 60 * 60 * 24 * 30 });
+    try { await sendNewsletterWelcomeEmail(email, env, firstName); } catch (e) {}
+  }
+  return page('Abonnement confirmé', 'Merci ! L\'adresse <strong>' + email.replace(/[<>&"']/g, '') + '</strong> recevra la newsletter Korean Stories.');
 }
 
 // ── Lien de désinscription en un clic (ouvert depuis l'e-mail, GET simple) ───

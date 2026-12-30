@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<script>try{var t=localStorage.getItem('ks_theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script src="gate.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Installer l'application · Korean Stories</title>
+<link rel="canonical" href="https://koreanstories.fr/installer.html"/>
+  <meta name="description" content="Installe Korean Stories sur ton téléphone, ta tablette ou ton ordinateur : une icône sur l'écran d'accueil, un affichage plein écran et une partie du contenu disponible hors connexion. Gratuit, sans passer par un magasin d'applications.">
+  <meta property="og:title" content="Installer l'application Korean Stories">
+  <meta property="og:description" content="Une icône sur ton écran d'accueil, en deux gestes, sur iPhone, iPad, Android ou ordinateur.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://koreanstories.fr/installer.html">
+  <meta property="og:image" content="https://koreanstories.fr/Logo/Logo - KoreanStories.png">
+  <link rel="stylesheet" href="design.css">
+<link rel="preload" href="fonts/ks-fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts.css"/></noscript>
+  <script>
+  /* Capte l'invitation d'installation du navigateur (Chrome, Edge, Samsung) dès le chargement. */
+  window.ksInstallEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.ksInstallEvt = e; document.dispatchEvent(new Event('ks-install-ready')); });
+  </script>
+  <style>
+    body{font-family:'Segoe UI',system-ui,sans-serif;margin:0;background:var(--bg);color:var(--tx)}
+    h2{color:var(--t);margin:0 0 .5rem;font-family:'Playfair Display',serif;font-size:1.8rem;line-height:1.15}
+    h2 em{color:var(--gold-text);font-style:italic}
+    [data-theme="dark"] h2 em{color:#D5BA8A}
+    h3{color:var(--t);margin:1.8rem 0 .5rem;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+    .lead{color:var(--tx-muted);font-size:.95rem;margin:.4rem 0 1.3rem;line-height:1.6;max-width:38em}
+    p{line-height:1.65;font-size:.94rem;margin:.5rem 0 1rem;max-width:38em}
+    .hero{margin:1rem 0 1.4rem}
+    .hero-kr{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold-text);font-weight:700;letter-spacing:.04em;margin-bottom:.2rem}
+    [data-theme="dark"] .hero-kr{color:#D5BA8A}
+    .card{background:var(--surf);border:1px solid var(--bd);border-radius:14px;padding:1.1rem 1.3rem;margin:.8rem 0;font-size:.92rem;line-height:1.65;max-width:38em}
+    .card.on{border-color:var(--gold-text)}
+    .card h4{margin:0 0 .5rem;font-size:1rem;color:var(--t)}
+    .card ol{margin:.4rem 0 0;padding-left:1.25rem}
+    .card li{margin:.35rem 0}
+    .btn-inst{display:inline-block;margin-top:.5rem;padding:.8rem 1.4rem;border-radius:12px;border:none;background:#0F1B2D;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
+    [data-theme="dark"] .btn-inst{background:#C9A96E;color:#3a2c12}
+    .btn-inst[hidden]{display:none}
+    .etat{font-size:.85rem;color:var(--tx-muted);margin:.6rem 0 0}
+    .pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem;margin:1rem 0;max-width:38em}
+    .pt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:.8rem 1rem;font-size:.88rem;line-height:1.5}
+    .pt b{display:block;color:var(--t);margin-bottom:.15rem}
+  </style>
+</head>
+<body><h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Installer l'application</h1>
+<nav class="bar"><button class="back-btn" aria-label="Retour" onclick="history.back()">←</button><span class="bar-title">Installer l'application</span><button onclick="toggleTheme()" class="theme-btn" aria-label="Changer de thème"><svg viewBox="0 0 24 24" style="width:16px;height:16px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button></nav>
+<div class="shell"><main class="main"><div style="padding:1rem">
+
+  <div class="hero">
+    <div class="hero-kr" lang="ko">앱 설치</div>
+    <h2>Korean Stories, <em>sur ton écran d'accueil.</em></h2>
+    <p class="lead">Installe l'application sur ton téléphone, ta tablette ou ton ordinateur. C'est gratuit et ça prend deux gestes : pas de magasin d'applications, pas de mise à jour à faire à la main.</p>
+  </div>
+
+  <div class="pts">
+    <div class="pt"><b>Une icône à toi</b>Tu ouvres Korean Stories comme n'importe quelle application.</div>
+    <div class="pt"><b>Plein écran</b>Pas de barre d'adresse, plus de place pour les leçons.</div>
+    <div class="pt"><b>Souvent hors connexion</b>Une partie du contenu reste lisible sans réseau.</div>
+  </div>
+
+  <div class="card on" id="blocAuto" hidden>
+    <h4>Installer maintenant</h4>
+    <p style="margin:.2rem 0 .4rem">Ton navigateur sait installer l'application en un clic.</p>
+    <button type="button" class="btn-inst" id="btnInst">Installer Korean Stories</button>
+    <p class="etat" id="etatInst" role="status"></p>
+  </div>
+
+  <div class="card" id="blocIos">
+    <h4>iPhone et iPad (Safari)</h4>
+    <ol>
+      <li>Ouvre koreanstories.fr dans <strong>Safari</strong> (pas dans une autre application).</li>
+      <li>Touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>
+      <li>Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="blocAndroid">
+    <h4>Android (Chrome, Samsung Internet)</h4>
+    <ol>
+      <li>Ouvre koreanstories.fr dans <strong>Chrome</strong>.</li>
+      <li>Touche le menu <strong>⋮</strong>, puis <strong>Installer l'application</strong> (ou <strong>Ajouter à l'écran d'accueil</strong>).</li>
+      <li>Confirme avec <strong>Installer</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="blocPc">
+    <h4>Ordinateur (Chrome, Edge)</h4>
+    <ol>
+      <li>Ouvre koreanstories.fr.</li>
+      <li>Clique sur l'icône d'installation à droite de la barre d'adresse (un écran avec une flèche), ou sur le menu <strong>⋮</strong> puis <strong>Installer Korean Stories</strong>.</li>
+    </ol>
+    <p style="margin:.6rem 0 0;font-size:.86rem">Sur Firefox et sur Safari pour Mac, l'installation n'est pas proposée : le site fonctionne très bien dans le navigateur.</p>
+  </div>
+
+  <p style="margin-top:1.4rem;font-size:.86rem;color:var(--tx-muted)">Ce n'est pas une application des magasins App Store ou Google Play : c'est le site lui-même, installé sur ton appareil. Il se met à jour tout seul. Tu peux le désinstaller comme n'importe quelle application.</p>
+
+</div></main></div>
+<script src="ks.js"></script>
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var bloc = document.getElementById('blocAuto'), btn = document.getElementById('btnInst'), etat = document.getElementById('etatInst');
+  if (standalone) {
+    bloc.hidden = false; btn.hidden = true;
+    bloc.querySelector('h4').textContent = 'Déjà installée';
+    bloc.querySelector('p').textContent = 'Tu utilises déjà l\'application installée sur cet appareil.';
+  }
+  /* L'appareil détecté passe en premier. */
+  var main = document.querySelector('.main > div');
+  var first = ios ? 'blocIos' : (android ? 'blocAndroid' : 'blocPc');
+  var el = document.getElementById(first), ref = document.getElementById('blocIos');
+  if (el && ref && el !== ref) ref.parentNode.insertBefore(el, ref);
+  function pret(){
+    if (standalone || !window.ksInstallEvt) return;
+    bloc.hidden = false;
+  }
+  document.addEventListener('ks-install-ready', pret); pret();
+  btn.addEventListener('click', function(){
+    var e = window.ksInstallEvt; if (!e) return;
+    e.prompt();
+    e.userChoice.then(function(c){
+      etat.textContent = (c && c.outcome === 'accepted') ? 'Installée. Tu la trouveras sur ton écran d\'accueil.' : 'Pas de souci, tu peux la réinstaller quand tu veux.';
+      if (c && c.outcome === 'accepted') { try { localStorage.setItem('ks_install_done', String(Date.now())); } catch (x) {} btn.hidden = true; }
+      window.ksInstallEvt = null;
+    });
+  });
+})();
+</script>
+<script>try{const t=localStorage.getItem('ks_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script src="ks-menu.js" defer></script>
+</body></html>

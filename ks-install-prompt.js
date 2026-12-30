@@ -13,7 +13,7 @@
   if (window.navigator.standalone === true) return; // iOS Safari already installed
 
   /* Skip sur certaines pages où le prompt n'a pas de sens */
-  var SKIP_PAGES = ['gate.html', 'login.html', 'signup.html', 'onboarding.html'];
+  var SKIP_PAGES = ['gate.html', 'login.html', 'signup.html', 'onboarding.html', 'installer.html'];
   var here = (location.pathname.split('/').pop() || '').toLowerCase();
   if (SKIP_PAGES.indexOf(here) !== -1) return;
 

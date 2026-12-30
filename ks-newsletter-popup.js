@@ -21,7 +21,7 @@
   'use strict';
 
   var EXCLUDE_EXACT = {
-    'index.html':1, '':1,
+    'index.html':1, '':1, 'installer.html':1,
     'onboarding.html':1, 'bienvenue.html':1, 'signup.html':1, 'login.html':1, 'reset.html':1,
     'test-niveau.html':1, 'topik.html':1,
     'confidentialite.html':1, 'mentions-legales.html':1, 'cgv.html':1,
@@ -213,8 +213,8 @@
         .then(function(d){
           if (!d || !d.success) throw 0;
           form.style.display = 'none';
-          setMsg('ok', 'Merci ! On revient vers toi très vite.');
-          setTimeout(dismiss, 2200);
+          setMsg('ok', 'Presque fini ! Ouvre l\'e-mail que nous venons de t\'envoyer et clique sur « Oui, je m\'abonne ». Pense à regarder dans les indésirables.');
+          setTimeout(dismiss, 7000);
         })
         .catch(function(){
           btn.disabled = false; btn.textContent = 'Je m\'inscris';
