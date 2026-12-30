@@ -293,6 +293,22 @@
       b.style.cssText = 'position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9300;width:340px;max-width:calc(100vw - 24px);' +
         'background:#0F1B2D;color:#fff;border-radius:16px;padding:14px 16px 14px;box-shadow:0 12px 36px rgba(0,0,0,.3);' +
         "font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.5;border:1px solid rgba(255,255,255,.1)";
+      var page = (location.pathname.split('/').pop() || '').toLowerCase();
+      var enActivite = /^(lecon|exercice|jeu|quiz|flash|pro[0-9]|histoire|anecdote|chanson|conseil|vocabulaire|revision|topik)/.test(page);
+      if (enActivite) {
+        /* Pendant une activité : une seule ligne, pour ne pas masquer « Suivant ». */
+        b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9300;max-width:420px;' +
+          'background:#0F1B2D;color:#fff;border-radius:12px;padding:8px 40px 8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28);' +
+          "font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.4;border:1px solid rgba(255,255,255,.1)";
+        b.innerHTML = '<button type="button" aria-label="Fermer" style="position:absolute;top:2px;right:4px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;line-height:1;padding:8px">&times;</button>' +
+          '<span>Essai libre : ' + h + '&nbsp;h. </span><a href="signup.html' + nextParam() + '" style="color:#E0C48A;font-weight:700;white-space:nowrap">Créer mon compte</a>';
+        document.body.appendChild(b);
+        b.querySelector('button').addEventListener('click', function () {
+          try { sessionStorage.setItem('ks_trial_banner_hidden', '1'); } catch (e) {}
+          b.remove();
+        });
+        return;
+      }
       b.innerHTML =
         '<button type="button" aria-label="Fermer" style="position:absolute;top:6px;right:8px;background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;line-height:1;padding:6px">&times;</button>' +
         '<div style="font-weight:700;font-size:14px;margin-bottom:3px;padding-right:22px">Essai libre : il te reste ' + h + '&nbsp;h</div>' +
