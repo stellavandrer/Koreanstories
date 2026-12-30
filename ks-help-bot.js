@@ -31,7 +31,7 @@
       icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0114 0v1"/>',
       qas: [
         {q: "Dois-je créer un compte ?", a: "Non, l'app fonctionne sans compte (données stockées localement). Un compte gratuit permet en plus de sauvegarder ta progression dans le cloud et de synchroniser entre appareils."},
-        {q: "Comment obtenir Premium ?", a: "Sur la <a href=\"premium.html\">page Premium</a>, choisis un plan (5€/mois ou 79€ à vie) et paie via Stripe. Ta clé de licence arrive par email et se remplit automatiquement si tu es connecté·e."},
+        {q: "Comment obtenir Premium ?", a: "Sur la <a href=\"premium.html\">page Premium</a>, choisis un plan (mensuel ou annuel) et paie via Stripe. Ta clé de licence arrive par email et se remplit automatiquement si tu es connecté·e."},
         {q: "Comment annuler mon abonnement ?", a: "Réglages → Premium → « Gérer mon abonnement » ouvre le portail client Stripe. Ton accès reste actif jusqu'à la fin de la période déjà payée, sans nouveau prélèvement ensuite."},
         {q: "Puis-je être remboursé·e ?", a: "Le service étant à accès immédiat, le droit de rétractation légal ne s'applique pas une fois la clé envoyée, mais on étudie toute demande de bonne foi sous 14 jours à contact@koreanstories.fr."},
         {q: "Où voir mes factures ?", a: "Réglages → Premium → « Voir / télécharger mes factures » ouvre le portail client Stripe."},

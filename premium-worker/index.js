@@ -307,7 +307,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-30.3 (invitation avis, envoi programme 10h, e-mail du matin)\n' +
+      'Korean Stories Premium API, v2026-12-30.4 (invitation avis, envoi programme 10h, e-mail du matin, rétractation annuel)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -3759,7 +3759,7 @@ async function handleRetractation(request, env) {
   const offre = String(b.offre || '').trim();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || '')) ? String(b.date) : '';
   const message = String(b.message || '').trim().slice(0, 800);
-  if (!nom || !RE_EMAIL.test(email) || !['Premium mensuel', 'Premium à vie'].includes(offre)) {
+  if (!nom || !RE_EMAIL.test(email) || !['Premium mensuel', 'Premium annuel', 'Premium à vie'].includes(offre)) {
     return corsResponse(JSON.stringify({ ok: false, error: 'invalid' }), 400);
   }
 
@@ -3783,7 +3783,7 @@ async function handleRetractation(request, env) {
       '<br><strong>Offre :</strong> ' + escHtml(offre) + '<br><strong>Date de commande :</strong> ' + escHtml(date || 'non précisée') + '</p>' +
       (message ? '<p><strong>Message :</strong><br>' + escHtml(message) + '</p>' : '') +
       '<p>Rembourser au plus tard le <strong>' + escHtml(limite) + '</strong> (14 jours après réception), avec le même moyen de paiement (Stripe). ' +
-      'Pour le mensuel avec accès immédiat déjà utilisé : montant proportionnel possible (L221-25). Résilier l\'abonnement dans Stripe.</p></div>',
+      'Pour le mensuel ou l\'annuel avec accès immédiat déjà utilisé : montant proportionnel possible (L221-25). Résilier l\'abonnement dans Stripe.</p></div>',
       env, { 'Reply-To': email });
     prevenu = true;
   } catch (e) { console.log('[KS] retract notify error', e); }
@@ -3797,7 +3797,7 @@ async function handleRetractation(request, env) {
       '<p>Bonjour ' + escHtml(nom) + ',</p>' +
       '<p>Ta demande de rétractation du contrat « <strong>' + escHtml(offre) + '</strong> » a été reçue le <strong>' + escHtml(recu) + '</strong>.</p>' +
       '<p>Nous te remboursons <strong>au plus tard le ' + escHtml(limite) + '</strong> (14 jours après réception de ta décision), avec le même moyen de paiement que celui de ta commande, sans frais.</p>' +
-      '<p style="font-size:14px;color:#475E78">Pour l\'abonnement mensuel, si tu avais demandé l\'accès immédiat et utilisé le service, un montant proportionnel à la part déjà utilisée peut être retenu (article L221-25 du Code de la consommation). Ton accès Premium prendra fin.</p>' +
+      '<p style="font-size:14px;color:#475E78">Pour l\'abonnement mensuel ou annuel, si tu avais demandé l\'accès immédiat et utilisé le service, un montant proportionnel à la part déjà utilisée peut être retenu (article L221-25 du Code de la consommation). Ton accès Premium prendra fin.</p>' +
       '<p style="font-size:14px;color:#475E78">Tu n\'es pas à l\'origine de cette demande ? Écris-nous vite : contact@koreanstories.fr.</p></div>', env);
     ack = !!(r && r.id);
   } catch (e) { console.log('[KS] retract ack error', e); }

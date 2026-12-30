@@ -34,7 +34,7 @@
       '<div class="pdf-locked"><div class="pdf-locked-card">' +
       '<div class="pdf-locked-logo">Korean <em>Stories</em></div>' +
       '<h2>Fiche PDF Premium</h2>' +
-      '<p>Les fiches PDF imprimables font partie des avantages Premium (5€/mois ou 79€ à vie).</p>' +
+      '<p>Les fiches PDF imprimables font partie des avantages Premium (abonnement mensuel ou annuel).</p>' +
       '<a class="pdf-locked-btn" href="../premium.html">Voir le Premium</a>' +
       '<a class="pdf-locked-back" href="../ressources.html">← Retour aux ressources</a>' +
       '</div></div>';
