@@ -41,6 +41,9 @@
   /* Portail client Stripe (gérer / résilier un abonnement mensuel). Vide = masqué. */
   var PORTAL_URL       = 'https://billing.stripe.com/p/login/5kQbJ35BtcZH36f1NSe7m00';
 
+  /* Tarifs 2027 : 7 €/mois ou 79 €/an dès le 1er janvier (date de Paris). */
+  var EN_2027 = (function(){ try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()) >= '2027-01-01'; } catch (e) { return new Date() >= new Date('2027-01-01T00:00:00+01:00'); } })();
+
   var KEY = 'ks_premium', KEY_LIC = 'ks_premium_key';
 
   function ls(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -241,10 +244,10 @@
         return '<li>' + TICK + '<span>' + p[0] + (p[1] ? ' <small>' + p[1] + '</small>' : '') + '</span></li>';
       }).join('');
       var monthly = BUY_URL_MONTHLY
-        ? '<a class="ksp-buy ksp-buy-main" href="premium.html">Premium : 5 €<small>/mois</small></a>'
+        ? '<a class="ksp-buy ksp-buy-main" href="premium.html">Premium : ' + (EN_2027 ? '7' : '5') + ' €<small>/mois</small></a>'
         : '<a class="ksp-buy ksp-buy-main" aria-disabled="true">Premium : 5 €/mois <small>(bientôt)</small></a>';
       var lifetime = BUY_URL_LIFETIME
-        ? '<a class="ksp-buy ksp-buy-alt" href="premium.html">Accès à vie : 79 €<small> une fois</small></a>'
+        ? (EN_2027 ? '<a class="ksp-buy ksp-buy-alt" href="premium.html">Annuel : 79 €<small> /an</small></a>' : '<a class="ksp-buy ksp-buy-alt" href="premium.html">Accès à vie : 79 €<small> une fois</small></a>')
         : '<a class="ksp-buy ksp-buy-alt" aria-disabled="true">Accès à vie : 79 € <small>(bientôt)</small></a>';
       inner =
         '<div class="ksp-head"><button class="ksp-close" aria-label="Fermer">×</button>' +

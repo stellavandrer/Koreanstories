@@ -364,7 +364,7 @@ document.querySelectorAll('a[data-buy]').forEach(function(a){
 <script>
 /* ── Offre de décembre 2026 (décision de Stella, 2026-12-03) ──
    L'accès à vie passe de 79 € à 59 € jusqu'au 31 décembre, puis disparaît
-   en 2027 (7 €/mois ou 99 €/an). Rien ne s'affiche tant que le lien de
+   en 2027 (7 €/mois ou 79 €/an). Rien ne s'affiche tant que le lien de
    paiement à 59 € n'est pas renseigné, et tout s'éteint seul le 1er janvier
    (date de Paris). Le « au lieu de 79 € » est licite : c'est le prix
    réellement pratiqué jusqu'ici. */
@@ -377,9 +377,36 @@ document.querySelectorAll('a[data-buy]').forEach(function(a){
   var c = document.getElementById('offre-vie'); if (!c) return;
   c.querySelector('.plan-tag').textContent = 'Jusqu\'au 31 décembre';
   c.querySelector('.plan-price').innerHTML = '59€<small> une fois</small> <small style="text-decoration:line-through;margin-left:6px">79€</small>';
-  c.querySelector('.plan-equiv').textContent = 'En 2027, l\'accès à vie disparaît (99 €/an)';
+  c.querySelector('.plan-equiv').textContent = 'En 2027, l\'accès à vie disparaît (79 €/an)';
   var a = c.querySelector('a[data-buy]'); if (a) { a.href = PROMO.url; a.textContent = 'Accès à vie à 59 €'; }
   if (location.hash === '#offre-vie') setTimeout(function(){ c.scrollIntoView({ block: 'center' }); }, 300);
+})();
+</script>
+<script>
+/* ── Tarifs 2027 (décision de Stella, 2026-12-30) ──
+   À partir du 1er janvier 2027 (date de Paris) : 7 €/mois ou 79 €/an, plus
+   d'accès à vie. Bascule automatique, rien à déployer ce jour-là. Les anciens
+   liens (5 €/mois, à vie 79 € et 59 €) sont à désactiver dans Stripe. */
+(function(){
+  var jour;
+  try { jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); }
+  catch (e) { jour = new Date().toISOString().slice(0, 10); }
+  if (jour < '2027-01-01') return;
+  var CHECK = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> ';
+  var m = document.querySelector('.pm-plans .plan:not(#offre-vie)'), y = document.getElementById('offre-vie');
+  if (!m || !y) return;
+  m.querySelector('.plan-price').innerHTML = '7€<small> /mois</small>';
+  m.querySelector('.plan-equiv').textContent = 'Sans engagement · 7 jours d\'essai gratuit';
+  var ml = m.querySelectorAll('.plan-feats li'); if (ml[0]) ml[0].innerHTML = CHECK + '7 jours gratuits, carte demandée, rien débité pendant l\'essai';
+  var mb = m.querySelector('a[data-buy]'); if (mb) mb.href = 'https://buy.stripe.com/eVq9AV5BtbVD5en1NSe7m0a';
+  y.querySelector('.plan-tag').textContent = '★ Le plus avantageux';
+  y.querySelector('.plan-name').textContent = 'Annuel';
+  y.querySelector('.plan-price').innerHTML = '79€<small> /an</small>';
+  y.querySelector('.plan-equiv').textContent = 'Soit 6,58 € par mois, 5 € de moins que 12 mois à 7 €';
+  y.querySelector('.plan-feats').innerHTML = '<li>' + CHECK + 'Tous les bonus Premium</li><li>' + CHECK + 'Mises à jour incluses</li><li>' + CHECK + 'Résiliable en 1 clic</li>';
+  var yb = y.querySelector('a[data-buy]'); if (yb) { yb.href = 'https://buy.stripe.com/eVq14paVNcZH22b648e7m09'; yb.textContent = 'Abonnement annuel'; }
+  var c = document.querySelector('#accesCheck + span');
+  if (c) c.innerHTML = '<strong>Je demande l\'accès immédiat</strong> au Premium et je reconnais que, pour l\'<em>abonnement</em> (mensuel ou annuel), si je me rétracte dans les 14 jours je paie seulement la part du service déjà utilisée, et je n\'ai plus de droit de rétractation une fois le service entièrement exécuté. Voir <a href="remboursement.html" target="_blank" rel="noopener">Remboursement et rétractation</a>.';
 })();
 </script>
 <script src="ks-achat.js" defer></script>
