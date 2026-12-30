@@ -476,7 +476,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <a class="btn btn-grand" href="cours.html">Commencer, c'est gratuit</a>
       <a class="btn btn-grand btn-clair" href="histoires.html">Voir les histoires</a>
     </div>
-    <div><a class="hero-promo" id="ksHeroPromo" href="#offres" hidden>Jusqu'au 31 décembre : l'accès à vie à 59 € au lieu de 79 €</a></div>
     <a class="hero-note" id="ksHeroNote" href="#avis"></a>
     <div class="confiance ap">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Gratuit, sans carte bancaire</span>
@@ -625,21 +624,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="enveloppe">
     <span class="pastille"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.8-.7z"/></svg>Ce mois-ci</span>
     <h2>Pour aller plus loin,<br><em>ou pour offrir.</em></h2>
-    <p class="sous">Le parcours reste gratuit. Le Premium est en pause pour le moment (plus de place), le livre est toujours disponible.</p>
+    <p class="sous">Le parcours et les fiches PDF sont gratuits. Le Premium est en pause pour le moment (plus de place), et le livre est disponible sur Amazon.</p>
     <div class="offres-grille">
-      <article class="offre offre-promo ap" id="ksPromoCarte" hidden>
-        <p class="etiq">Jusqu'au 31 décembre</p>
-        <h3>L'accès à vie au Premium</h3>
-        <div class="prix"><b>59 €</b><s>79 €</s></div>
-        <p class="det">Payé une seule fois, pour toujours. En 2027, l'accès à vie disparaît.</p>
-        <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Vies illimitées</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Les Livrets A1 et A2 en entier</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Les 30 fiches PDF à imprimer</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Le certificat de progression</li>
-        </ul>
-        <a class="btn btn-grand" href="premium.html#offre-vie">Voir l'offre à 59 €</a>
-      </article>
       <article class="offre offre-livre ap">
         <a href="boutique.html#amazon"><img src="img/coreen-au-quotidien.webp" width="562" height="900" loading="lazy" decoding="async" alt="Couverture du livre « Le coréen au quotidien, 일상 속 한국어 »"></a>
         <div>
@@ -689,14 +675,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
 </section>
 
-<section class="section centre" id="voyage" style="padding-top:0">
-  <div class="enveloppe">
-    <span class="pastille">Voyage en Corée</span>
-    <h2>Tu pars en Corée ? <em>Ton itinéraire, par écrit.</em></h2>
-    <p class="sous">Un programme jour par jour selon tes dates, ton budget et tes envies, sans appel téléphonique. À partir de 15 €, tarif d'ouverture.</p>
-    <div style="margin-top:26px"><a href="voyage.html" class="btn btn-clair">Voir les formules</a></div>
-  </div>
-</section>
 
 <section class="final">
   <div class="enveloppe">
@@ -749,8 +727,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="pied-col">
         <h4>Ressources</h4>
         <a href="blog.html">Le blog</a>
-        <a href="ressources.html">Les livrets</a>
-        <a href="voyage.html">Itinéraire en Corée</a>
+        <a href="ressources.html">Fiches PDF</a>
         <a href="prenom-coreen.html">Ton prénom en coréen</a>
         <a href="pdf/hangeul-chart.html">Les fiches</a>
       </div>
@@ -869,21 +846,6 @@ document.documentElement.classList.add('js');
 })();
 
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
-</script>
-<script>
-/* Offre de décembre 2026 : même règle que premium.html. Visible jusqu'au
-   31/12 inclus (date de Paris), puis la carte et la pastille restent
-   cachées d'elles-mêmes. Le bloc du livre, lui, ne dépend pas de la date. */
-(function(){
-  var FIN = '2026-12-31', jour;
-  try { jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()); }
-  catch (e) { jour = new Date().toISOString().slice(0, 10); }
-  return; /* Premium en pause (2026-12-30) : promo masquée */
-  if (jour > FIN) return;
-  ['ksPromoCarte', 'ksHeroPromo'].forEach(function(id){
-    var el = document.getElementById(id); if (el) el.hidden = false;
-  });
-})();
 </script>
 <script>
 (function(){

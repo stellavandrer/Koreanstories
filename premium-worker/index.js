@@ -310,7 +310,7 @@ export default {
       /* A INCREMENTER A CHAQUE MODIFICATION DU WORKER — sans quoi on ne peut
          pas savoir de l'exterieur si un collage dans Cloudflare a bien eu
          lieu, et on finit par supposer au lieu de verifier. */
-      'Korean Stories Premium API, v2026-12-30.7 (Premium en pause : e-mails du matin sans prix)\n' +
+      'Korean Stories Premium API, v2026-12-30.8 (Premium en pause, fiches gratuites)\n' +
       'constante en haut du fichier : ' +
         (DRIVE_LIVRET_A1 ? DRIVE_LIVRET_A1.length + ' caracteres' : 'vide') + '\n' +
       'variable d environnement     : ' + (drive || 'aucune') + '\n' +
@@ -998,7 +998,7 @@ async function handlePdfPreview(request, env) {
   if (!/^[a-z0-9-]{1,60}$/.test(file)) {
     return corsResponse('Fichier invalide', 400);
   }
-  const libre = !!PDF_LIBRES[file];
+  const libre = !/^livret-/.test(file); // 2026-12-30 : toutes les fiches sont gratuites (décision de Stella), seuls les livrets restent sous licence
   if (!key && !libre) return corsResponse('Clé manquante', 401);
 
   if (await rateLimited(request, env, 'pdfpreview', 60, 3600)) {

@@ -84,7 +84,7 @@
       'nombres-coreens': 1, 'heure-date-coreen': 1,
       'verbes-irreguliers-coreen': 1
     };
-    var libre = !!LIBRES[file];
+    var libre = !!file; /* 2026-12-30 : toutes les fiches sont gratuites */
 
     if (!file || (!key && !libre)) { showLocked(mount); return; }
 

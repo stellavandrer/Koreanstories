@@ -73,7 +73,7 @@
          livret (A2, puis B1, B2) en aurait ajoute une. Le menu grossissait
          a chaque parution. ressources.html accueille desormais les livrets
          en haut et les 30 fiches Premium en dessous : le menu, lui, ne bouge plus. */
-      ['ressources.html','Livrets & fiches',IC.livret,'or','PDF']
+      ['ressources.html','Fiches PDF',IC.livret,null,'PDF']
     ]},
     /* Trois entrees de cette section se ressemblaient de nom : « Defi du
        jour », « Mix du jour » et « Revisions ». Ce sont pourtant trois

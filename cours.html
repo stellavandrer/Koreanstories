@@ -795,7 +795,7 @@ a.nc.active-card:hover{border-color:rgba(37,99,235,.45)}
     <a href="challenge.html"  class="sn"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Défi du jour</a>
     <a href="classement.html" class="sn"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Records</a>
     <a href="profil.html"     class="sn"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Profil</a>
-    <a href="ressources.html" class="sn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Livrets &amp; fiches</a>
+    <a href="ressources.html" class="sn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Fiches PDF</a>
   </nav>
 
   <div class="side-block">
@@ -1953,12 +1953,7 @@ function rPdfs(lv){
      Cette section n'est rendue qu'aux Premium — donc a des gens qui ont
      deja les livrets sans le savoir. On ne leur affiche pas un prix, on
      leur dit ou les recuperer. */
-  const LIVRETS={
-    a1:{href:'livret-a1.html',t:'Tout le A1 en un seul livret',
-        s:'280 pages à imprimer : les leçons, les exercices à remplir et les corrigés. Compris dans ton Premium.'},
-    a2:{href:'livret-a2.html',t:'Tout le A2 en un seul livret',
-        s:'245 pages à imprimer : nuancer, promettre, supposer, comparer, raconter, exercices et corrigés inclus. Compris dans ton Premium.'}
-  };
+  const LIVRETS={}; /* livrets retirés de la vente le 2026-12-30 */
   const lvi=LIVRETS[lv.id];
   if(lvi){
     const lvr=document.createElement('a');
@@ -2115,7 +2110,7 @@ function rPdfs(lv){
        chercher », pour les autres c'est le seul moment de la vie du
        compte ou le Livret A2 repond a une question qu'ils se posent. */
     const SUITE={
-      a1:{ancre:'lv-a2',niveau:'A2',livret:'livret-a2.html',
+      a1:{ancre:'lv-a2',niveau:'A2',
           quoi:'nuancer, promettre, supposer, comparer, raconter'}
     };
     const su=SUITE[lv.id];
@@ -2124,10 +2119,9 @@ function rPdfs(lv){
       const nx=document.createElement('div');nx.className='lv-next';
       nx.innerHTML=`
         <div class="lv-next-t">Tu as terminé le ${lv.tab}.</div>
-        <div class="lv-next-s">Le ${su.niveau} continue dans le parcours, ${su.quoi}. Et le Livret ${su.niveau} reprend tout le niveau à imprimer, exercices et corrigés compris${estPrem?' : il est dans ton Premium.':'.'}</div>
+        <div class="lv-next-s">Le ${su.niveau} continue dans le parcours : ${su.quoi}.</div>
         <div class="lv-next-btns">
           <a class="lv-next-b lv-next-b1" href="#${su.ancre}">Continuer en ${su.niveau}</a>
-          <a class="lv-next-b lv-next-b2" href="${su.livret}">${estPrem?'Récupérer le Livret '+su.niveau:'Voir le Livret '+su.niveau}</a>
         </div>`;
       nx.querySelector('.lv-next-b1').addEventListener('click',function(e){
         e.preventDefault();

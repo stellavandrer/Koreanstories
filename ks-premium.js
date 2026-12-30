@@ -31,8 +31,8 @@
      cles, le telechargement des PDF, le portail de gestion d'abonnement. Les
      gens qui ont DEJA paye gardent tout. Fermer la vente n'est pas fermer le
      produit. */
-  var VENTES_OUVERTES = false; /* Premium en pause depuis le 2026-12-30 (décision de Stella). Les livrets restent en vente. */
-  function estLivret(a) { return /fZu14p8NF1gZfT178ce7m02|14A4gBbZRbVDcGP1NSe7m03/.test((a && a.href) || ''); }
+  var VENTES_OUVERTES = false; /* Premium en pause depuis le 2026-12-30 (décision de Stella). Tout est fermé sauf le livre Amazon (décision du 2026-12-30). */
+  function estLivret(a) { return false; } /* plus rien ne se vend (2026-12-30) */
 
   /* ── CONFIG Stripe + Cloudflare Worker ── */
   var BUY_URL_MONTHLY  = 'https://buy.stripe.com/aFaaEZfc3cZH9uDeAEe7m01';
@@ -195,7 +195,6 @@
   var TICK = '<span class="ksp-tick"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>';
 
   var PERKS = [
-    ['Tous les PDF à télécharger', ''],
     ['Ton certificat de progression officiel', ''],
     ['Les podcasts en coréen', 'bientôt'],
     ['Les voix coréennes naturelles', 'bientôt'],
