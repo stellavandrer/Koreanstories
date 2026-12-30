@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<script>try{if(localStorage.getItem('ks_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script src="gate.js"></script>
+<script src="ks-account-gate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon coréen du matin · Korean Stories</title>
+<meta name="description" content="Chaque matin à 8 h, un mot de coréen, une phrase, un défi de cinq minutes et une découverte : voyage, séries coréennes, K-pop.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://koreanstories.fr/matin.html">
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="fonts/ks-fonts.css">
+<link rel="stylesheet" href="fonts/ks-fonts-kr.css">
+<style>
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:'Inter','Segoe UI',system-ui,sans-serif}
+  .mt-wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+  .mt-back{display:inline-flex;align-items:center;gap:6px;color:var(--t3);font-size:.88rem;text-decoration:none;padding:22px 4px 0 64px}
+  .mt-hero{margin:14px 0 26px;background:#FBF8F2;color:#0F1B2D;border:1px solid #ECE4D3;border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr}
+  .mt-txt{padding:34px 30px 32px}
+  .mt-kick{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#7C9A82;font-weight:800;margin:0 0 12px}
+  .mt-hero h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,2.8rem);line-height:1.1;margin:0 0 12px;color:#0F1B2D;font-weight:400}
+  .mt-hero p{margin:0;color:#4E5968;line-height:1.65;font-size:1rem}
+  .mt-img{background:#000 center/cover no-repeat;min-height:240px}
+  .mt-sub{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .mt-btn{appearance:none;border:0;cursor:pointer;font:800 .95rem/1 'Inter',system-ui,sans-serif;border-radius:999px;padding:15px 24px;background:#0F1B2D;color:#fff;text-decoration:none;display:inline-flex}
+  .mt-btn.ghost{background:transparent;color:#0F1B2D;border:1.5px solid #0F1B2D}
+  .mt-btn[disabled]{opacity:.6;cursor:default}
+  .mt-note{font-size:.85rem;color:#66707E;width:100%;margin-top:2px;line-height:1.5}
+  .mt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 26px}
+  .mt-card{background:var(--surf);border:1px solid var(--bd);border-radius:18px;padding:20px}
+  .mt-card h2{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:1.25rem;margin:0 0 6px}
+  .mt-card p{margin:0;color:var(--t2);line-height:1.6;font-size:.95rem}
+  .mt-ko{font-family:'Noto Sans KR',sans-serif;font-size:1.6rem;margin:0 0 8px;color:var(--tx)}
+  .mt-fine{color:var(--t3);font-size:.88rem;line-height:1.6}
+  @media(max-width:720px){.mt-hero{grid-template-columns:1fr}.mt-img{min-height:180px;order:-1}.mt-grid{grid-template-columns:1fr}.mt-back{padding-left:56px}}
+</style>
+</head>
+<body>
+<div class="mt-wrap">
+  <a class="mt-back" href="app.html">← Retour</a>
+  <section class="mt-hero">
+    <div class="mt-txt">
+      <p class="mt-kick">Mon coréen du matin · <span lang="ko">아침</span></p>
+      <h1>Cinq minutes de coréen avec ton café</h1>
+      <p>Un e-mail chaque matin à 8 h : un mot, une phrase, un petit défi et une découverte. Tu choisis de le recevoir, et tu peux t'arrêter en un clic.</p>
+      <div class="mt-sub">
+        <button class="mt-btn" id="mtBtn" type="button" disabled>Chargement…</button>
+        <span class="mt-note" id="mtNote"></span>
+      </div>
+    </div>
+    <div class="mt-img" style="background-image:url('img/email/matin/voyage.jpg')" role="img" aria-label="Enseignes lumineuses dans une rue de Séoul, la nuit"></div>
+  </section>
+
+  <div class="mt-grid">
+    <div class="mt-card"><p class="mt-ko" lang="ko">여행</p><h2>Voyage</h2><p>Des mots et des phrases pour tes futurs séjours en Corée : aéroport, métro, marché, bonnes adresses.</p></div>
+    <div class="mt-card"><p class="mt-ko" lang="ko">드라마</p><h2>Séries coréennes</h2><p>Les mots qui reviennent dans les séries : amour, destin, secret. Tu comprends un peu plus à chaque épisode.</p></div>
+    <div class="mt-card"><p class="mt-ko" lang="ko">노래</p><h2>K-pop et célébrités</h2><p>Des titres décortiqués mot à mot et des noms d'artistes que tu apprends à lire en hangeul.</p></div>
+  </div>
+  <p class="mt-fine">La première série dure 30 jours, du 1er au 30 janvier 2027. Ton adresse sert uniquement à t'envoyer cet e-mail. Un lien de désinscription figure dans chaque message.</p>
+</div>
+
+<script src="ks.js"></script>
+<script src="ks-prenom.js"></script>
+<script src="ks-achat.js"></script>
+<script>
+(function(){
+  var WORKER = 'https://ks-premium.delicate-voice-1d19.workers.dev';
+  var btn = document.getElementById('mtBtn'), note = document.getElementById('mtNote');
+  var INSCRIT = false;
+  function lire(k, d){ try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch(e){ return d; } }
+  function jeton(){
+    if (!window.KSAchat) return Promise.resolve(null);
+    return KSAchat.utilisateur().then(function(u){ return u ? u.getIdToken().then(function(t){ return { user: u, token: t }; }) : null; }).catch(function(){ return null; });
+  }
+  function maj(){
+    btn.disabled = false;
+    btn.className = 'mt-btn' + (INSCRIT ? ' ghost' : '');
+    btn.textContent = INSCRIT ? 'Ne plus recevoir les e-mails' : 'Je veux recevoir Mon coréen du matin';
+    note.textContent = INSCRIT ? 'Tu es inscrit·e : un e-mail t\'attend chaque matin à 8 h.' : 'Gratuit. Un e-mail par jour, désinscription en un clic.';
+  }
+  btn.addEventListener('click', function(){
+    btn.disabled = true;
+    jeton().then(function(s){
+      if (!s) { note.textContent = 'Connecte-toi d\'abord.'; btn.disabled = false; return; }
+      var prenom = ((lire('ks_user', {}) || {}).name || '').split(/\s+/)[0];
+      return fetch(WORKER + '/matin/inscription', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Firebase-Token': s.token }, body: JSON.stringify({ action: INSCRIT ? 'off' : 'on', prenom: prenom }) })
+        .then(function(r){ return r.json(); }).then(function(d){
+          if (!d.success) { note.textContent = d.message || 'Ça n\'a pas marché, réessaie.'; btn.disabled = false; return; }
+          INSCRIT = d.inscrit; maj();
+          if (INSCRIT) note.textContent = 'C\'est fait ! Un e-mail de confirmation vient de partir.';
+        });
+    }).catch(function(){ note.textContent = 'Ça n\'a pas marché, réessaie.'; btn.disabled = false; });
+  });
+  jeton().then(function(s){
+    if (!s) { maj(); return; }
+    return fetch(WORKER + '/matin', { headers: { 'X-Firebase-Token': s.token } }).then(function(r){ return r.json(); }).then(function(d){ INSCRIT = !!d.inscrit; maj(); });
+  }).catch(function(){ maj(); });
+})();
+</script>
+<script src="ks-menu.js" defer></script>
+</body>
+</html>

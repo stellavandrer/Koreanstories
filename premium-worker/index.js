@@ -203,6 +203,8 @@ export default {
       return json({ success: true, message: `Calendrier (jour ${n}${rattrapage ? ', rattrapage' : ''}) envoyé en test à ${to}.` });
     }
 
+    if ((request.method === 'GET' && url.pathname === '/matin') || (request.method === 'POST' && url.pathname === '/matin/inscription')) { return handleMatin(request, env); }
+    if ((request.method === 'GET' || request.method === 'POST') && url.pathname === '/matin/stop') { return handleMatinStop(url, env); }
     // E-mail du matin : test à soi-même uniquement (jamais vers la liste).
     if (request.method === 'GET' && url.pathname === '/matin/test-send') {
       const token = url.searchParams.get('token');
@@ -3832,8 +3834,7 @@ const MATIN_JOURS = [{"objet": "Peux-tu lire ce panneau de Séoul ?", "html": "<
 /* ── E-mail du matin (janvier 2027) ─────────────────────────────────────────
    Un e-mail par jour à 8 h (Paris) : mot du jour, découverte, défi, Premium, livre.
    DÉSACTIVÉ PAR DÉFAUT : rien ne part tant que la variable Cloudflare MATIN_ACTIF
-   ne vaut pas '1'. Destinataires : abonnés newsletter actifs (décision de Stella
-   à confirmer). Un verrou KV garantit un seul envoi par jour. */
+   ne vaut pas '1'. Destinataires : inscrits à « Mon coréen du matin » uniquement. Un verrou KV garantit un seul envoi par jour. */
 const MATIN = { debut: '2027-01-01', cron: '0 7 * * *' /* 8 h à Paris en hiver */ };
 
 function matinIndexDuJour(d) {
@@ -3842,6 +3843,53 @@ function matinIndexDuJour(d) {
 }
 function matinHtml(i, unsubUrl) { return MATIN_JOURS[i].html.split('{{UNSUBSCRIBE}}').join(unsubUrl); }
 
+const MATIN_PREFIX = 'matin:inscrit:';
+async function matinSignature(uid, env) { return aventSignature('matin:' + uid, env); }
+async function matinStopUrl(uid, env) {
+  return `https://ks-premium.delicate-voice-1d19.workers.dev/matin/stop?u=${encodeURIComponent(uid)}&s=${await matinSignature(uid, env)}`;
+}
+
+// GET /matin : état d'inscription. POST /matin/inscription {action:'on'|'off'} :
+// compte connecté, adresse vérifiée. Aucune adresse n'est utilisée sans cette demande.
+async function handleMatin(request, env) {
+  const token = request.headers.get('X-Firebase-Token') || '';
+  const user = token ? await verifyFirebaseToken(token) : null;
+  if (request.method === 'GET') {
+    const inscrit = !!(user && user.uid && await env.KS_LICENSES.get(MATIN_PREFIX + user.uid));
+    return json({ success: true, inscrit, connecte: !!user, debut: MATIN.debut, nb: MATIN_JOURS.length });
+  }
+  if (!user) return json({ success: false, message: 'Connecte-toi pour t\'inscrire.' }, 401);
+  if (!user.emailVerified || !user.email) return json({ success: false, message: 'Confirme d\'abord ton adresse e-mail : on t\'a envoyé un lien à l\'inscription.' }, 403);
+  if (await rateLimited(request, env, 'matin', 8, 3600)) return json({ success: false, message: 'Trop de tentatives, réessaie plus tard.' }, 429);
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  const cle = MATIN_PREFIX + user.uid;
+  if (body.action === 'off') { await env.KS_LICENSES.delete(cle); return json({ success: true, inscrit: false }); }
+  const deja = await env.KS_LICENSES.get(cle);
+  const prenom = String(body.prenom || user.name || '').trim().split(/\s+/)[0].slice(0, 30).replace(/[<>&"]/g, '');
+  await env.KS_LICENSES.put(cle, JSON.stringify({ email: user.email, prenom, depuis: jourParis() }));
+  if (!deja) {
+    try {
+      const stop = await matinStopUrl(user.uid, env);
+      const debut = jourParis() < MATIN.debut ? 'le 1er janvier à 8 h' : 'demain à 8 h';
+      const inner = eOpen({ kr: '아침', krFr: 'le matin', title: 'C\'est noté' + (prenom ? ', ' + escHtml(prenom) : ''), lead: 'Ton premier e-mail « Mon coréen du matin » t\'attend ' + debut + '. Un mot, une phrase, un défi de cinq minutes.' });
+      await sendEmail(user.email, 'Bienvenue dans Mon coréen du matin', emailShell({ title: 'Mon coréen du matin', preheader: 'Ton premier e-mail arrive ' + debut + '.', label: 'Mon coréen du matin', inner, unsubUrl: stop, reason: 'tu t\'es inscrit·e à Mon coréen du matin' }), env, { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+    } catch (e) { console.log('[KS] matin bienvenue', e && e.message); }
+  }
+  return json({ success: true, inscrit: true });
+}
+
+async function handleMatinStop(url, env) {
+  const uid = url.searchParams.get('u') || '';
+  const sg = url.searchParams.get('s') || '';
+  const page = (titre, texte) => new Response(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="font-family:Georgia,serif;background:#FBF8F2;color:#0F1B2D;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0"><div style="max-width:440px;padding:32px;text-align:center"><h1 style="font-weight:400">${titre}</h1><p style="color:#4E5968;line-height:1.6">${texte}</p><p><a href="https://koreanstories.fr/" style="color:#0F1B2D">Retour sur Korean Stories</a></p></div></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  if (!uid || sg !== await matinSignature(uid, env)) return page('Lien invalide', 'Ce lien de désinscription ne fonctionne pas. Tu peux te désinscrire depuis la page Mon coréen du matin.');
+  await env.KS_LICENSES.delete(MATIN_PREFIX + uid);
+  return page('C\'est noté', 'Tu ne recevras plus Mon coréen du matin. Tu peux te réinscrire quand tu veux.');
+}
+
+/* Envoi quotidien (cron MATIN.cron). Destinataires : UNIQUEMENT les inscrits à
+   « Mon coréen du matin » (décision de Stella). Désactivé tant que MATIN_ACTIF != '1'. */
 async function sendMatinDuJour(env) {
   if (env.MATIN_ACTIF !== '1') { console.log('[KS] matin : désactivé'); return; }
   const d = jourParis();
@@ -3850,16 +3898,20 @@ async function sendMatinDuJour(env) {
   const verrou = 'matin:envoye:' + d;
   if (await env.KS_LICENSES.get(verrou)) return;
   await env.KS_LICENSES.put(verrou, new Date().toISOString(), { expirationTtl: 60 * 60 * 24 * 40 });
-  const vus = new Set(); let ok = 0, ko = 0;
-  for (const contact of await listActiveContacts(env)) {
-    const cle = contact.email.trim().toLowerCase();
-    if (vus.has(cle)) continue; vus.add(cle);
-    const unsub = 'https://ks-premium.delicate-voice-1d19.workers.dev/newsletter/unsubscribe?email=' + encodeURIComponent(contact.email);
-    try {
-      await sendEmail(contact.email, MATIN_JOURS[i].objet, matinHtml(i, unsub), env, { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
-      ok++;
-    } catch (e) { ko++; console.log('[KS] matin échec', contact.email, String(e)); }
-    await new Promise(r => setTimeout(r, 150));
-  }
+  const vus = new Set(); let ok = 0, ko = 0, cursor;
+  do {
+    const page = await env.KS_LICENSES.list({ prefix: MATIN_PREFIX, cursor });
+    for (const k of page.keys) {
+      const uid = k.name.slice(MATIN_PREFIX.length);
+      let c = null; try { c = JSON.parse(await env.KS_LICENSES.get(k.name)); } catch (e) {}
+      if (!c || !c.email) continue;
+      const cle = c.email.trim().toLowerCase(); if (vus.has(cle)) continue; vus.add(cle);
+      const stop = await matinStopUrl(uid, env);
+      try { await sendEmail(c.email, MATIN_JOURS[i].objet, matinHtml(i, stop), env, { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }); ok++; }
+      catch (e) { ko++; console.log('[KS] matin échec', c.email, String(e)); }
+      await new Promise(r => setTimeout(r, 150));
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
   console.log('[KS] matin', d, ok, 'envoyés', ko, 'échecs');
 }
