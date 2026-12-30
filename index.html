@@ -295,6 +295,8 @@ em{font-style:italic;color:var(--or-fonce)}
 
 /* ── Bento des outils ──────────────────────────────────────────── */
 .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.bento-plus{display:none}
+@media(max-width:700px){.bento.replie .tuile:nth-child(n+4){display:none}.bento-plus{display:inline-block;margin-top:18px;padding:14px 22px;border-radius:14px;border:1.5px solid var(--bord);background:var(--blanc);color:var(--titre);font:inherit;font-weight:700;cursor:pointer}.bento-plus[hidden]{display:none}}
 @media(max-width:900px){.bento{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.bento{grid-template-columns:1fr}}
 .tuile{text-align:left;background:var(--blanc);border-radius:var(--r);
@@ -553,7 +555,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
     <span class="pastille"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.8-.7z"/></svg>Tout est compris</span>
     <h2>Le parcours, et tout<br><em>ce qui va avec.</em></h2>
     <p class="sous">Un seul fil à suivre, dans l'ordre : plus de 250 étapes du hangeul au B2. Le reste ne s'impose jamais, on y va le jour où une question se pose.</p>
-    <div class="bento">
+    <div class="bento replie" id="ksBento">
       <a class="tuile ap" href="cours.html">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 012-2h13v18H6a2 2 0 01-2-1.5z"/><path d="M8 7h7M8 11h7"/></svg></span>
         <h3>Le parcours</h3>
@@ -609,6 +611,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <span class="fl">Lire le blog <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
       </a>
     </div>
+    <button type="button" class="bento-plus" id="ksBentoPlus" aria-expanded="false" aria-controls="ksBento">Voir tous les outils</button>
     <div class="compteurs">
       <div class="compteur ap"><p class="n">42</p><p class="q">histoires illustrées</p></div>
       <div class="compteur ap"><p class="n">250+</p><p class="q">étapes, du hangeul au B2</p></div>
@@ -642,7 +645,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div>
           <p class="etiq">Le livre, sur Amazon</p>
           <h3>Le coréen au quotidien <span lang="ko">일상 속 한국어</span></h3>
-          <p class="det">140 histoires courtes et bilingues, du niveau débutant au niveau avancé. Une idée de cadeau pour Noël.</p>
+          <p class="det">140 histoires courtes et bilingues, du niveau débutant au niveau avancé. Une idée de cadeau.</p>
           <div class="formats">
             <a href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener"><b>Kindle</b><span>6,99 €</span></a>
             <a href="https://www.amazon.fr/dp/B0HTKHY88N" target="_blank" rel="noopener"><b>Broché</b><span>14,90 €</span></a>
@@ -879,6 +882,13 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
   ['ksPromoCarte', 'ksHeroPromo'].forEach(function(id){
     var el = document.getElementById(id); if (el) el.hidden = false;
   });
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('ksBento'),t=document.getElementById('ksBentoPlus');
+  if(!b||!t)return;
+  t.addEventListener('click',function(){b.classList.remove('replie');t.hidden=true;t.setAttribute('aria-expanded','true');});
 })();
 </script>
 <script src="ks-reviews-feed.js" defer></script>
