@@ -494,8 +494,12 @@
     lg.style.pointerEvents = 'auto';
     /* Cible tactile : le logo mesurait 20 px de haut, sous le minimum de 24. */
     lg.style.minHeight = '24px';
-    lg.style.display = 'inline-flex';
-    lg.style.alignItems = 'center';
+    /* Ne pas forcer l'affichage : un style en ligne écrasait la règle CSS qui
+       masque le logo sur téléphone (il chevauchait les boutons note/favori). */
+    if (getComputedStyle(lg).display !== 'none') {
+      lg.style.display = 'inline-flex';
+      lg.style.alignItems = 'center';
+    }
     lg.setAttribute('role', 'link');
     lg.setAttribute('aria-label', 'Aller au tableau de bord');
     lg.setAttribute('tabindex', '0');
