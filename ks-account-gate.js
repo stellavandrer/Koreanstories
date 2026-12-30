@@ -312,9 +312,9 @@
         var i = holder.querySelector('input'); if (i && holder.style.display === 'block') i.focus();
       });
     }
-    /* Laisse la priorité au bandeau cookies tant qu'il est ouvert. */
+    /* Laisse la priorité au bandeau cookies et à l'invitation d'installation tant qu'ils sont ouverts (même emplacement sur mobile). */
     function attendre(n) {
-      if (document.querySelector('.ks-ck-wrap') && n < 40) { setTimeout(function () { attendre(n + 1); }, 1500); return; }
+      if ((document.querySelector('.ks-ck-wrap') || document.querySelector('.ks-inst-banner')) && n < 40) { setTimeout(function () { attendre(n + 1); }, 1500); return; }
       show();
     }
     function go() { setTimeout(function () { attendre(0); }, 1200); }
