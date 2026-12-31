@@ -300,6 +300,7 @@ em{font-style:italic;color:var(--or-fonce)}
 
 /* ── Bento des outils ──────────────────────────────────────────── */
 .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+@media(min-width:901px){.bento{grid-template-columns:repeat(6,1fr)}.bento .tuile{grid-column:span 2}.bento .tuile:nth-child(n+4){grid-column:span 3}}
 .bento-plus{display:none}
 @media(max-width:700px){.bento.replie .tuile:nth-child(n+4){display:none}.bento-plus{display:inline-block;margin-top:18px;padding:14px 22px;border-radius:14px;border:1.5px solid var(--bord);background:var(--blanc);color:var(--titre);font:inherit;font-weight:700;cursor:pointer}.bento-plus[hidden]{display:none}}
 @media(max-width:900px){.bento{grid-template-columns:1fr 1fr}}
@@ -537,11 +538,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
     <span class="pastille"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.8-.7z"/></svg>Tout est compris</span>
     <h2>Le parcours, et tout<br><em>ce qui va avec.</em></h2>
     <p class="sous">Un seul fil à suivre, dans l'ordre : plus de 250 étapes du hangeul au B2. Le reste ne s'impose jamais, on y va le jour où une question se pose.</p>
-    <div class="bento replie" id="ksBento">
+    <div class="bento" id="ksBento">
       <a class="tuile ap" href="cours.html">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 012-2h13v18H6a2 2 0 01-2-1.5z"/><path d="M8 7h7M8 11h7"/></svg></span>
         <h3>Le parcours</h3>
-        <p>Plus de 250 étapes qui s'enchaînent toutes seules : leçon, exercice, jeu, puis l'histoire qui s'ouvre.</p>
+        <p>Plus de 250 étapes qui s'enchaînent toutes seules : leçon, exercice, jeu, quiz, du hangeul au niveau B2.</p>
         <span class="fl">Commencer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
       </a>
       <a class="tuile ap" href="dictionnaire.html">
@@ -562,38 +563,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <p>Écoute et lecture, chronométrées, avec un mode examen sans indice ni correction avant la fin.</p>
         <span class="fl">Passer le test <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
       </a>
-      <a class="tuile ap" href="pdf/hangeul-chart.html">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 16h10v4H7z"/></svg></span>
-        <h3>Les fiches à imprimer</h3>
-        <p>Le tableau du hangeul, les mnémotechniques, les exercices de lecture et le clavier coréen.</p>
-        <span class="fl">Voir les fiches <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-      </a>
-      <a class="tuile ap" href="grammaire-coreen.html">
+      <a class="tuile ap" href="outils.html">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>
-        <h3>La grammaire</h3>
-        <p>Les 53 règles, une page chacune : la formule, ce qu'elle change dans la phrase, des exemples lus à la française et un mini-quiz.</p>
-        <span class="fl">Voir les règles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-      </a>
-      <a class="tuile ap" href="vocabulaire-coreen.html">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-        <h3>Le vocabulaire par thème</h3>
-        <p>321 mots rangés par situation plutôt que par ordre alphabétique : au restaurant, chez le médecin, dans le métro. Chaque mot s'écoute.</p>
-        <span class="fl">Voir les thèmes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-      </a>
-      <a class="tuile ap" href="conjugaison-coreen.html">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12l-3-3M20 16H8l3 3"/></svg></span>
-        <h3>La conjugaison</h3>
-        <p>40 verbes, six formes chacun, du tutoiement au registre formel, avec l'audio et les sept familles d'irréguliers expliquées.</p>
-        <span class="fl">Conjuguer un verbe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
-      </a>
-      <a class="tuile ap" href="blog.html">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 01-3 3H8l-5 3V6a3 3 0 013-3h12a3 3 0 013 3z"/></svg></span>
-        <h3>Le blog</h3>
-        <p>73 articles sur la langue, la culture, la cuisine et le voyage, du kimchi aux particules de politesse.</p>
-        <span class="fl">Lire le blog <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
+        <h3>Tous les outils gratuits</h3>
+        <p>Grammaire, vocabulaire par thème, conjugaison, fiches à imprimer et blog : tout est rangé au même endroit.</p>
+        <span class="fl">Voir les outils <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
       </a>
     </div>
-    <button type="button" class="bento-plus" id="ksBentoPlus" aria-expanded="false" aria-controls="ksBento">Voir tous les outils</button>
     <div class="compteurs">
       <div class="compteur ap"><p class="n">100+</p><p class="q">leçons guidées</p></div>
       <div class="compteur ap"><p class="n">250+</p><p class="q">étapes, du hangeul au B2</p></div>
@@ -652,7 +628,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <span class="pastille"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.8-.7z"/></svg>Derrière le projet</span>
       <h2>Pas une entreprise.<br><em>Une seule personne.</em></h2>
       <p>Korean Stories est né d'une envie simple : proposer un parcours coréen structuré, gratuit et pensé pour les francophones, du tout premier caractère jusqu'à l'envie de regarder un K-drama sans sous-titres.</p>
-      <p>Chaque histoire, chaque leçon et chaque exercice est pensé et relu avec soin, pour coller au coréen d'aujourd'hui. Le Premium optionnel finance le site ; il ne verrouille aucune leçon.</p>
+      <p>Chaque leçon et chaque exercice est pensé et relu avec soin, pour coller au coréen d'aujourd'hui. Le Premium optionnel finance le site ; il ne verrouille aucune leçon.</p>
       <p class="signe">Stella</p>
     </div>
   </div>
@@ -686,7 +662,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="lettre">
       <div>
         <h3>Reste informé·e</h3>
-        <p>Nouvelles histoires, astuces et bons plans coréen. Trois fois par semaine.</p>
+        <p>Nouveautés, astuces et bons plans coréen. Trois fois par semaine.</p>
       </div>
       <form class="nl-form" id="nlForm" novalidate>
         <input type="email" id="nlEmail" placeholder="Ton e-mail" aria-label="Ton e-mail" autocomplete="email" required>
@@ -699,7 +675,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="pied-col">
         <h4>Apprendre</h4>
         <a href="cours.html">Le parcours</a>
-        <a href="cours.html">Les histoires</a>
+        <a href="cours.html">Le parcours</a>
         <a href="dictionnaire.html">Le dictionnaire</a>
         <a href="grammaire-coreen.html">La grammaire</a>
         <a href="vocabulaire-coreen.html">Le vocabulaire</a>
@@ -829,13 +805,6 @@ document.documentElement.classList.add('js');
 })();
 
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
-</script>
-<script>
-(function(){
-  var b=document.getElementById('ksBento'),t=document.getElementById('ksBentoPlus');
-  if(!b||!t)return;
-  t.addEventListener('click',function(){b.classList.remove('replie');t.hidden=true;t.setAttribute('aria-expanded','true');});
-})();
 </script>
 <script src="ks-reviews-feed.js" defer></script>
 </body>
