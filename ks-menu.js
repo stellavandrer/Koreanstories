@@ -48,55 +48,17 @@
      qu'on consulte de temps en temps : elles tenaient chacune une pleine
      colonne et repoussaient tout le reste hors de l'écran. */
   var SECTIONS = [
-    /* Le Parcours porte une etiquette parce qu'il n'est pas une rubrique parmi
-       sept : c'est le fil a suivre, et tout le reste vient en complement.
-       Retour d'une cliente (2026-10) : « tout est un peu fouilli, il y a
-       tellement de choses que je ne sais pas trop ou regarder ». Le menu
-       etait pourtant deja range en quatre sections, et le tableau de bord
-       n'offre que 7 destinations -- ce n'etait donc pas l'encombrement.
-       Ce qui manquait, c'est de dire lequel des sept est la colonne
-       vertebrale. */
+    /* Refonte du 2026-12-31 : 29 liens -> 5 destinations + le compte.
+       Les trois rubriques depliables (Ressources, Pratiquer, Outils
+       gratuits) sont devenues deux pages hub : pratiquer.html et
+       outils.html listent tout, avec une phrase par entree. Le menu ne
+       grossit plus a chaque nouvel outil : on l'ajoute au hub. */
     { title:'Apprendre', items:[
+      ['app.html','Mon espace',IC.album],
       ['cours.html','Parcours',IC.learn,null,'À SUIVRE'],
-      ['vocabulaire.html','Vocabulaire par thème',IC.cards],
       ['dictionnaire.html','Dictionnaire',IC.dico],
-      ['grammaire.html','Grammaire',IC.grammar]
-    ]},
-    /* Hangeul (tableau de référence) et les PDF à imprimer : utiles, mais pas
-       à chaque visite. Ils quittent la liste visible pour la garder à 5 lignes. */
-    { title:'Ressources', sub:true, items:[
-      ['hangeul.html','Hangeul',IC.hangeul],
-      /* Une seule entree pour TOUT ce qui s'imprime — livrets ET fiches.
-         Avant : « Livret A1 a imprimer » ici, plus « Ressources » dans la
-         liste secondaire : deux lignes pour la meme idee, et chaque nouveau
-         livret (A2, puis B1, B2) en aurait ajoute une. Le menu grossissait
-         a chaque parution. ressources.html accueille desormais les livrets
-         en haut et les 30 fiches Premium en dessous : le menu, lui, ne bouge plus. */
-      ['ressources.html','Fiches PDF',IC.livret,null,'PDF']
-    ]},
-    /* Trois entrees de cette section se ressemblaient de nom : « Defi du
-       jour », « Mix du jour » et « Revisions ». Ce sont pourtant trois
-       choses differentes : un jeu chronometre, un quiz quotidien pioche
-       dans ce qu'on a appris, et la repetition espacee. La troisieme
-       portait le nom le plus vague pour l'outil le plus precis ; elle
-       reprend celui qu'elle se donne elle-meme, « Revision
-       intelligente ». Les libelles viennent des pages, pas d'ici. */
-    { title:'Pratiquer', sub:true, items:[
-      ['challenge.html','Défi du jour',IC.bolt],
-      ['speaking.html','Speaking Practice',IC.speak],
-      ['topik.html','Examen blanc TOPIK',IC.medaille],
-      ['daily-mix.html','Mix du jour',IC.mix],
-      ['exercice.html','Exercices',IC.check],
-      ['revision.html','Révision intelligente',IC.refresh],
-      ['ecriture.html','Écriture',IC.pen]
-    ]},
-    { title:'Outils gratuits', sub:true, items:[
-      ['prenom-coreen.html','Ton prénom en coréen',IC.user],
-      ['age-coreen.html','Ton âge coréen',IC.chart],
-      ['nombres-coreen.html','Un nombre en coréen',IC.mix],
-      ['heure-coreen.html','L\u2019heure en coréen',IC.refresh],
-      ['prix-coreen.html','Les prix en wons',IC.refresh],
-      ['date-coreen.html','La date en coréen',IC.cards]
+      ['pratiquer.html','Pratiquer',IC.bolt],
+      ['outils.html','Outils gratuits',IC.cards]
     ]},
     { title:'Mon compte', grid:true, items:[
       ['progression.html','Ma progression',IC.chart],
@@ -260,7 +222,8 @@
      (leçon, exercice, histoire, jeu…) à son entrée de menu. */
   if (!document.querySelector('.ksm-link.on, .ksm-tile.on')) {
     var HUBS = [
-      [/^exercice\d/,                                            'exercice.html'],
+      [/^(exercice\d|exercice\.html|challenge|daily-mix|revision|speaking|ecriture|topik|test-niveau)/, 'pratiquer.html'],
+      [/^(prenom|age|nombres|heure|date|prix)-coreen|^(hangeul|ressources|vocabulaire|grammaire|conjugaison|livret)/, 'outils.html'],
       [/^histoire\d/,                                            'cours.html'],
       [/^(lecon|quiz\d|jeu\d|flash\d|conseil\d|anecdote\d|pro\d|lect-|prem-)/, 'cours.html']
     ];

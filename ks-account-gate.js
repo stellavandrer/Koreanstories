@@ -200,7 +200,7 @@
        (voir PDF_LIBRES dans le worker) : ce sont des portes d'entree, pas
        des avantages. Les 30 autres restent verrouillees cote serveur, cette
        liste ne change rien pour elles. */
-    'ressources.html': 1,
+    'ressources.html': 1, 'outils.html': 1,
     'hangeul-chart.html': 1, 'hangeul-mnemo.html': 1, 'hangeul-exercices.html': 1,
     'prononc-hangeul.html': 1, 'clavier-coreen.html': 1,
     'nombres-coreens.html': 1, 'heure-date-coreen.html': 1,
