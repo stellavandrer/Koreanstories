@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
-<script>try{var t=localStorage.getItem('ks_theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>try{var t=localStorage.getItem('ks_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="gate.js"></script>
 <script src="ks-account-gate.js"></script>
   <meta charset="UTF-8">
@@ -231,7 +231,7 @@ function showScore(){
   if(b){b.innerHTML='Score enregistré <svg viewBox="0 0 24 24" style="width:12px;height:12px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round"><polyline points="20 6 9 17 4 12"/></svg>';b.style.opacity='.7';b.disabled=true;}
   setTimeout(()=>window.location.href='cours.html',3000);
 }
-try{const t=localStorage.getItem('ks_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+try{const t=localStorage.getItem('ks_theme')||'';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
 </script>
   <script src="ks-menu.js" defer></script>
 </body></html>
