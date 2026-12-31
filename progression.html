@@ -17,10 +17,9 @@
   <link rel="icon" type="image/png" href="Logo/Logo - KoreanStories_logo_4x4_bleu.png"/>
   <title>Ma progression · Korean Stories</title>
 <link rel="canonical" href="https://koreanstories.fr/progression.html"/>
-  <meta name="description" content="Statistiques, trophées, records personnels et album des histoires, toute ta progression Korean Stories sur une seule page."/>
+  <meta name="description" content="Statistiques, trophées et records personnels, toute ta progression Korean Stories sur une seule page."/>
 <link rel="preload" href="fonts/ks-fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/><noscript><link rel="stylesheet" href="fonts/ks-fonts.css"/></noscript>
   <link rel="stylesheet" href="design.css"/>
-  <link rel="stylesheet" href="fonts/ks-fonts-kr.css"/><!-- les cartes de l'album affichent du coréen -->
   <script src="ks.js" defer></script>
   <script src="ks-srs.js"></script>
   <script defer src="ks-curriculum.js"></script>
@@ -218,63 +217,6 @@
     .modal .m-desc{font-size:.9rem;color:var(--t2);line-height:1.5;margin:.6rem 0}
     .modal .close-btn{margin-top:.8rem;background:#C9A96E;color:#0a1220;border:none;border-radius:10px;padding:.6rem 1.5rem;font-weight:700;cursor:pointer;font-size:.9rem}
 
-    /* ══ Onglet ALBUM ══ */
-    .al-cat{display:flex;align-items:center;gap:.5rem;margin:1.4rem 0 .7rem;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--t)}
-    .al-dot{width:9px;height:9px;border-radius:50%;flex:none}
-    .al-cat-n{margin-left:auto;font-size:.72rem;font-weight:700;color:var(--t2);letter-spacing:0;text-transform:none}
-    .al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
-    .al-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;
-      min-height:150px;padding:.85rem;border-radius:16px;border:1.5px solid var(--bd);background:var(--surf);
-      font-family:inherit;text-align:left;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;overflow:hidden}
-    .al-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.1)}
-    .al-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-    .al-card:not(.locked){border-color:color-mix(in srgb,var(--ac) 55%,var(--bd));
-      background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 12%,var(--surf)),var(--surf) 60%)}
-    .al-card:not(.locked)::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
-    body.ks-prem .al-card:not(.locked){
-      border-color:rgba(201,169,110,.55);
-      box-shadow:inset 0 0 0 1px rgba(201,169,110,.28);
-      background:linear-gradient(160deg,
-        color-mix(in srgb,var(--ac) 10%,var(--surf)),
-        color-mix(in srgb,#C9A96E 7%,var(--surf)) 70%, var(--surf));
-    }
-    body.ks-prem .al-card:not(.locked)::before{
-      background:linear-gradient(180deg,#E0C48A,#C9A96E 55%,#A8884E);
-      width:6px;
-    }
-    body.ks-prem .al-card:not(.locked):hover{
-      box-shadow:inset 0 0 0 1px rgba(201,169,110,.45), 0 10px 26px rgba(168,136,78,.22);
-    }
-    .al-gold-note{display:none;align-items:center;gap:7px;margin:0 0 14px;font-size:12.5px;font-weight:700;color:#A8884E}
-    body.ks-prem .al-gold-note{display:inline-flex}
-    .al-gold-note svg{width:14px;height:14px;fill:#C9A96E}
-    .al-kr{font-family:'Noto Sans KR',sans-serif;font-size:1.35rem;font-weight:800;color:var(--t);margin-top:.35rem;line-height:1.2}
-    .al-fr{font-size:.82rem;font-weight:600;color:var(--t);line-height:1.25}
-    .al-loc{font-size:.68rem;color:var(--t2);margin-top:.1rem}
-    .al-lvl{margin-top:auto;padding-top:.4rem;font-size:.66rem;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.05em}
-    .al-rar{align-self:flex-start;font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
-      padding:.15rem .45rem;border:1.3px solid;border-radius:100px;line-height:1.4}
-    .al-new{position:absolute;top:0;right:0;background:#C9A96E;color:#0D1823;font-size:.6rem;font-weight:800;
-      text-transform:uppercase;letter-spacing:.04em;padding:.2rem .5rem;border-bottom-left-radius:10px}
-    .al-card.locked{align-items:center;justify-content:center;text-align:center;gap:.4rem;color:var(--t2);opacity:.72}
-    .al-card.locked .al-rar{position:absolute;top:.7rem;left:.7rem}
-    .al-lock{opacity:.5}
-    .al-q{font-family:'Noto Sans KR',sans-serif;font-size:2rem;font-weight:800;color:var(--t2);opacity:.5;line-height:1}
-    .al-card.locked .al-lvl{margin-top:0;padding-top:0}
-    html.ks-premium .al-card:not(.locked){border-color:var(--gold-text);
-      box-shadow:0 0 0 1px rgba(201,169,110,.35),0 8px 20px rgba(201,169,110,.22)}
-    .al-modal{background:var(--surf);border-radius:20px;padding:1.6rem 1.4rem;max-width:360px;width:100%;text-align:center;border:1px solid var(--bd);max-height:88vh;overflow:auto}
-    .al-m-kr{font-family:'Noto Sans KR',sans-serif;font-size:2rem;font-weight:800;margin:.7rem 0 .1rem;line-height:1.2}
-    .al-m-fr{font-size:1rem;font-weight:700;color:var(--t)}
-    .al-m-loc{font-size:.78rem;color:var(--t2);margin-top:.2rem}
-    .al-m-desc{font-size:.88rem;color:var(--t);line-height:1.5;margin:.9rem 0}
-    .al-chips{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-bottom:1rem}
-    .al-chip{font-family:'Noto Sans KR',sans-serif;font-size:.8rem;background:rgba(201,169,110,.12);color:var(--t);padding:.25rem .55rem;border-radius:8px}
-    .al-m-btn{display:inline-block;background:#C9A96E;color:#0D1823;font-weight:700;text-decoration:none;padding:.7rem 1.4rem;border-radius:100px;font-size:.9rem}
-    .al-close{margin-top:.9rem;display:block;width:100%;background:none;border:none;color:var(--t2);font-family:inherit;font-size:.85rem;cursor:pointer;padding:.5rem}
-    .al-m-share{margin-top:.7rem;display:inline-flex;align-items:center;background:none;border:1.5px solid var(--bd);border-radius:100px;color:var(--t);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;padding:.55rem 1.1rem;transition:border-color .2s}
-    .al-m-share:hover{border-color:var(--gold-text);color:var(--gold-text)}
-    .al-empty{text-align:center;color:var(--t2);font-size:.9rem;padding:2rem 1rem;line-height:1.6}
 
     .pr-foot{text-align:center;font-size:11px;color:var(--t3);margin:28px 0 8px;line-height:1.7}
   </style>
@@ -331,7 +273,6 @@
       <button class="tab on" role="tab" id="tab-stats"    aria-selected="true"  aria-controls="pane-stats"    onclick="showTab('stats')">Statistiques</button>
       <button class="tab"    role="tab" id="tab-trophees" aria-selected="false" aria-controls="pane-trophees" onclick="showTab('trophees')">Trophées</button>
       <button class="tab"    role="tab" id="tab-records"  aria-selected="false" aria-controls="pane-records"  onclick="showTab('records')">Records</button>
-      <button class="tab"    role="tab" id="tab-album"    aria-selected="false" aria-controls="pane-album"    onclick="showTab('album')">Album</button>
     </div>
 
     <section class="pane on" id="pane-stats" role="tabpanel" aria-labelledby="tab-stats">
@@ -473,19 +414,6 @@
       </div>
     </section>
 
-    <section class="pane" id="pane-album" role="tabpanel" aria-labelledby="tab-album">
-  <h2>Ton album des histoires</h2>
-    <p class="sub">Chaque histoire lue, en article ou en planche BD, ajoute sa carte à ta collection. À toi de compléter l'album, du tout premier « <span lang="ko">안녕하세요</span> » jusqu'aux récits B2.</p>
-
-    <div class="summary">
-      <div class="stat"><div class="stat-val" id="alUnlocked">0</div><div class="stat-lbl">Cartes</div></div>
-      <div class="stat"><div class="stat-val" id="alTotal">42</div><div class="stat-lbl">Total</div></div>
-      <div class="stat"><div class="stat-val" id="alPercent">0%</div><div class="stat-lbl">Complété</div></div>
-    </div>
-
-    <div id="albumBody"></div>
-    </section>
-
     <div class="pr-foot">
       Korean <em style="color:var(--gold-text);font-style:italic">Stories</em><br/>
       Tes données restent sur cet appareil. Chaque session compte <span lang="ko">화이팅</span>&thinsp;!
@@ -507,16 +435,8 @@
   </div>
 </div>
 
-<!-- Modale d'une carte d'album -->
-<div class="overlay" id="alOvr" onclick="if(event.target===this)KSAlbum.close()">
-  <div class="al-modal" role="dialog" aria-modal="true" aria-label="Carte de l’album">
-    <div id="alModalBody"></div>
-    <button class="al-close" onclick="KSAlbum.close()">Fermer</button>
-  </div>
-</div>
-
 <script>
-var TABS = ['stats','trophees','records','album'];
+var TABS = ['stats','trophees','records'];
 function showTab(name){
   if (TABS.indexOf(name) === -1) name = 'stats';
   TABS.forEach(function(t){
@@ -544,15 +464,8 @@ function showTab(name){
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape') return;
   var tr = document.getElementById('ovr'); if (tr) tr.classList.remove('open');
-  if (window.KSAlbum) KSAlbum.close();
 });
-function initAlbum(){
-  if(!window.KSAlbum){ setTimeout(initAlbum,80); return; }
-  KSAlbum.render('#albumBody');
-  KSAlbum.markSeen();
-}
 document.addEventListener('DOMContentLoaded', function(){
-  initAlbum();
   setTimeout(function(){ if (window.ksTrRefresh) ksTrRefresh(); }, 100);
 });
 </script>
@@ -1181,12 +1094,11 @@ window.ksTrOpen=openM; window.ksTrClose=closeM; window.ksTrRefresh=refresh;
   }
 
   /* Ne part qu'a l'ouverture de l'onglet Records : 50 lectures Firestore
-     par visite, inutiles si la personne vient voir son album. */
+     par visite, inutiles pour les autres onglets. */
   window.ksLoadLeaderboard = function(){ window.ksLoadLeaderboard = function(){}; load(); };
 })();
 </script>
 
-<script src="ks-album.js" defer></script>
 <script src="ks-challenge.js" defer></script>
 <script>
 (function(){
@@ -1207,7 +1119,7 @@ document.addEventListener('keydown',function(e){
     /* ces fonds restent en display:flex et s'ouvrent par l'opacite */
     return s.display!=='none' && s.visibility!=='hidden'
       && s.pointerEvents!=='none' && el.getBoundingClientRect().height>0;}
-  if(v('ovr')){try{ksTrClose()}catch(e){}};if(v('alOvr')){try{KSAlbum.close()}catch(e){}}
+  if(v('ovr')){try{ksTrClose()}catch(e){}};
 });
 </script>
 </body>

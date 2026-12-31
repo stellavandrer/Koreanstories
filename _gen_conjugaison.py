@@ -485,7 +485,7 @@ def page(mot, e, voisins):
         # « enregistrees » laissait croire a des voix humaines : ce sont des voix
         # de synthese, et la regle est ferme la-dessus.
         h.append('  <p class="cj-chapeau" style="margin-top:.5rem;font-size:.82rem">'
-                 'Ces phrases viennent des leçons et des histoires du site, elles ne sont pas '
+                 'Ces phrases viennent des leçons du site, elles ne sont pas '
                  'inventées pour l\'occasion, et chacune se prononce.</p>')
 
     if faq:

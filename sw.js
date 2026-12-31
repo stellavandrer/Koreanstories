@@ -43,6 +43,7 @@
 //        « Reprendre » par histoire (ks-stories.js), et progression +
 //        « Reprendre la lecture » sur les cartes du hub histoires.html
 //        (cartes désormais cliquables comme de vrais liens).
+// v9.50 (2026-12-31) : suppression de toute la BD (histoireN-bd/extrait, album, ks-bd.js).
 // v3.3 : illustrations IA des histoires (img/stories/histoireN.webp) —
 //        en-tête illustré sur chaque page histoire (chat + lecture) via
 //        ks-stories.js (repli scène SVG si image absente) + couverture sur
@@ -63,7 +64,7 @@
 //        d'onboarding désormais réservé à app.html (plus sur la landing).
 // v3.9 : nouveau dictionnaire intelligent (dictionnaire.html) — recherche
 //        FR⇄KR, audio, romanisation + conjugaison auto des verbes/adjectifs.
-const CACHE = 'ks-v9.49';
+const CACHE = 'ks-v9.50';
 const STATE_CACHE = 'ks-state'; // état partagé page ↔ SW (mix fait, notifs)
 
 const CORE = [
@@ -99,7 +100,6 @@ const CORE = [
   // Modules JS partagés
   'ks.js',
   'ks-stories.js',
-  'ks-bd.js',
   'ks-menu.js',
   'ks-curriculum.js',
   'ks-sync.js',
@@ -152,10 +152,7 @@ const CORE = [
   'ecriture.html',
   'progression.html',   // Statistiques + Trophées + Records + Album, fusionnés le 2026-10-28
   'trophees.html',
-  'album.html',
-  'ks-album.js',
   'ks-challenge.js',
-  'ks-album-watch.js',
   'ks-keyboard.js',
   'ks-offline-manifest.js',
   'histoire31.html','histoire32.html','histoire33.html','histoire34.html',

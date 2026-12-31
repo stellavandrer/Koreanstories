@@ -127,7 +127,7 @@ def page(code):
                       '<a class="gr-c-src" href="%s">%s</a></div></div>'
                       % (attr(p), SPK, html.escape(p), attr(p), attr(page_src), html.escape(titre_src)))
         bloc_ph = ('<h2>Ces mots dans les phrases du site</h2>'
-                   '<p class="gr-sous">Des phrases tirées des leçons et des histoires, '
+                   '<p class="gr-sous">Des phrases tirées des leçons, '
                    'où ce vocabulaire est employé en situation.</p>'
                    '<div class="gr-corpus">%s</div>' % items)
 

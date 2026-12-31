@@ -2334,7 +2334,7 @@ function rejoindreBlock() {
             <tr><td><img src="https://koreanstories.fr/img/email/nb/rejoindre.jpg" width="536" alt="Une case de la BD Korean Stories" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
             <tr><td style="padding:22px 24px 24px;text-align:center">
               <p style="margin:0 0 8px;font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.35">Le parcours complet est gratuit,<br/>du tout premier mot au niveau B2</p>
-              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, 42 histoires illustrées, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
+              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, des lectures, des podcasts, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto">
                 <tr><td style="background:#C9A96E;border-radius:999px">
                   <a href="https://koreanstories.fr/signup.html" style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:800;color:#0F1B2D;text-decoration:none">Créer mon compte gratuit</a>
@@ -2895,7 +2895,7 @@ function aventSuiteBlock(j) {
             </td></tr>`).join('');
   return `
         <tr><td class="px" style="padding:34px 40px 0">
-          ${titre('Les histoires illustrées', 'Lis du vrai coréen, case par case')}
+          ${titre('Une histoire à lire', 'Lis du vrai coréen, dialogue par dialogue')}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="soft" style="background:${EC.soft};border:1px solid ${EC.line};border-radius:14px;overflow:hidden">
             <tr>
               <td class="col" width="180" valign="top" style="width:180px;padding:0!important;line-height:0"><a href="https://koreanstories.fr/histoire${h.n}.html"><img src="https://koreanstories.fr/img/email/nb/histoire${h.n}.jpg" width="180" alt="${h.titre}" class="fullm" style="display:block;width:100%;max-width:180px;height:auto;border:0"/></a></td>
@@ -3096,7 +3096,7 @@ function frDate(ts) {
 // n'ait jamais eu lieu (pas de moyen de paiement enregistré) : on évite de
 // parler de « résiliation » ou de remercier pour un soutien qui n'a pas eu lieu.
 async function sendCancellationEmail(email, env, endTs, trialOnly = false) {
-  const gratuit = eAside({ kicker: 'Rien ne change pour apprendre', title: 'Le parcours reste gratuit', text: 'Les leçons, les 42 histoires, le dictionnaire et les jeux restent ouverts. Ta progression est gardée.', cta: 'Reprendre où j\'en étais', url: 'https://koreanstories.fr/cours.html' });
+  const gratuit = eAside({ kicker: 'Rien ne change pour apprendre', title: 'Le parcours reste gratuit', text: 'Les leçons, les lectures, le dictionnaire et les jeux restent ouverts. Ta progression est gardée.', cta: 'Reprendre où j\'en étais', url: 'https://koreanstories.fr/cours.html' });
   if (trialOnly) {
     const inner =
       eOpen({ kr: '또 만나요', krFr: 'À bientôt', title: 'Ton essai Premium est terminé.', lead: 'Aucun moyen de paiement n\'était enregistré : <strong>rien n\'a été prélevé</strong>, et rien ne le sera.' }) +
@@ -3260,7 +3260,7 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Beaucoup de dramas historiques coréens (« sageuk », 사극) se déroulent sous Joseon.</p>` },
     { subject: 'Les Trois Royaumes : aux origines de la Corée', hangeul: '삼국시대', title: 'Les Trois Royaumes',
       hook: 'Avant qu\'il n\'y ait « la Corée », il y en avait trois, qui se disputaient la péninsule depuis des siècles.',
-      related: { label: 'Découvre toutes nos histoires en coréen : BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre nos lectures et nos podcasts en coréen, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>Avant l'unification, la péninsule coréenne était partagée entre trois royaumes rivaux, du 1er siècle avant J.-C. au 7e siècle : <strong>Goguryeo</strong> (au nord, le plus vaste, jusqu'en Mandchourie), <strong>Baekje</strong> (au sud-ouest, réputé pour son raffinement artistique) et <strong>Silla</strong> (au sud-est).</p>
        <p>C'est Silla qui finit par unifier la péninsule en 668, alliée à la dynastie chinoise Tang, donnant naissance à la période de « Silla unifié ».</p>
        <p>Cette ère a laissé un immense patrimoine : tombes royales de Gyeongju (ancienne capitale de Silla, aujourd'hui classée UNESCO), bouddhisme florissant, et les bases du système d'écriture et d'administration qui influenceront toute la suite de l'histoire coréenne.</p>
@@ -3274,14 +3274,14 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Un sujet sensible et encore très présent dans la société sud-coréenne d'aujourd'hui.</p>` },
     { subject: 'Le mythe qui explique pourquoi la Corée existe depuis 4000 ans', hangeul: '단군', title: 'Dangun, le mythe fondateur',
       hook: 'Un ours transformé en femme, un fils du ciel, et un royaume vieux de plus de 4000 ans : voici comment naît la légende de la Corée.',
-      related: { label: 'Découvre toutes nos histoires en coréen : BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre nos lectures et nos podcasts en coréen, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>Selon la légende fondatrice de la Corée, <strong>Hwanung</strong> (환웅), fils du roi céleste, descend sur terre. Un ours et un tigre, qui rêvent de devenir humains, lui demandent de l'aide, à condition de survivre 100 jours dans une grotte en ne mangeant que de l'armoise et de l'ail.</p>
        <p>Seul l'ours tient bon : il se transforme en femme, <strong>Ungnyeo</strong> (웅녀), épouse Hwanung, et leur fils <strong>Dangun</strong> (단군) fonde en 2333 av. J.-C. le royaume de <strong>Gojoseon</strong> (고조선), premier royaume coréen de l'histoire.</p>
        <p>Ce mythe, enseigné à tous les écoliers coréens, est célébré chaque 3 octobre lors du <strong>Gaecheonjeol</strong> (개천절, jour de la fondation nationale), un jour férié en Corée du Sud, encore aujourd'hui.</p>
        <p style="font-size:13px;color:#475E78">Les historiens débattent encore des dates exactes de Gojoseon, mais le mythe, lui, reste une pierre fondatrice de l'identité coréenne.</p>` },
     { subject: 'Le jour où toute la Corée a dit non, en même temps', hangeul: '삼일운동', title: 'Le mouvement du 1er mars',
       hook: 'Le 1er mars 1919, des millions de Coréens sont descendus dans la rue au même moment, dans tout le pays, pour dire un seul mot : liberté.',
-      related: { label: 'Découvre toutes nos histoires en coréen : BD, articles et podcasts, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre nos lectures et nos podcasts en coréen, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>En 1910, la Corée est annexée par le Japon, qui met fin à la dynastie Joseon. Le 1er mars 1919, 33 représentants coréens lisent publiquement à Séoul une <strong>déclaration d'indépendance</strong> (독립선언서), le point de départ d'un mouvement de protestation pacifique sans précédent.</p>
        <p>Des manifestations éclatent dans presque toutes les provinces du pays, réunissant selon les estimations près de deux millions de participants dans les semaines qui suivent, réprimées avec une grande brutalité par les autorités coloniales japonaises.</p>
        <p>Ce mouvement mène directement à la création d'un gouvernement provisoire coréen en exil à Shanghai. <strong>Yu Gwan-sun</strong> (유관순), lycéenne activiste morte en prison après y avoir participé, est aujourd'hui une héroïne nationale étudiée par tous les écoliers.</p>
@@ -3305,7 +3305,7 @@ const NEWSLETTER_CONTENT = {
 
     { subject: 'Le grand palais de Séoul a été détruit deux fois, et le chantier n\'est pas fini', hangeul: '경복궁', title: 'Gyeongbokgung',
       hook: 'Quand tu visites Gyeongbokgung aujourd\'hui, tu regardes un chantier commencé il y a plus de trente ans, et prévu pour durer encore vingt.',
-      related: { label: 'Emma visite le palais royal en hanbok, la BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire29-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire29.jpg' }, html:
+      related: { label: 'Emma visite le palais royal en hanbok, avec audio et traduction.', cta: "Lire l'histoire", url: 'https://koreanstories.fr/histoire29.html', image: 'https://koreanstories.fr/img/email/nb/histoire29.jpg' }, html:
       `<p><strong>경복궁</strong> (Gyeongbokgung, « le palais du bonheur resplendissant ») sort de terre en 1395, trois ans après la fondation de la dynastie Joseon. C'est le palais principal du royaume : le centre politique du pays.</p>
        <p>Il brûle en 1592, pendant l'invasion japonaise. Et là commence l'anomalie : au lieu d'être relevé, il reste en ruines pendant près de trois siècles. Il faut attendre les années 1860 et la volonté d'un régent, le Daewongun, pour qu'on le reconstruise, un chantier si colossal qu'il vide les caisses de l'État.</p>
        <p>Quarante ans plus tard, la colonisation japonaise le démonte presque entièrement et fait bâtir juste devant l'immense bâtiment du Gouvernement général, qui masque le palais depuis la rue. Ce bâtiment-là n'a été démoli qu'en 1995. Depuis, la Corée reconstruit, pavillon par pavillon, sur plans anciens : la porte principale, <strong>광화문</strong>, a retrouvé son bois et son emplacement d'origine en 2010.</p>
@@ -3329,7 +3329,7 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Petit mot du jour : <strong>한류 팬이에요</strong> (hallyu paenieyo) : « je suis fan de la Hallyu ».</p>` },
     { subject: 'Pourquoi les Coréens adorent les cafés à thème', hangeul: '카페', title: 'La culture des cafés',
       hook: 'À Séoul, il existe littéralement un café pour chaque obsession possible. Toi aussi, tu as ta place quelque part.',
-      related: { label: 'Retrouve Mina dans un café coréen, en BD, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire32-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire32.jpg' }, html:
+      related: { label: 'Retrouve Mina dans un café coréen, avec audio et traduction.', cta: "Lire l'histoire", url: 'https://koreanstories.fr/histoire32.html', image: 'https://koreanstories.fr/img/email/nb/histoire32.jpg' }, html:
       `<p>La Corée du Sud compte l'une des plus fortes densités de cafés au monde, en particulier à Séoul. Mais au-delà du café lui-même, ce sont des lieux de vie : on y étudie, on y travaille, on y retrouve des amis pendant des heures.</p>
        <p>Le pays s'est aussi fait une spécialité des <strong>cafés à thème</strong> : cafés à chats ou à chiens, cafés Lego, cafés dédiés à un groupe de K-pop, cafés robots... Le décor devient souvent aussi important que la boisson, pensé pour être partagé sur les réseaux sociaux.</p>
        <p>C'est aussi le reflet d'une vraie compétition entre commerces : pour se démarquer, les cafés innovent sans cesse sur l'ambiance et le concept plutôt que sur le prix.</p>
@@ -3366,7 +3366,7 @@ const NEWSLETTER_CONTENT = {
     /* ── Éditions DATÉES (quinzaine du 13 au 29 août 2026) ────────────────── */
     { subject: 'La plus grande terrasse de Séoul est gratuite et fait 41 km de long', hangeul: '한강', title: 'Le fleuve Han, l\'été',
       hook: 'À Séoul, l\'été, le rendez-vous du samedi soir n\'est ni un bar ni un restaurant : c\'est une pelouse au bord du fleuve.',
-      related: { label: 'Tente, photos et ramyeon de minuit au bord du Han, la BD niveau B1, avec audio.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire38-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire38.jpg' }, html:
+      related: { label: 'Tente, photos et ramyeon de minuit au bord du Han, niveau B1, avec audio.', cta: "Lire l'histoire", url: 'https://koreanstories.fr/histoire38.html', image: 'https://koreanstories.fr/img/email/nb/histoire38.jpg' }, html:
       `<p>Le <strong>한강</strong> (hangang) traverse Séoul sur une quarantaine de kilomètres, et la ville a transformé ses deux berges en une douzaine de parcs publics ouverts à tous. L'été, quand la chaleur et l'humidité rendent la journée pénible, tout se déplace au soir : on loue une natte, on s'installe sur l'herbe, et on y reste.</p>
        <p>Deux institutions rendent la chose typiquement coréenne. La première : les supérettes des parcs ont des machines à eau bouillante, faites pour cuire un <strong>라면</strong> sur place, le « ramyeon du Han » est un plat à part entière dans l'imaginaire local. La seconde : la livraison. On commande son poulet frit depuis la pelouse et on donne un repère au livreur (« près du troisième lampadaire »), qui traverse le parc pour venir jusqu'à la couverture.</p>
        <p>Au coucher du soleil, le pont de Banpo se met à cracher de l'eau éclairée sur toute sa longueur, la plus longue fontaine sur pont du monde. C'est gratuit, ça dure une vingtaine de minutes, et ça se regarde assis dans l'herbe.</p>
@@ -3382,7 +3382,7 @@ const NEWSLETTER_CONTENT = {
 
     { subject: 'En Corée, le meilleur repas chaud à 3 € est vendu dans une supérette', hangeul: '편의점', title: 'Le pyeonuijeom',
       hook: 'Un repas chaud, un colis à récupérer, une carte de transport rechargée et un café : la même boutique, à trois heures du matin.',
-      related: { label: 'Mina et Joon à la supérette à 23 h, la BD niveau A1, avec audio et traduction.', cta: 'Lire la BD', url: 'https://koreanstories.fr/histoire5-bd.html', image: 'https://koreanstories.fr/img/email/nb/histoire5.jpg' }, html:
+      related: { label: 'Mina et Joon à la supérette à 23 h, niveau A1, avec audio et traduction.', cta: "Lire l'histoire", url: 'https://koreanstories.fr/histoire5.html', image: 'https://koreanstories.fr/img/email/nb/histoire5.jpg' }, html:
       `<p>Le <strong>편의점</strong> (pyeonuijeom) est la supérette de quartier coréenne, et la Corée du Sud en compte plus de cinquante mille, l'une des densités les plus fortes au monde. Dans certains quartiers de Séoul, tu en croises trois en marchant cinq minutes.</p>
        <p>La différence avec une supérette française tient à ce qu'on peut y faire. On y mange sur place : un <strong>도시락</strong> (plateau-repas complet) passé au micro-ondes, un triangle de riz à l'algue, des nouilles cuites à la machine à eau bouillante, le tout à un comptoir face à la vitrine. Et on y règle sa vie pratique : retirer un colis, recharger sa carte de transport, envoyer un bagage, retirer de l'argent.</p>
        <p>Reste le sport national du lieu : les promotions <strong>1+1</strong> et <strong>2+1</strong>, affichées partout, qui font qu'on ressort systématiquement avec une boisson de plus que prévu. La première supérette 24 h/24 du pays a ouvert à Séoul en 1989 ; il y en a aujourd'hui dans à peu près chaque rue.</p>

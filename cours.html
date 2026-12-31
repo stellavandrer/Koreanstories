@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem('ks_theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="gate.js"></script>
 <script src="ks-account-gate.js"></script>
-<meta name="description" content="Mon Parcours, apprends le coréen à travers des histoires, leçons et exercices interactifs avec Korean Stories."/>
+<meta name="description" content="Mon Parcours, apprends le coréen avec des leçons, des exercices et des jeux interactifs avec Korean Stories."/>
   <meta charset="UTF-8"/>
 <meta name="robots" content="noindex,follow"><!-- page derriere la porte compte : indexer un mur d'inscription creerait des centaines de pages quasi identiques dans Google. Retirer cette ligne si la page redevient publique. -->
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -932,7 +932,7 @@ a.nc.active-card:hover{border-color:rgba(37,99,235,.45)}
   <div class="course-search">
     <div class="cs-box">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input id="csInput" type="search" placeholder="Rechercher une leçon, une histoire…" autocomplete="off" spellcheck="false" aria-label="Rechercher dans le parcours"/>
+      <input id="csInput" type="search" placeholder="Rechercher une leçon, un exercice…" autocomplete="off" spellcheck="false" aria-label="Rechercher dans le parcours"/>
       <button class="cs-clear" id="csClear" type="button" aria-label="Effacer la recherche">
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -1016,7 +1016,6 @@ const TYPES={
   lecon:        {l:'Leçon',         c:'var(--gold-text)',bg:'rgba(184,146,78,.13)',  svg:`<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>`},
   exercice:     {l:'Exercice',      c:'var(--blue-text)',bg:'rgba(37,99,235,.12)',   svg:`<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>`},
   jeu:          {l:'Jeu',           c:'var(--green-text)',bg:'rgba(22,163,74,.12)',   svg:`<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`},
-  histoire:     {l:'Histoire',      c:'var(--purple-text)',bg:'rgba(79,70,229,.12)',   svg:`<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>`},
   conseil:      {l:'Conseil',       c:'var(--amber-text)',bg:'rgba(217,119,6,.12)',   svg:`<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>`},
   anecdote:     {l:'Anecdote',      c:'var(--pink-text)',bg:'rgba(219,39,119,.12)', svg:`<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>`},
   quiz:         {l:'Quiz',          c:'var(--amber-text)',bg:'rgba(154,52,18,.12)',   svg:`<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>`},
@@ -1073,7 +1072,6 @@ const LEVELS=[
      {id:"a01b",t:"lecon",title:"Remercier, s'excuser, répondre",sub:"Merci, pardon, de rien : les formules de politesse, en petites étapes avec une vérification à chaque fois",dur:"~10 min",xp:15,href:"etapes.html?l=6.3&k=ks_a01b",key:"ks_a01b"},
      {id:"a02",t:"prononciation",title:"Prononciation au micro",sub:"Pratique tes premiers mots au micro · L'IA évalue ton accent (90% = excellent) · 51 phrases essentielles",dur:"~10 min",xp:15,href:"prononciation.html",key:"ks_a02"},
      {id:"a01c",t:"lecon",title:"Se présenter : nom, nationalité, profession",sub:"Dire qui tu es et d'où tu viens, en petites étapes avec une vérification à chaque fois",dur:"~11 min",xp:15,href:"etapes.html?l=7.1&k=ks_a01c",key:"ks_a01c"},
-     {id:"a03",t:"histoire",title:"Au café : Première rencontre",sub:"Ji-woo rencontre Emma · Dialogue naturel complet · 15 expressions du quotidien à retenir",dur:"~10 min",xp:12,href:"histoire1-bd.html",key:"ks_a03"},
      {id:"a04",t:"anecdote",title:"La révérence en Corée",sub:"Angle 15°, 45° ou 90°, saluer selon l'âge et le statut · Les erreurs que font les étrangers",dur:"~5 min",xp:8,href:"anecdote2.html",key:"ks_a04"},
      {id:"a05",t:"lecon",group:"Les nombres",title:"Nombres sino-coréens",sub:"Pour les prix, les dates, les numéros de téléphone, en petites étapes avec une vérification à chaque fois",dur:"~10 min",xp:15,href:"etapes.html?l=8.1&k=ks_a05",key:"ks_a05"},
      {id:"a06",t:"lecon",title:"Chiffres Natifs coréens",sub:"하나·둘·셋·넷·다섯·여섯·일곱·여덟·아홉·열, système purement coréen pour âge, heures, objets",dur:"~6 min",xp:15,href:"lecon6b.html",key:"ks_a06"},
@@ -1099,14 +1097,12 @@ const LEVELS=[
      {id:"a69",t:"exercice",title:"Exercice : Conjugue les irréguliers",sub:"8 questions corrigées · 5 familles + pièges des faux amis 입다/받다",dur:"~6 min",xp:12,href:"exercice34.html",key:"ks_a69"},
      {id:"a70",t:"jeu",title:"Conjugaison Express : Verbes irréguliers",sub:"90 secondes · Conjugue vite sans te faire piéger par les faux amis · Série & chrono",dur:"~5 min",xp:10,href:"jeu25.html",key:"ks_a70"},
      {id:"a14",t:"lecon",group:"Manger et commander",title:"Commander de la nourriture",sub:"Les phrases pour commander et les plats incontournables, en petites étapes avec une vérification à chaque fois",dur:"~12 min",xp:15,href:"etapes.html?l=9.1&k=ks_a14",key:"ks_a14"},
-     {id:"a27",t:"histoire",title:"Au restaurant : commander",sub:"Commander et parler du goût au restaurant · dialogue en BD · expressions indispensables",dur:"~12 min",xp:15,href:"histoire3-bd.html",key:"ks_a27"},
      {id:"a60",t:"lecon",title:"Au restaurant : Commander",sub:"몇 분이세요? · 주세요 · 인분/개 · 매워요/안 매워요 · 얼마예요? de l'entrée à l'addition",dur:"~8 min",xp:15,href:"lecon64.html",key:"ks_a60"},
      {id:"a61",t:"exercice",title:"Commander au restaurant",sub:"8 situations concrètes · S'installer, commander, payer · Choix mélangés · Correction immédiate",dur:"~6 min",xp:12,href:"exercice25.html",key:"ks_a61"},
      {id:"a62",t:"jeu",title:"Service Express",sub:"90 secondes pour servir un maximum de clients · Trouve la bonne phrase avant le chrono !",dur:"~3 min",xp:10,href:"jeu14.html",key:"ks_a62"},
      {id:"a17",t:"jeu",title:"Menu coréen : Devine le plat !",sub:"50 plats · Écoute le nom · Associe la photo · Mémorisation par l'image et le son",dur:"~6 min",xp:10,href:"jeu5.html",key:"ks_a17"},
      {id:"a16",t:"anecdote",title:"Chimaek & Culture food coréenne",sub:"Poulet frit + bière = chimaek · Pourquoi manger ensemble est une affaire sérieuse en Corée",dur:"~5 min",xp:8,href:"anecdote4.html",key:"ks_a16"},
      {id:"e9_2",t:"lecon",group:"Acheter et donner son avis",title:"Les prix & le shopping",sub:"얼마예요? · 비싸요/싸요 · 할인 있어요? · marchés · grands magasins",dur:"~9 min",xp:15,href:"etapes.html?l=9.2&k=ks_e_9_2",key:"ks_e_9_2"},
-     {id:"a15",t:"histoire",title:"Au marché : acheter et demander le prix",sub:"Mina et Joon au marché de Séoul · dialogue en BD · expressions indispensables",dur:"~10 min",xp:12,href:"histoire2-bd.html",key:"ks_a15"},
      {id:"e9_3",t:"lecon",title:"Exprimer ses goûts & opinions",sub:"맛있어요! · 맵지 않아요? · 좋아해요 · 별로예요 · 너무 + adj",dur:"~8 min",xp:15,href:"etapes.html?l=9.3&k=ks_e_9_3",key:"ks_e_9_3"},
      {id:"a44",t:"exercice",title:"Commander en ligne / Au téléphone",sub:"배달 앱 · Formulaire de livraison · 주문하다 · 배달 주소 · 몇 시에 와요? · 3 scénarios pratiques",dur:"~6 min",xp:10,href:"exercice24.html",key:"ks_a44"},
      {id:"a18",t:"lecon",group:"Lieux et directions",title:"Lieux de la vie quotidienne",sub:"학교·병원·카페·슈퍼·지하철역·공원 : 20 lieux essentiels · Particules 에/에서/로",dur:"~6 min",xp:15,href:"lecon11.html",key:"ks_a18"},
@@ -1116,15 +1112,11 @@ const LEVELS=[
      {id:"e10_3",t:"lecon",title:"Demander & donner des directions",sub:"어디예요? · 왼쪽/오른쪽 · 직진 · 가깝다/멀다 · repères urbains",dur:"~11 min",xp:15,href:"etapes.html?l=10.3&k=ks_e_10_3",key:"ks_e_10_3"},
      {id:"a20",t:"jeu",title:"Trouve ton chemin à Séoul",sub:"Carte interactive du métro · Suis les indications en coréen · Trouve la bonne station",dur:"~8 min",xp:12,href:"jeu6.html",key:"ks_a20"},
      {id:"a21",t:"anecdote",title:"Le métro de Séoul",sub:"Le plus ponctuel du monde · Annonces en coréen · Vocabulaire du transport quotidien",dur:"~5 min",xp:8,href:"anecdote5.html",key:"ks_a21"},
-     {id:"a41",t:"histoire",title:"Une journée à Gyeongbokgung",sub:"경복궁 · Palais royal · Emma en visite · 한복 rental · Dialogue complet + 15 expressions touristiques",dur:"~10 min",xp:12,href:"histoire29-bd.html",key:"ks_a41"},
      {id:"a35",t:"lecon",group:"Le temps",title:"Heure, Jours & Mois",sub:"몇 시예요 ? · Nombres natifs pour heures · Sino-coréens pour minutes · 월요일→일요일 · 1월→12월",dur:"~6 min",xp:15,href:"lecon42.html",key:"ks_a_time"},
      {id:"a36",t:"lecon",title:"Météo & Saisons",sub:"날씨가 어때요? · 맑아요·흐려요·비가 와요·눈이 와요 · 봄여름가을겨울 · 6 températures",dur:"~6 min",xp:12,href:"lecon43.html",key:"ks_a_meteo"},
      {id:"a37",t:"lecon",title:"Les Compteurs Coréens",sub:"개·명·잔·권·마리·장·병·대 : 8 compteurs TOPIK 1 essentiels · Nombres natifs + règles des formes courtes",dur:"~6 min",xp:14,href:"lecon44.html",key:"ks_a_counters"},
      {id:"a50",t:"lecon",group:"Maison et quotidien",title:"Maison & objets",sub:"집 · 거실 · 부엌 · 침실 · 욕실 · 12 pièces + 20 meubles · Particules de position 위/밑/옆/안/앞/뒤",dur:"~7 min",xp:12,href:"lecon61.html",key:"ks_a36"},
      {id:"e14_2",t:"lecon",title:"Ma routine quotidienne : 일상 생활",sub:"일어나다 · 씻다 · 먹다 · 공부하다 · 자다 · 몇 시에?",dur:"~10 min",xp:15,href:"etapes.html?l=14.2&k=ks_e_14_2",key:"ks_e_14_2"},
-     {id:"a52",t:"histoire",title:"Le matin de Mina",sub:"Routine matinale · Petit-déj 김치찌개 · Formules 잘 다녀올게요 · 2 voix féminines · Mode écoute",dur:"~9 min",xp:15,href:"histoire33-bd.html",key:"ks_a37"},
-     {id:"a51",t:"histoire",title:"Au café avec Mina",sub:"Mina retrouve Jiwoo au café · Commander en coréen · 3 voix différenciées · Mode écoute complète",dur:"~9 min",xp:15,href:"histoire32-bd.html",key:"ks_a35"},
-     {id:"a53",t:"histoire",title:"Bienvenue chez moi",sub:"Mina invite Emma chez elle · Visite salon + cuisine · Réutilise le vocab Maison & objets · Mode écoute",dur:"~9 min",xp:15,href:"histoire31-bd.html",key:"ks_a43"},
      {id:"a12",t:"lecon",group:"Décrire",title:"Couleurs & Adjectifs essentiels",sub:"빨간색·파란색·노란색 · 12 couleurs · 15 adjectifs du quotidien",dur:"~8 min",xp:15,href:"lecon-couleurs.html",key:"ks_a12"},
      {id:"a13",t:"exercice",title:"Décris ce que tu vois",sub:"Photos de Séoul · Décris en coréen · 10 exercices progressifs avec feedback instantané",dur:"~7 min",xp:10,href:"exercice5.html",key:"ks_a13"},
      {id:"a63",t:"lecon",title:"Décrire quelqu'un",sub:"Apparence & personnalité · 키가 커요 · 친절해요 · 귀여워요 · adjectif + nom (친절한 사람)",dur:"~7 min",xp:15,href:"lecon65.html",key:"ks_a63"},
@@ -1135,7 +1127,6 @@ const LEVELS=[
      {id:"a38",t:"lecon",group:"Le corps, les vêtements, les émotions",title:"Le corps & la santé",sub:"머리·눈·코·입·손·발 · 21 parties du corps · Décrire ses symptômes · 아파요 · 열이 나요 · Chez le médecin",dur:"~8 min",xp:12,href:"lecon58.html",key:"ks_a38"},
      {id:"a39",t:"lecon",title:"Les vêtements & la mode",sub:"옷 · 바지 · 치마 · 신발 · 가방 + couleurs · Shopping vocab · 입어봐도 돼요?",dur:"~8 min",xp:12,href:"lecon59.html",key:"ks_a39"},
      {id:"a40",t:"lecon",title:"Les émotions & l'état d'esprit",sub:"기쁘다 · 슬프다 · 화나다 · 무섭다 · 행복하다 · 걱정되다 · 24 émotions essentielles · Expressions naturelles",dur:"~9 min",xp:12,href:"lecon60.html",key:"ks_a40"},
-     {id:"a42",t:"histoire",title:"Chez le médecin : Premiers symptômes",sub:"병원 · 증상 설명 · 약 처방 · Dialogue A1 simplifié · 10 mots clés médicaux pour débutants",dur:"~10 min",xp:10,href:"histoire30-bd.html",key:"ks_a42"},
      {id:"a59",t:"anecdote",title:"Le Konglish, ces mots « anglais » 100% coréens",sub:"커피 · 핸드폰 · 아파트 · 서비스 · 파이팅 : 10% du coréen moderne déjà dans ta poche",dur:"~5 min",xp:8,href:"anecdote20.html",key:"ks_a52"},
      {id:"a29",t:"flashcards",group:"Bilan A1",title:"Flashcards A1 : 200 mots clés",sub:"Les 200 mots les plus fréquents · SRS adaptatif · Audio coréen · Révision intelligente",dur:"~15 min",xp:12,href:"flash1.html",key:"ks_a29"},
      {id:"a28",t:"chanson",title:"어머나 : Apprends en chantant",sub:"K-Pop classique · +20 mots A1 · Karaoké syllabe par syllabe · Analyse grammaticale",dur:"~10 min",xp:15,href:"chanson1.html",key:"ks_a28"},
@@ -1146,7 +1137,7 @@ const LEVELS=[
      {id:"a43",t:"anecdote",title:"Les superstitions coréennes",sub:"7 superstitions coréennes encore vivantes",dur:"~5 min",xp:8,href:"anecdote19.html",key:"ks_a47"},
      {id:"a30",t:"quiz",title:"Checkpoint A1 Final",sub:"40 questions · Grammaire + Vocabulaire + Écoute + Production · Badge A1 TOPIK certifié",dur:"~8 min",xp:30,href:"quiz2.html",key:"ks_a30"}
    ],
-   ms:{em:'a1',title:'A1 Débutant validé !',sub:'77 activités · 993 XP · Hangeul · Salutations · Chiffres · Famille · Corps · Émotions · Lieux · Verbes · Verbes irréguliers · Heure · Météo · Vêtements · Particules · Certifié TOPIK 1',c:'var(--blue-text)',bg:'rgba(37,99,235,.06)',ring:'rgba(37,99,235,.12)',border:'rgba(37,99,235,.35)'},
+   ms:{em:'a1',title:'A1 Débutant validé !',sub:'69 activités · 887 XP · Hangeul · Salutations · Chiffres · Famille · Corps · Émotions · Lieux · Verbes · Verbes irréguliers · Heure · Météo · Vêtements · Particules · Certifié TOPIK 1',c:'var(--blue-text)',bg:'rgba(37,99,235,.06)',ring:'rgba(37,99,235,.12)',border:'rgba(37,99,235,.35)'},
    sc:{title:'Toutes les histoires A1',sub:'5 histoires immersives · Dialogues natifs · Traduction ligne à ligne',href:'histoires.html',c:'var(--purple-text)',bg:'rgba(79,70,229,.07)',svg:`<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>`},
    pdfs:[
      {title:'Vocabulaire A1 Complet',     sub:'200 mots incontournables avec exemples',pages:10,color:'var(--blue-text)',href:'pdf/vocab-a1.html'},
@@ -1212,7 +1203,6 @@ const LEVELS=[
      {id:"b56",t:"lecon",group:"La santé",title:"Santé & corps",sub:"머리·배·목 · ~이/가 아프다 · 열이 나다 · 감기에 걸리다 · -아야 하다, te débrouiller chez le médecin",dur:"~7 min",xp:15,href:"lecon68.html",key:"ks_b56"},
      {id:"b57",t:"exercice",title:"Chez le médecin",sub:"8 questions · Parties du corps, 아프다, obligation -아야 하다 · Choix mélangés · Correction immédiate",dur:"~6 min",xp:12,href:"exercice29.html",key:"ks_b57"},
      {id:"b58",t:"jeu",title:"Docteur Match",sub:"90 secondes pour répondre sur la santé · Trouve la bonne phrase avant le chrono !",dur:"~3 min",xp:10,href:"jeu20.html",key:"ks_b58"},
-     {id:"b31",t:"histoire",title:"Emma chez le médecin à Séoul",sub:"Décrire ses symptômes · Clinique · Pharmacie · Dialogue complet + 15 mots médicaux clés",dur:"~12 min",xp:12,href:"histoire15-bd.html",key:"ks_b31"},
      {id:"b34",t:"lecon",group:"Raconter et réagir",title:"-ㄴ/는다 : Style journal & narration",sub:"Style neutre/littéraire · Journaux intimes · Articles · Différence avec -아요/해요 · Passer du parlé à l'écrit",dur:"~9 min",xp:12,href:"lecon55.html",key:"ks_b34"},
      {id:"b35",t:"lecon",title:"Propositions concessive : -아/어도 · -더라도",sub:"\"Même si\" en A2 · 비가 와도 갈 거예요 · -더라도 (hypothèse forte) · Différence clé avec -(으)면",dur:"~7 min",xp:12,href:"lecon56.html",key:"ks_b35"},
      {id:"b36",t:"lecon",title:"Exprimer la raison : -거든요 & -잖아요",sub:"-거든요 : informer de quelque chose que l'autre ne sait pas · -잖아요 : rappeler ce que l'autre sait · 20 exemples",dur:"~9 min",xp:12,href:"lecon57.html",key:"ks_b36"},
@@ -1223,19 +1213,11 @@ const LEVELS=[
      {id:"b59",t:"lecon",title:"Voyage selon la météo",sub:"날씨 · 일기예보 · conditionnel -(으)면 · impératif -세요, organiser un voyage selon la météo",dur:"~7 min",xp:15,href:"lecon69.html",key:"ks_b59"},
      {id:"b60",t:"exercice",title:"Voyage selon la météo",sub:"8 questions · Conditionnel -(으)면, impératif -세요, -아야 하다 · Choix mélangés · Correction immédiate",dur:"~6 min",xp:12,href:"exercice30.html",key:"ks_b60"},
      {id:"b61",t:"jeu",title:"Météo Match",sub:"90 secondes pour répondre sur la météo et le voyage · Trouve la bonne phrase avant le chrono !",dur:"~3 min",xp:10,href:"jeu21.html",key:"ks_b61"},
-     {id:"b17",t:"histoire",title:"À l'aéroport d'Incheon",sub:"Check-in · Contrôle · Embarquement · Dialogue complet avec vocabulaire clé",dur:"~12 min",xp:12,href:"histoire14-bd.html",key:"ks_b17"},
      {id:"b18",t:"conseil",title:"10 pièges du touriste en Corée",sub:"Tipping · Chaussures · Baguettes · Politesse · Éviter tous les impairs",dur:"~6 min",xp:8,href:"conseil3.html",key:"ks_b18"},
      {id:"b33",t:"conseil",title:"Téléphoner & textos en coréen",sub:"여보세요 · Décrocher · Laisser un message · Abréviations SMS ㅋㅋ ㅠㅠ ㄱㄱ, tout le vocabulaire",dur:"~5 min",xp:5,href:"conseil4.html",key:"ks_b33"},
-     {id:"b09",t:"histoire",group:"La Corée au quotidien",title:"K-Drama : 사랑해요",sub:"Dialogues romantiques authentiques · Vocabulaire émotionnel · Analyse grammaticale",dur:"~12 min",xp:12,href:"histoire12-bd.html",key:"ks_b09"},
      {id:"b10",t:"anecdote",title:"La culture des PC Bang",sub:"Gaming · Société coréenne · Vocabulaire geek et digital incontournable",dur:"~5 min",xp:8,href:"anecdote6.html",key:"ks_b10"},
      {id:"b11",t:"anecdote",title:"La K-Beauty expliquée",sub:"10 étapes de soin · Vocabulaire beauté · Marques coréennes incontournables",dur:"~5 min",xp:8,href:"anecdote7.html",key:"ks_b11"},
-     {id:"b12",t:"histoire",title:"Un week-end à Hongdae",sub:"Quartier branché de Séoul · Street art · Shopping · 20 expressions",dur:"~12 min",xp:12,href:"histoire13-bd.html",key:"ks_b12"},
      {id:"b32",t:"anecdote",title:"Noraebang : le karaoké coréen",sub:"Salles privées · Vocabulaire 노래방 · Phrases pour réserver · Étiquette culturelle",dur:"~5 min",xp:8,href:"anecdote8.html",key:"ks_b32"},
-     {id:"b37",t:"histoire",title:"Chuseok chez une famille coréenne",sub:"La fête de la lune · 차례 · 한복 · 성묘 · Traditions en famille · 10 expressions festives essentielles",dur:"~12 min",xp:12,href:"histoire27-bd.html",key:"ks_b37"},
-     {id:"b38",t:"histoire",title:"Emma et le jimjilbang",sub:"Sauna coréen · 찜질방 · 식혜 · 계란 · Culture du bain collectif · Dialogues et vocabulaire",dur:"~10 min",xp:12,href:"histoire28-bd.html",key:"ks_b38"},
-     {id:"b43",t:"histoire",title:"À l'agence immobilière",sub:"부동산 · Emma cherche un studio · Comparaisons 보다/더/제일 · Budget en wons · 3 voix · Mode écoute",dur:"~10 min",xp:18,href:"histoire34-bd.html",key:"ks_b43"},
-     {id:"b44",t:"histoire",title:"Le kimbap de Joon",sub:"김밥 만들기 · Cuisine en duo · -아/어 봤어요 · -는 동안 · Instructions -아/어 주세요 · Mode écoute",dur:"~10 min",xp:18,href:"histoire35-bd.html",key:"ks_b44"},
-     {id:"b45",t:"histoire",title:"L'anniversaire de Jiwoo",sub:"생일 · 미역국 · Nuances -잖아요/-거든요 · -본 적이 없어요 · 3 voix féminines · Mode écoute",dur:"~9 min",xp:18,href:"histoire36-bd.html",key:"ks_b45"},
      {id:"b39",t:"anecdote",title:"Les Coréens et leur âge",sub:"Pourquoi un Coréen pouvait avoir 2 âges différents, jusqu'en juin 2023",dur:"~6 min",xp:8,href:"anecdote18.html",key:"ks_b39"},
      {id:"b40",t:"conseil",title:"Mémoriser le vocabulaire coréen",sub:"Apprendre 10 mots par jour, c'est bien. Les retenir, c'est mieux",dur:"~5 min",xp:8,href:"conseil8.html",key:"ks_b40"},
      {id:"b41",t:"prononciation",title:"Règles de liaison & changements consonantiques",sub:"연음 · 격음화 · 경음화 · 비음화 · 4 règles fondamentales pour sonner naturel · Exemples audio",dur:"~12 min",xp:10,href:"pro6.html",key:"ks_b41"},
@@ -1247,7 +1229,7 @@ const LEVELS=[
      {id:"b46",t:"exercice",title:"Atelier d'écriture : Vocabulaire A2 au clavier",sub:"지하철역 · 도서관 · 여행… · Dictée audio native & traduction au clavier coréen · Record à battre",dur:"~8 min",xp:12,href:"ecriture.html?lvl=a2",key:"ks_ecr_a2"},
      {id:"b22",t:"quiz",title:"Checkpoint A2 Final",sub:"10 questions TOPIK-style · Grammaire + Vocab + Compréhension · Badge A2 débloqué",dur:"~8 min",xp:30,href:"quiz4.html",key:"ks_b22"}
    ],
-   ms:{em:'a2',title:'A2 Élémentaire validé !',sub:'80 activités · 1011 XP · Futur · Désir · Opinion · Savoir-faire vs pouvoir · Résolution -아/어야지 · Particules auxiliaires · Voix passive · Voix causative · Expérience · Permission · Comparaisons · -거든요 · K-Drama · Shopping · Voyage · Santé · Certifié TOPIK 2',c:'var(--green-text)',bg:'rgba(22,163,74,.06)',ring:'rgba(22,163,74,.15)',border:'rgba(22,163,74,.4)'},
+   ms:{em:'a2',title:'A2 Élémentaire validé !',sub:'71 activités · 885 XP · Futur · Désir · Opinion · Savoir-faire vs pouvoir · Résolution -아/어야지 · Particules auxiliaires · Voix passive · Voix causative · Expérience · Permission · Comparaisons · -거든요 · K-Drama · Shopping · Voyage · Santé · Certifié TOPIK 2',c:'var(--green-text)',bg:'rgba(22,163,74,.06)',ring:'rgba(22,163,74,.15)',border:'rgba(22,163,74,.4)'},
    pdfs:[
      {title:'Grammaire A2 : Futur · Progressif · Capacité',sub:'-(으)ㄹ 거예요 · -고 있어요 · -ㄹ 수 있다 · -아야 하다',pages:8,color:'var(--green-text)',href:'pdf/grammaire-a2.html'},
      {title:'Vocabulaire A2 : 400 mots',            sub:'Thèmes : voyage, shopping, culture, K-Drama',     pages:14, color:'var(--blue-text)', href:'pdf/vocab-a2.html'},
@@ -1297,33 +1279,24 @@ const LEVELS=[
      {id:"c42",t:"lecon",title:"Banque & démarches administratives",sub:"은행 · 계좌 · 외국인등록증 · 주민센터 · Ouvrir un compte, gérer sa carte de résident, survivre au guichet",dur:"~8 min",xp:15,href:"lecon72.html",key:"ks_c42"},
      {id:"c43",t:"exercice",title:"Exercice : Au guichet",sub:"8 questions corrigées · 개설하다/재발급받다/서명하다 · -(으)면 되다",dur:"~6 min",xp:12,href:"exercice33.html",key:"ks_c43"},
      {id:"c44",t:"jeu",title:"Guichet express : Banque",sub:"90 secondes · Choisir la bonne phrase de banque ou d'administration · Série & chrono",dur:"~5 min",xp:10,href:"jeu24.html",key:"ks_c44"},
-     {id:"c36",t:"histoire",title:"L'entretien d'embauche",sub:"면접 · Tout en -습니다 · 자기소개 · -라고 합니다 · -기 때문입니다 · Registre formel en immersion · Mode écoute",dur:"~10 min",xp:20,href:"histoire37-bd.html",key:"ks_c36"},
      {id:"c20",t:"jeu",title:"Traducteur instantané B1",sub:"8 phrases · Choisir la bonne traduction · Toutes les structures B1 · Score en temps réel",dur:"~8 min",xp:12,href:"jeu10.html",key:"ks_c20"},
      {id:"c12",t:"anecdote",group:"Immersion et culture",title:"Culture : Les Haenyeo de Jeju",sub:"Femmes-plongeuses · Île de Jeju · Patrimoine UNESCO 2016 · Vocabulaire et traditions",dur:"~6 min",xp:8,href:"anecdote9.html",key:"ks_c12"},
-     {id:"c13",t:"histoire",title:"Premier jour au bureau à Séoul",sub:"Emma en stage dans une IT coréenne · 존댓말 · 잘 부탁드립니다 · Déjeuner avec le 선배",dur:"~12 min",xp:12,href:"histoire16-bd.html",key:"ks_c13"},
-     {id:"c16",t:"histoire",title:"Week-end à Busan avec les collègues",sub:"KTX · Haeundae · Marché Jagalchi · 해산물 · -곤 했어요 · -아/어지고 있어요 en contexte",dur:"~12 min",xp:12,href:"histoire17-bd.html",key:"ks_c16"},
-     {id:"c21",t:"histoire",title:"Retour de voyage : Emma raconte",sub:"Discours indirect · -는 바람에 · -자마자 · 설레다 · Raconter en coréen naturellement",dur:"~12 min",xp:12,href:"histoire18-bd.html",key:"ks_c21"},
      {id:"c17",t:"chanson",title:"IU : Palette (팔레트) : Analyse B1",sub:"좋아지다 · Propositions relatives · Changement progressif · Vocabulaire poétique",dur:"~10 min",xp:10,href:"chanson3.html",key:"ks_c17"},
      {id:"c18",t:"anecdote",title:"Culture Gaming : PC방 & Esport",sub:"피씨방 · Cybercafés coréens · StarCraft · Pro gamers · Vocabulaire gaming en coréen",dur:"~6 min",xp:8,href:"anecdote10.html",key:"ks_c18"},
      {id:"c14",t:"jeu",title:"Jeu : Construire des phrases B1",sub:"6 puzzles · Remettre les mots dans l'ordre · Relatives · Discours indirect · Conditionnels",dur:"~10 min",xp:12,href:"jeu9.html",key:"ks_c14"},
      {id:"c15",t:"exercice",title:"Exercice mixte B1 : 10 questions",sub:"Temps · Vocabulaire · Politesse · Culture · Connecteurs · Changement progressif · Formel",dur:"~6 min",xp:10,href:"exercice13.html",key:"ks_c15"},
-     {id:"c30",t:"histoire",group:"Le coréen de tous les jours",title:"Séoul by night : Itaewon & Hongdae",sub:"Vie nocturne coréenne · Rencontres internationales · Dialogues en 반말 et 존댓말 · Expressions de la nuit",dur:"~12 min",xp:12,href:"histoire25-bd.html",key:"ks_c30"},
-     {id:"c31",t:"histoire",title:"La dispute, réconciliation en coréen",sub:"Dialogues de conflit puis réconciliation · 미안해 · 화 풀어 · Expressions émotionnelles · -는 바람에 en contexte",dur:"~12 min",xp:12,href:"histoire26-bd.html",key:"ks_c31"},
-     {id:"c37",t:"histoire",title:"Soirée au bord du Han",sub:"한강 캠핑 · 반말 entre amis vs 존댓말 · -기로 하다 · -(으)ㄹ수록 · Conditionnel -(으)면 · Mode écoute",dur:"~10 min",xp:20,href:"histoire38-bd.html",key:"ks_c37"},
-     {id:"c38",t:"histoire",title:"Le kimchi de grand-mère",sub:"김장 · Souvenirs -곤 했어요 · Discours rapporté -다고 했어요 · Regret -(으)ㄹ걸 그랬어요 · Mode écoute",dur:"~10 min",xp:20,href:"histoire39-bd.html",key:"ks_c38"},
      {id:"c32",t:"anecdote",title:"Mukbang : pourquoi les Coréens filment leurs repas",sub:"Le mot mukbang : pourquoi les Coréens filment leurs repas",dur:"~6 min",xp:8,href:"anecdote17.html",key:"ks_c32"},
      {id:"c33",t:"chanson",title:"BLACKPINK : How You Like That : Analyse B1",sub:"Structures B1 intégrées · Propositions relatives · -잖아 · Argot · Karaoké + quiz grammatical",dur:"~12 min",xp:10,href:"chanson5.html",key:"ks_c33"},
      {id:"c34",t:"exercice",title:"Lire un blog coréen : Compréhension B1",sub:"Article de blog natif sur la vie à Séoul · Questions de compréhension · Vocabulaire en contexte · Annotation",dur:"~6 min",xp:18,href:"exercice22.html",key:"ks_c34"},
      {id:"c45",t:"exercice",title:"Atelier d'écriture : Vocabulaire B1 au clavier",sub:"회사 · 경험 · 문화 · 의견… · Mots abstraits B1 en dictée & traduction au clavier coréen",dur:"~8 min",xp:12,href:"ecriture.html?lvl=b1",key:"ks_ecr_b1"},
      {id:"c11",t:"lecon",group:"Bilan TOPIK 3-4",title:"Vocabulaire TOPIK 3-4 : Essentiel",sub:"Verbes d'opinion · Connecteurs discursifs · Émotions coréennes · 설레다 · 아쉽다 · 뿌듯하다",dur:"~8 min",xp:15,href:"lecon35.html",key:"ks_c11"},
-     {id:"c23",t:"histoire",title:"Histoire longue : L'examen TOPIK d'Emma",sub:"5 chapitres · Toutes les structures B1 · Vocabulaire riche · Compréhension avancée",dur:"~18 min",xp:15,href:"histoire19-bd.html",key:"ks_c23"},
      {id:"c24",t:"flashcards",title:"Flashcards B1 : 24 cartes essentielles",sub:"Grammaire · Émotions · Professionnel · Connecteurs · 4 catégories · Retourner et mémoriser",dur:"~12 min",xp:8,href:"flash3.html",key:"ks_c24"},
      {id:"c22",t:"exercice",title:"Exercice style TOPIK 3-4",sub:"Questions inspirées de l'examen officiel · Structures · Compréhension de texte · Contexte",dur:"~6 min",xp:10,href:"exercice14.html",key:"ks_c22"},
      {id:"c35",t:"quiz",title:"Simulation TOPIK 3-4 : 20 questions",sub:"Format officiel TOPIK II · Lecture · Grammaire · Vocabulaire · Résultat personnalisé avec analyses",dur:"~8 min",xp:25,href:"quiz9.html",key:"ks_c35"},
      {id:"c25",t:"quiz",title:"Quiz final B1 : 15 questions",sub:"Validation complète · Toutes les structures B1 · Score + message personnalisé · Prêt pour TOPIK 3 ?",dur:"~8 min",xp:15,href:"exercice15.html",key:"ks_c25"},
      {id:"c26",t:"quiz",title:"Bilan TOPIK 3-4 & Prochaines étapes",sub:"Récapitulatif · Guide TOPIK · Prochaines étapes B2 · Badge B1 Intermédiaire",dur:"~8 min",xp:20,href:"quiz5.html",key:"ks_c26"}
    ],
-   ms:{em:'b1',title:'B1 Intermédiaire validé !',sub:'57 activités · 768 XP · Propositions relatives · Discours indirect (complet + contracté) · Nominalisation · Le but · -게 되다 · Déduction -나 보다 · Contraste · Regret · Politesse formelle · Certifié TOPIK 3',c:'var(--purple-text)',bg:'rgba(124,58,237,.06)',ring:'rgba(124,58,237,.15)',border:'rgba(124,58,237,.4)'},
+   ms:{em:'b1',title:'B1 Intermédiaire validé !',sub:'48 activités · 633 XP · Propositions relatives · Discours indirect (complet + contracté) · Nominalisation · Le but · -게 되다 · Déduction -나 보다 · Contraste · Regret · Politesse formelle · Certifié TOPIK 3',c:'var(--purple-text)',bg:'rgba(124,58,237,.06)',ring:'rgba(124,58,237,.15)',border:'rgba(124,58,237,.4)'},
    pdfs:[
      {title:'Temps verbaux B1 : Tableau complet',  sub:'Toutes les formes avec exemples',              pages:12, color:'var(--purple-text)', href:'pdf/temps-b1.html'},
      {title:'Vocabulaire B1 : 600 mots',           sub:'Professionnel · Médias · Expressions idiom.', pages:18, color:'var(--purple-text)', href:'pdf/vocab-b1.html'},
@@ -1373,14 +1346,9 @@ const LEVELS=[
      {id:"d61",t:"exercice",title:"Bâtir une phrase d'essai",sub:"8 armatures de dissertation à rebâtir mot à mot · Celles que tu rempliras le jour du TOPIK · Audio à la correction",dur:"~6 min",xp:14,href:"exercice51.html",key:"ks_d61"},
      {id:"d62",t:"exercice",title:"Du parlé à l'écrit",sub:"10 transformations · Faire passer une phrase de la conversation au registre de la copie · Le geste de base du 쓰기",dur:"~7 min",xp:14,href:"exercice52.html",key:"ks_d62"},
      {id:"d08",t:"lecon",group:"Médias authentiques",title:"Comprendre les médias coréens",sub:"Journaux · Podcasts · Structures journalistiques · Lire les titres",dur:"~7 min",xp:15,href:"lecon38.html",key:"ks_d08"},
-     {id:"d09",t:"histoire",title:"Article de presse coréen, guidé",sub:"Article sur le coréen dans le monde · Vocabulaire · Analyse structures",dur:"~12 min",xp:12,href:"histoire21-bd.html",key:"ks_d09"},
      {id:"d10",t:"exercice",title:"Compréhension orale sans sous-titres",sub:"Stratégies d'écoute · Podcast simulé · Vocabulaire 워라밸 · 눈치",dur:"~6 min",xp:10,href:"exercice17.html",key:"ks_d10"},
      {id:"d11",t:"chanson",title:"G-Dragon : 삐딱하게 (Crooked)",sub:"Argot jeune · -든(지) · 신경 꺼 · 삐딱하다 · Registre rebelle",dur:"~12 min",xp:10,href:"chanson4.html",key:"ks_d11"},
-     {id:"d22",t:"histoire",group:"Presse, webtoon, littérature",title:"Webtoon coréen : Lecture guidée",sub:"Extrait de 신의 탑 (Tower of God) · Langage des personnages · Argot · Onomatopées · Structure narrative",dur:"~15 min",xp:12,href:"histoire22-bd.html",key:"ks_d22"},
-     {id:"d23",t:"histoire",title:"Podcast simulé : Le coréen naturel",sub:"Discussion sur l'identité coréenne post-Hallyu · Débit natif · Stratégies d'écoute avancée · Script complet annoté",dur:"~15 min",xp:12,href:"histoire23-bd.html",key:"ks_d23"},
-     {id:"d24",t:"histoire",title:"Essai littéraire, style Han Kang",sub:"Fragment inspiré de 채식주의자 · Analyse stylistique · Vocabulaire littéraire · -ㄴ 채로 · -(으)며 · Nuances",dur:"~18 min",xp:15,href:"histoire24-bd.html",key:"ks_d24"},
      {id:"d05",t:"anecdote",title:"Littérature coréenne moderne",sub:"Han Kang (Nobel 2024) · Kim Young-ha · Cho Nam-joo · 한국 문학",dur:"~10 min",xp:8,href:"anecdote11.html",key:"ks_d05"},
-     {id:"d06",t:"histoire",title:"Histoire littéraire : La rencontre",sub:"Style Han Kang · 4 chapitres · Analyse linguistique · -ㄴ 채로 · -기도 하고",dur:"~15 min",xp:12,href:"histoire20-bd.html",key:"ks_d06"},
      {id:"d07",t:"anecdote",title:"Humour & Jeux de mots coréens",sub:"아재 개그 · Argot (대박, 헐, ㅋㅋ) · Emoticons coréens · 눈치",dur:"~10 min",xp:8,href:"anecdote12.html",key:"ks_d07"},
      {id:"d12",t:"lecon",group:"Monde professionnel",title:"Coréen des affaires avancé",sub:"Email formel · Présentation · 여쭤보다 · 회식 · 체면 · Business vocab",dur:"~8 min",xp:15,href:"lecon39.html",key:"ks_d12"},
      {id:"d13",t:"exercice",title:"Négociation en coréen",sub:"Dialogue de négociation · 검토해 보겠습니다 · 절충안 · Culture 체면",dur:"~6 min",xp:10,href:"exercice18.html",key:"ks_d13"},
@@ -1389,9 +1357,6 @@ const LEVELS=[
      {id:"d26",t:"anecdote",title:"Les cafés coréens",sub:"Séoul compte plus de 18 000 cafés : pourquoi ?",dur:"~8 min",xp:8,href:"anecdote14.html",key:"ks_d26"},
      {id:"d27",t:"anecdote",title:"K-Beauty : la routine en 10 étapes",sub:"La routine coréenne de soin de la peau, étape par étape",dur:"~8 min",xp:8,href:"anecdote15.html",key:"ks_d27"},
      {id:"d33",t:"anecdote",title:"Le 회식",sub:"Quand le travail continue au restaurant : le dîner d'équipe",dur:"~8 min",xp:8,href:"anecdote16.html",key:"ks_d33"},
-     {id:"d35",t:"histoire",title:"Le premier hoesik d'Emma",sub:"회식 · Servir à deux mains · 드리다 · 뵙겠습니다 · 2차, les honorifiques B2 en immersion · Mode écoute",dur:"~11 min",xp:22,href:"histoire40-bd.html",key:"ks_d35"},
-     {id:"d36",t:"histoire",title:"Le grand débat : ville ou campagne ?",sub:"토론 · 게다가/반면에/따라서 · -기 마련이다 · -(으)ㄹ 리가 없다, argumenter comme au TOPIK II · Mode écoute",dur:"~11 min",xp:22,href:"histoire41-bd.html",key:"ks_d36"},
-     {id:"d37",t:"histoire",title:"Les proverbes de grand-père",sub:"속담 · 가는 말이 고와야… · 금강산도 식후경 · -는 법이다 · Transmission familiale · Mode écoute",dur:"~10 min",xp:22,href:"histoire42-bd.html",key:"ks_d37"},
      {id:"d29",t:"exercice",group:"Écrire et argumenter comme un natif",title:"Essai TOPIK II : Entraînement rédaction",sub:"Format 쓰기 section B · Plan en 3 parties · Introduction · Développement · Conclusion · Modèle corrigé",dur:"~6 min",xp:20,href:"exercice20.html",key:"ks_d29"},
      {id:"d34",t:"exercice",title:"Compréhension d'un article de presse coréen",sub:"Article réel sur la société coréenne · Vocabulaire académique · Questions de compréhension · Analyse des structures",dur:"~6 min",xp:20,href:"exercice21.html",key:"ks_d34"},
      {id:"d30",t:"jeu",title:"Bataille des idiomes coréens",sub:"25 expressions idiomatiques · 속담 vs 관용어 · Choix multiple en contexte · Audio coréen · Classement mondial",dur:"~8 min",xp:10,href:"jeu11.html",key:"ks_d30"},
@@ -1402,7 +1367,7 @@ const LEVELS=[
      {id:"d16",t:"quiz",title:"Simulation TOPIK II : Section 쓰기",sub:"10 questions · Expression écrite · Dissertation · Registre formel",dur:"~8 min",xp:12,href:"quiz7.html",key:"ks_d16"},
      {id:"d17",t:"quiz",title:"Bilan B2 & TOPIK 5-6 : Checkpoint final",sub:"Récapitulatif · 5 questions · Prochaines étapes · Badge B2 Expert",dur:"~8 min",xp:20,href:"quiz8.html",key:"ks_d17"}
    ],
-   ms:{em:'b2',title:'B2 Avancé validé !',sub:'62 activités · 857 XP · Discours indirect · Formes rhétoriques · Honorifiques · Proverbes · Culture coréenne · Médias authentiques · Business · TOPIK 5-6',c:'var(--pink-text)',bg:'rgba(219,39,119,.06)',ring:'rgba(219,39,119,.15)',border:'rgba(219,39,119,.4)'},
+   ms:{em:'b2',title:'B2 Avancé validé !',sub:'54 activités · 728 XP · Discours indirect · Formes rhétoriques · Honorifiques · Proverbes · Culture coréenne · Médias authentiques · Business · TOPIK 5-6',c:'var(--pink-text)',bg:'rgba(219,39,119,.06)',ring:'rgba(219,39,119,.15)',border:'rgba(219,39,119,.4)'},
    pdfs:[
      {title:'Vocabulaire B2 : 1000 mots avancés',  sub:'Académique · Professionnel · Littéraire',     pages:24, color:'var(--pink-text)', href:'pdf/vocab-b2.html'},
      {title:'Grammaire B2 : Formes complexes',      sub:'Toutes les structures avancées + exemples',   pages:14, color:'var(--purple-text)', href:'pdf/grammaire-b2.html'},

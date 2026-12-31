@@ -68,7 +68,7 @@ def bloc_corpus(phrases, idx):
     if not phrases:
         return ''
     out = ['<h2>Cette tournure dans les phrases du site</h2>',
-           '<p class="gr-sous">Des phrases tirées des leçons et des histoires, '
+           '<p class="gr-sous">Des phrases tirées des leçons, '
            'où la règle est à l\'œuvre. Touche le haut-parleur pour les entendre.</p>',
            '<div class="gr-corpus">']
     for p in phrases:

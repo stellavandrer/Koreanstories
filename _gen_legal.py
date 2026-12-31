@@ -536,7 +536,7 @@ CGV = """
       <li>les 30 fiches PDF de révision ;</li>
       <li>le certificat de progression personnalisé ;</li>
       <li>l'accès anticipé aux nouvelles histoires, leçons et fonctionnalités ;</li>
-      <li>le badge de soutien et l'album doré.</li>
+      <li>le badge de soutien.</li>
     </ul>
     <p>Fonctionnement : un navigateur récent suffit ; une partie du contenu fonctionne hors-ligne ; aucune installation. Le Premium s'active avec une clé de licence reçue par e-mail.</p>
     <p><strong>Essai gratuit.</strong> L'offre mensuelle commence par {{essai}} jours d'essai gratuit. Aucun paiement n'est demandé pendant l'essai. À la fin de l'essai, l'abonnement ne se poursuit que si tu as ajouté un moyen de paiement ; sinon il s'arrête.</p>

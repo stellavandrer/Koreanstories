@@ -37,7 +37,6 @@
     { type:'page', title:'Mes mots',                 sub:'Vocabulaire sauvegardé via le tap-translate', href:'mes-mots.html', icon:'words' },
     { type:'page', title:'Trophées',                sub:'Tous les accomplissements', href:'progression.html#trophees', icon:'medal' },
     { type:'page', title:'Statistiques',            sub:'Détails chiffrés',          href:'progression.html',         icon:'chart' },
-    { type:'page', title:'Album des histoires',     sub:'Tes cartes collectionnées', href:'progression.html#album',    icon:'medal' },
     { type:'page', title:'Révisions',               sub:'SRS, mots ratés',           href:'revision.html',      icon:'refresh' },
     { type:'page', title:'Speaking Practice',       sub:'Écoute + prononciation au micro',href:'speaking.html', icon:'mic' },
     { type:'page', title:'Vocabulaire',             sub:'Tous les mots appris',      href:'vocabulaire.html',   icon:'words' },

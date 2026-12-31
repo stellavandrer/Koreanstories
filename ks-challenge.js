@@ -50,7 +50,7 @@
   var CHALLENGES = [
     { metric:'xp',        goal:500, unit:'XP',        label:'Gagne 500 XP',            hint:'Chaque leçon, histoire et quiz rapporte de l’XP.' },
     { metric:'lecons',    goal:5,   unit:'leçons',    label:'Termine 5 leçons',        hint:'Avance dans le parcours à ton rythme.' },
-    { metric:'histoires', goal:3,   unit:'histoires', label:'Lis 3 histoires',         hint:'Article ou planche BD, les deux comptent.' },
+    { metric:'histoires', goal:3,   unit:'histoires', label:'Lis 3 histoires',         hint:'Un article ou une histoire, les deux comptent.' },
     { metric:'quiz',      goal:4,   unit:'quiz',      label:'Réussis 4 quiz',          hint:'Teste-toi après chaque bloc.' },
     { metric:'streak',    goal:7,   unit:'jours',     label:'Tiens un streak de 7 jours', hint:'Un peu de coréen chaque jour.' },
     { metric:'xp',        goal:800, unit:'XP',        label:'Gagne 800 XP',            hint:'Semaine intensive, vise haut !' },

@@ -206,7 +206,7 @@ el('xIn').addEventListener('input',rendre); rendre();
             ("Pourquoi dit-on 만 원 et pas 일만 원 ?", "Parce que devant 십, 백, 천 et 만, le chiffre un ne se prononce pas : 천 원, 만 원. On le garde en revanche devant 억 : 일억 원."),
             ("Que veut dire 짜리 ?", "짜리 indique la valeur d'un billet ou d'un article : 오천 원짜리 est un billet de 5 000 wons, ou une chose qui coûte 5 000 wons."),
         ],
-        nxt=("Prêt pour le marché ?", "histoire2-extrait.html", "Lire l'histoire « Au marché » →", "nombres-coreen.html", "Écrire n'importe quel nombre en coréen"),
+        nxt=("Prêt pour le marché ?", "vocabulaire-marche.html", "Le vocabulaire du marché →", "nombres-coreen.html", "Écrire n'importe quel nombre en coréen"),
         js=r'''
 var SD=['영','일','이','삼','사','오','육','칠','팔','구'];
 var SR={'영':'yeong','일':'il','이':'i','삼':'sam','사':'sa','오':'o','육':'yuk','칠':'chil','팔':'pal','구':'gu','십':'sip','백':'baek','천':'cheon','만':'man','억':'eok'};
