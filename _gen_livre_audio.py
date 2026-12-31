@@ -11,9 +11,9 @@ DATA = '_livre_audio_coreen-au-quotidien.json'
 SORTIE = 'livres/coreen-au-quotidien/index.html'
 TITRE = 'Le coréen au quotidien'
 PARTIES = [  # id, nom, voix, de, à, couleur 1, couleur 2
-    (1, 'Débutant', 'Soojin', 1, 50, '#4F7F5C', '#7FAA89'),
-    (2, 'Intermédiaire', 'Ian', 51, 100, '#A87F3A', '#D2AE69'),
-    (3, 'Avancé', 'Hoon', 101, 140, '#2A3F66', '#51709F'),
+    (1, 'Débutant', 'Soojin', 1, 50, '#2F5B4E', '#5E8C7C'),
+    (2, 'Intermédiaire', 'Ian', 51, 100, '#B23A2B', '#CD5A49'),
+    (3, 'Avancé', 'Hoon', 101, 140, '#19302A', '#3F6558'),
 ]
 items = json.load(open(DATA, encoding='utf8'))
 
@@ -64,39 +64,40 @@ PAGE = '''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#E9F1E6">
+<meta name="theme-color" content="#1F3A32">
 <title>__TITRE__ · les audios du livre</title>
 <link rel="stylesheet" href="../../fonts/ks-fonts.css">
 <link rel="stylesheet" href="../../fonts/ks-fonts-kr.css">
 <style>
-:root{color-scheme:light;--ink:#14213A;--gris:#5B6678;--or:#B8924E;--orf:#7A5A1E;--bord:rgba(20,33,58,.1);--carte:rgba(255,255,255,.9);--c1:#A87F3A;--c2:#D2AE69;--bar:76px}
+:root{color-scheme:light;--ink:#1F3A32;--gris:#5C6B66;--or:#B23A2B;--orf:#B23A2B;--bord:rgba(27,54,49,.12);--carte:rgba(255,255,255,.8);--c1:#B23A2B;--c2:#CD5A49;--vert:#1F3A32;--creme:#F3EDE0;--sauge:#CFD8CF;--bar:76px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 html,body{overflow-x:hidden}
 body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%;min-height:100vh;
-background-color:#DDE9DA;background-image:linear-gradient(180deg,#E9F1E6 0,#D6E5D3 100%);background-attachment:fixed;
+background-color:#F3EDE0;
 padding-bottom:calc(var(--bar) + 24px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 svg{display:block}
 .app{max-width:1180px;margin:0 auto;padding:0 14px;overflow-x:clip}
 .side,.main{min-width:0}
-/* barre latérale / en-tête */
-.side{padding:20px 0 6px}
-.livre{display:flex;gap:14px;align-items:center}
-.couv{flex:none;width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#14213A,#3A4F7A);color:#F0C987;display:grid;place-items:center;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:15px;line-height:1.15;text-align:center;box-shadow:0 8px 20px rgba(20,33,58,.25)}
-.livre .m{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orf)}
-.livre h1{font-family:'Playfair Display',Georgia,serif;font-size:24px;line-height:1.1;margin-top:2px}
-.livre .s{color:var(--gris);font-size:13.5px;margin-top:3px}
-.rech{position:relative;margin-top:16px}
-.rech svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--gris);stroke-width:2;stroke-linecap:round}
-.rech input{width:100%;font:inherit;font-size:16px;font-weight:600;padding:13px 14px 13px 44px;border:2px solid transparent;border-radius:99px;background:rgba(255,255,255,.9);color:var(--ink);outline:none;box-shadow:0 1px 3px rgba(20,33,58,.08)}
+/* en-tête : le vert de la couverture */
+.side{background:var(--vert);color:var(--creme);margin:0 -14px;padding:34px 22px 28px;border-radius:0 0 32px 32px}
+.livre{display:block}
+.stamp{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:3px;background:var(--or);color:#fff;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:26px}
+.livre .m{margin-top:22px;font-size:11.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#CFD8CF}
+.livre h1{font-family:'Spectral',Georgia,serif;font-weight:500;font-size:42px;line-height:1.08;margin-top:12px;color:var(--creme);letter-spacing:-.01em}
+.livre .kr{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:19px;margin-top:14px;color:var(--creme)}
+.livre .s{color:#CFD8CF;font-size:15px;margin-top:8px}
+.rech{position:relative;display:block;margin-top:28px}
+.rech svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--gris);stroke-width:2;stroke-linecap:round}
+.rech input{width:100%;font:inherit;font-size:16px;font-weight:600;padding:15px 16px 15px 46px;border:2px solid transparent;border-radius:99px;background:var(--creme);color:var(--ink);outline:none}
 .rech input:focus{border-color:var(--or)}
-.menu{display:flex;gap:6px;margin-top:14px;padding-bottom:2px}
-.pl{flex:1;min-width:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 8px;border-radius:99px;background:rgba(255,255,255,.7);border:2px solid transparent;text-align:left}
-.pl-img{display:none;flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));place-items:center;color:#fff;font-weight:800}
+.menu{display:flex;gap:8px;margin-top:16px}
+.pl{flex:1;min-width:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:11px 8px;border-radius:99px;background:rgba(243,237,224,.12);border:2px solid transparent;color:var(--creme);text-align:center}
+.pl-img{display:none;flex:none;width:36px;height:36px;border-radius:10px;background:var(--or);place-items:center;color:#fff;font-weight:800}
 .pl-tx b{display:block;font-size:14px;line-height:1.1;white-space:nowrap}
-.pl-tx span{display:none;font-size:12.5px;color:var(--gris)}
-.pl[aria-selected="true"]{background:#fff;border-color:var(--c1);box-shadow:0 4px 14px rgba(20,33,58,.1)}
+.pl-tx span{display:none;font-size:12.5px;opacity:.7}
+.pl[aria-selected="true"]{background:var(--creme);color:var(--vert)}
 .aide{display:none}
 /* liste */
 .main{padding-bottom:10px}
@@ -105,7 +106,7 @@ svg{display:block}
 .hero-img{display:none}
 .hero-tx{min-width:0;flex:1}
 .etiq{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.hero h2{font-family:'Playfair Display',Georgia,serif;font-size:32px;line-height:1.05;margin:2px 0 4px}
+.hero h2{font-family:'Spectral',Georgia,serif;font-weight:500;font-size:32px;line-height:1.05;margin:2px 0 4px}
 .hero p{font-size:13.5px;opacity:.95}
 .gros{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--c1);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .15s}
 .gros:active{transform:scale(.93)}
@@ -142,7 +143,7 @@ svg{display:block}
 .foot{text-align:center;color:var(--gris);font-size:13px;padding:30px 0 10px}
 .foot a{color:var(--orf);font-weight:600}
 /* lecteur fixe */
-.lecteur{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
+.lecteur{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(250,246,237,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
 .prog{position:absolute;left:0;right:0;top:-1px;height:4px;background:rgba(20,33,58,.1);cursor:pointer}
 .prog i{display:block;height:100%;width:0;background:var(--or)}
 .l-in{max-width:1180px;margin:0 auto;height:var(--bar);display:flex;align-items:center;gap:10px;padding:0 12px}
@@ -158,7 +159,7 @@ svg{display:block}
 .ib[disabled]{opacity:.3;cursor:default}
 .pp{width:52px;height:52px;background:var(--ink)}
 .pp svg{fill:#fff;width:26px;height:26px;grid-area:1/1}
-.pp:hover{background:#26375C}
+.pp:hover{background:#2C4F46}
 .pp .ic-pause{display:none}
 .lit .pp .ic-play{display:none}.lit .pp .ic-pause{display:block}
 .l-ex{flex:none;display:flex;align-items:center;gap:4px}
@@ -171,17 +172,16 @@ svg{display:block}
 /* ordinateur */
 @media(min-width:900px){
  body{padding-bottom:calc(var(--bar) + 30px)}
- .app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:34px;padding:0 28px;align-items:start}
- .side{position:sticky;top:0;padding:34px 0 calc(var(--bar) + 24px);max-height:100vh;overflow-y:auto;scrollbar-width:none}
- .livre{flex-direction:column;align-items:flex-start;gap:16px}
- .couv{width:148px;height:148px;border-radius:22px;font-size:30px;box-shadow:0 18px 40px rgba(20,33,58,.3)}
- .livre h1{font-size:34px}
- .menu{flex-direction:column;overflow:visible;margin-top:22px;gap:6px}
- .pl{border-radius:18px;padding:9px 12px 9px 9px;width:100%;justify-content:flex-start}
- .pl-img{display:grid;width:46px;height:46px;border-radius:12px;font-size:18px}
+ .app{display:grid;grid-template-columns:320px minmax(0,1fr);gap:34px;padding:0 28px;align-items:start}
+ .side{position:sticky;top:24px;margin:24px 0 0;padding:34px 26px;border-radius:28px;max-height:calc(100vh - var(--bar) - 48px);overflow-y:auto;scrollbar-width:none}
+ .livre h1{font-size:44px}
+ .menu{flex-direction:column;margin-top:22px;gap:6px}
+ .pl{border-radius:16px;padding:9px 12px 9px 9px;width:100%;justify-content:flex-start;text-align:left}
+ .pl-img{display:grid}
  .pl-tx b{font-size:16px}.pl-tx span{display:block}
- .aide{display:block;margin-top:22px;padding:16px;border-radius:18px;background:var(--carte);font-size:14px;color:var(--gris)}
- .aide b{color:var(--ink)}
+ .pl[aria-selected="true"] .pl-img{background:var(--vert)}
+ .aide{display:block;margin-top:22px;padding:16px;border-radius:16px;background:rgba(243,237,224,.1);font-size:14px;color:#CFD8CF}
+ .aide b{color:var(--creme)}
  .aide ol{padding-left:18px;margin:6px 0 0;display:grid;gap:4px}
  .main{padding-top:34px}
  .partie{margin-top:0}
@@ -210,8 +210,7 @@ svg{display:block}
 <body>
 <div class="app">
 <aside class="side">
- <div class="livre"><div class="couv" lang="ko">일상<br>속<br>한국어</div>
- <div><p class="m">Korean Stories</p><h1>__TITRE__</h1><p class="s">Les audios du livre</p></div></div>
+ <div class="livre"><div class="stamp" lang="ko">한</div><p class="m">Coréen · Français · 140 histoires</p><h1>Le coréen<br>au quotidien</h1><p class="kr" lang="ko">일상 속 한국어</p><p class="s">Les audios du livre</p></div>
  <label class="rech"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
  <input id="q" type="search" inputmode="search" placeholder="Numéro ou titre, ex. 56" aria-label="Chercher une histoire par numéro ou par titre" autocomplete="off"></label>
  <div class="menu" role="tablist" aria-label="Parties du livre">__MENU__</div>
