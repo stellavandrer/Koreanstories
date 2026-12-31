@@ -65,7 +65,7 @@
 //        d'onboarding désormais réservé à app.html (plus sur la landing).
 // v3.9 : nouveau dictionnaire intelligent (dictionnaire.html) — recherche
 //        FR⇄KR, audio, romanisation + conjugaison auto des verbes/adjectifs.
-const CACHE = 'ks-v9.52';
+const CACHE = 'ks-v9.53';
 const STATE_CACHE = 'ks-state'; // état partagé page ↔ SW (mix fait, notifs)
 
 const CORE = [
@@ -139,14 +139,6 @@ const CORE = [
   'prem-quiz-a1.html',
 
   // Histoires (toutes — curriculum complet, v2.5)
-  'histoire1.html','histoire2.html','histoire3.html','histoire4.html',
-  'histoire5.html','histoire6.html','histoire7.html','histoire8.html',
-  'histoire9.html','histoire10.html','histoire11.html','histoire12.html',
-  'histoire13.html','histoire14.html','histoire15.html','histoire16.html',
-  'histoire17.html','histoire18.html','histoire19.html','histoire20.html',
-  'histoire21.html','histoire22.html','histoire23.html','histoire24.html',
-  'histoire25.html','histoire26.html','histoire27.html','histoire28.html',
-  'histoire29.html','histoire30.html',
 
   // v2.7 — nouvelles pages & modules
   'offline.html',
@@ -157,9 +149,6 @@ const CORE = [
   'ks-challenge.js',
   'ks-keyboard.js',
   'ks-offline-manifest.js',
-  'histoire31.html','histoire32.html','histoire33.html','histoire34.html',
-  'histoire35.html','histoire36.html','histoire37.html','histoire38.html',
-  'histoire39.html','histoire40.html','histoire41.html','histoire42.html',
   'lecon61.html','lecon62.html','lecon63.html',
   'lecon64.html','lecon65.html','lecon66.html','lecon67.html',
   'exercice25.html','exercice26.html','exercice27.html','exercice28.html',

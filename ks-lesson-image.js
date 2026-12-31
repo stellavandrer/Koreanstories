@@ -46,12 +46,6 @@
     'exercice6.html': 'learning',
     'exercice24.html':'online-shopping',
 
-    'histoire1.html': 'coffee-time',
-    'histoire2.html': 'cooking',
-    'histoire3.html': 'journey',
-    'histoire29.html':'art-museum',
-    'histoire30.html':'medicine',
-
     'quiz2.html': 'certificate',
     'quiz3.html': 'online-test',
 
@@ -81,13 +75,6 @@
     'exercice10.html':'forming-ideas',
     'exercice23.html':'add-notes',
 
-    'histoire12.html':'loving-story',
-    'histoire13.html':'happy-music',
-    'histoire14.html':'travelers',
-    'histoire15.html':'medicine',
-    'histoire27.html':'art-museum',
-    'histoire28.html':'cooking',
-
     'quiz4.html': 'certificate',
 
     /* === B1 === */
@@ -113,13 +100,6 @@
     'exercice15.html':'online-test',
     'exercice22.html':'reading-list',
 
-    'histoire16.html':'co-workers',
-    'histoire17.html':'travelers',
-    'histoire18.html':'reading',
-    'histoire19.html':'exams',
-    'histoire25.html':'happy-music',
-    'histoire26.html':'heartbroken',
-
     'pro4.html':     'co-workers',
 
     'quiz5.html':    'certificate',
@@ -141,12 +121,6 @@
     'exercice19.html':'co-workers',
     'exercice20.html':'add-notes',
     'exercice21.html':'newspaper',
-
-    'histoire20.html':'loving-story',
-    'histoire21.html':'newspaper',
-    'histoire22.html':'happy-music',
-    'histoire23.html':'voice-control',
-    'histoire24.html':'reading',
 
     'quiz6.html': 'online-test',
     'quiz7.html': 'add-notes',

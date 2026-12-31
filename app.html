@@ -1805,14 +1805,7 @@
         <div class="scard-pct" style="color:var(--teal-text)">Tape en coréen</div>
       </a>
 
-      <a href="cours.html" class="scard locked" title="Finir Hangeul pour débloquer" id="storiesCard" style="display:none">
-        <div class="scard-icon" style="background:rgba(91,168,245,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
-        <div class="lock-ico" id="storiesLock"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-        <div class="scard-name">Histoires</div>
-        <div lang="ko" class="scard-kr">이야기</div>
-        <div class="scard-bar"><div class="scard-fill" id="storiesFill" style="width:0%;background:#5BA8F5"></div></div>
-        <div class="scard-pct" id="storiesPct" style="color:var(--t2)">Bientôt</div>
-      </a>
+
 
       <a href="cours.html" class="scard" style="display:none">
         <div class="scard-icon" style="background:rgba(34,197,94,.1)">
@@ -2419,49 +2412,9 @@
         mrdHtml += `<div class="mrd-more">, ${remaining} leçon${remaining>1?'s':''} de plus →</div>`;
       }
     } else {
-      const storyDefs = [
-        { key:'ks_h1', href:'histoire1.html',  title:'Histoire 1 : <span lang="ko">안녕하세요</span> !', sub:'Première rencontre · 7 mots', xp:20 },
-        { key:'ks_h2', href:'histoire2.html',  title:'Histoire 2 : <span lang="ko">시장에서</span>',    sub:'Au marché · 8 mots', xp:25 },
-        { key:'ks_h3', href:'histoire3.html',  title:'Histoire 3 : <span lang="ko">식당에서</span>',    sub:'Au restaurant · 8 mots', xp:25 },
-        { key:'ks_h4', href:'histoire4.html',  title:'Histoire 4 : <span lang="ko">카페에서</span>',    sub:'Au café · 8 mots', xp:25 },
-        { key:'ks_h5', href:'histoire5.html',  title:'Histoire 5 : <span lang="ko">편의점에서</span>',  sub:'À l\'épicerie · 10 mots', xp:30 },
-        { key:'ks_h6', href:'histoire6.html',  title:'Histoire 6 : <span lang="ko">지하철에서</span>',  sub:'Dans le métro · 11 mots', xp:30 },
-        { key:'ks_h7', href:'histoire7.html',  title:'Histoire 7 : <span lang="ko">친구 집에서</span>', sub:'Chez un ami · 16 mots', xp:30 },
-        { key:'ks_h8', href:'histoire8.html',  title:'Histoire 8 : <span lang="ko">노래방에서</span>',  sub:'Au norebang · 16 mots', xp:30 },
-        { key:'ks_h9', href:'histoire9.html',  title:'Histoire 9 : <span lang="ko">병원에서</span>',    sub:'À l\'hôpital · 17 mots', xp:30 },
-        { key:'ks_h10',href:'histoire10.html', title:'Histoire 10 : <span lang="ko">쇼핑몰에서</span>', sub:'Shopping · 16 mots', xp:30 },
-        { key:'ks_h11',href:'histoire11.html', title:'Histoire 11 : <span lang="ko">집들이에서</span>', sub:'Crémaillère · 16 mots', xp:30 },
-      ];
-      const storyStates = storyDefs.map((s,i) => {
-        const isDone   = localStorage.getItem(s.key) === 'done';
-        const prevDone = i === 0 || localStorage.getItem(storyDefs[i-1].key) === 'done';
-        return { ...s, isDone, isActive: !isDone && prevDone };
-      });
-      const activeStoryIdx = storyStates.findIndex(s => s.isActive);
-      const winIdx   = activeStoryIdx < 0 ? storyDefs.length : activeStoryIdx;
-      const winStart = Math.max(0, winIdx - 1);
-      const winEnd   = Math.min(storyDefs.length, winIdx + 3);
-      storyStates.slice(winStart, winEnd).forEach(s => {
-        if(s.isDone) {
-          mrdHtml += mrdNode(s.href, 'mrd-story', checkSvg, 'mrd-done',
-            s.title, s.sub,
-            `<span class="mrd-tag" style="background:rgba(34,197,94,.13);color:var(--green-text)">Lu</span>
-             <span class="mrd-xp">+${s.xp} XP</span>`);
-        } else if(s.isActive) {
-          mrdHtml += mrdNode(s.href, 'mrd-active', playSvg, 'mrd-story-active',
-            s.title, s.sub,
-            `<span class="mrd-tag" style="background:rgba(34,197,94,.2);color:#4ade80">Lire →</span>
-             <span class="mrd-xp" style="color:rgba(247,248,250,.72)">+${s.xp} XP</span>`);
-        } else {
-          mrdHtml += mrdNode('', 'mrd-todo', lockSvg, 'mrd-todo',
-            s.title, s.sub,
-            `<span class="mrd-tag" style="background:rgba(138,155,176,.12);color:var(--gray)">À venir</span>`);
-        }
-      });
-      const remaining = storyDefs.length - winEnd;
-      if(remaining > 0) {
-        mrdHtml += `<div class="mrd-more">, ${remaining} histoire${remaining>1?'s':''} de plus →</div>`;
-      }
+      mrdHtml += mrdNode('cours.html', 'mrd-story', playSvg, 'mrd-story-active',
+        'Hangeul maîtrisé : place au parcours A1', 'Leçons, exercices et jeux, dans l\'ordre.',
+        `<span class="mrd-tag" style="background:rgba(34,197,94,.2);color:#4ade80">Continuer →</span>`);
     }
 
     mrdHtml += `</div>`;
@@ -2475,94 +2428,9 @@
     const doneCount = LECONS.filter(l => done[l.key]).length;
 
     if(doneCount >= LECONS.length) {
-      const h1Done2 = localStorage.getItem('ks_h1') === 'done';
-      const h2Done2 = localStorage.getItem('ks_h2') === 'done';
-      const h3Done2 = localStorage.getItem('ks_h3') === 'done';
-      const h4Done2 = localStorage.getItem('ks_h4') === 'done';
-      const h5Done2 = localStorage.getItem('ks_h5') === 'done';
-      const h6Done2 = localStorage.getItem('ks_h6') === 'done';
-      const h7Done2 = localStorage.getItem('ks_h7') === 'done';
-      const h8Done2 = localStorage.getItem('ks_h8') === 'done';
-      const h9Done2 = localStorage.getItem('ks_h9') === 'done';
-      const h10Done2 = localStorage.getItem('ks_h10') === 'done';
-      const h11Done2 = localStorage.getItem('ks_h11') === 'done';
-      if(h11Done2) {
-        if(contTitle) contTitle.textContent = 'Hangeul & 11 histoires, bravo !';
-        if(contSub) contSub.textContent = 'Tu maîtrises les bases du quotidien. Continue vers la grammaire et le vocabulaire du niveau A1 !';
-        if(contBtn){ contBtn.innerHTML = `Continuer le parcours A1<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`; contBtn.href = 'cours.html'; }
-      } else if(h10Done2) {
-        if(contTitle) contTitle.textContent = 'À toi : Histoire 11 !';
-        if(contSub) contSub.textContent = 'Hana invite ses amis pour sa pendaison de crémaillère ! 16 nouveaux mots !';
-        if(contBtn){ contBtn.innerHTML = `Lire l'Histoire 11<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`; contBtn.href = 'histoire11.html'; }
-      } else if(h9Done2) {
-        if(contTitle) contTitle.textContent = 'À toi : Histoire 10 !';
-        if(contSub) contSub.textContent = 'Au shopping ! Soldes, tailles et caisse : 16 mots !';
-        if(contBtn){ contBtn.innerHTML = `Lire l'Histoire 10<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`; contBtn.href = 'histoire10.html'; }
-      } else if(h8Done2) {
-        if(contTitle) contTitle.textContent = '9 histoires lues !';
-        if(contSub) contSub.textContent = 'Tu es une vraie lectrice coréenne, continue les révisions !';
-        if(contBtn){ contBtn.textContent = 'Revoir le vocabulaire'; contBtn.href = 'vocabulaire.html'; }
-      } else if(h7Done2) {
-        if(contTitle) contTitle.textContent = 'À toi : Histoire 9 !';
-        if(contSub) contSub.textContent = 'À l\'hôpital : 17 nouveaux mots pour parler de ta santé !';
-        if(contBtn){ contBtn.innerHTML = `Lire l'Histoire 9<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`; contBtn.href = 'histoire9.html'; }
-      } else if(h6Done2) {
-        // H6 done, H7 not yet
-        if(contTitle) contTitle.textContent = '<span lang="ko">친구 집에서</span> : Histoire 7';
-        if(contSub) contSub.textContent = 'Chez Joon ! Découvre 16 nouveaux mots et gagne jusqu\'à 30 XP.';
-        if(contBtn) {
-          contBtn.href = 'histoire7.html';
-          contBtn.innerHTML = `Lire l\'Histoire 7<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      } else if(h5Done2) {
-        // H5 done, H6 not yet
-        if(contTitle) contTitle.textContent = '<span lang="ko">지하철에서</span> : Histoire 6';
-        if(contSub) contSub.textContent = 'Dans le métro ! Découvre 11 nouveaux mots et gagne jusqu\'à 30 XP.';
-        if(contBtn) {
-          contBtn.href = 'histoire6.html';
-          contBtn.innerHTML = `Lire l\'Histoire 6<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      } else if(h4Done2) {
-        // H4 done, H5 not yet
-        if(contTitle) contTitle.textContent = '<span lang="ko">편의점에서</span> : Histoire 5';
-        if(contSub) contSub.textContent = 'À l\'épicerie ! Découvre 10 nouveaux mots et gagne jusqu\'à 30 XP.';
-        if(contBtn) {
-          contBtn.href = 'histoire5.html';
-          contBtn.innerHTML = `Lire l\'Histoire 5<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      } else if(h1Done2 && h2Done2 && h3Done2) {
-        // H1+H2+H3 done, H4 not yet
-        if(contTitle) contTitle.textContent = '<span lang="ko">카페에서</span> : Histoire 4';
-        if(contSub) contSub.textContent = 'Au café ! Découvre 8 nouveaux mots et gagne jusqu\'à 30 XP.';
-        if(contBtn) {
-          contBtn.href = 'histoire4.html';
-          contBtn.innerHTML = `Lire l'Histoire 4<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      } else if(h1Done2 && h2Done2) {
-        // H1 + H2 done, H3 not yet
-        if(contTitle) contTitle.textContent = '<span lang="ko">식당에서</span> : Histoire 3';
-        if(contSub) contSub.textContent = 'Au restaurant ! Découvre 8 nouveaux mots et gagne jusqu\'à 30 XP.';
-        if(contBtn) {
-          contBtn.href = 'histoire3.html';
-          contBtn.innerHTML = `Lire l'Histoire 3<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      } else if(h1Done2) {
-        // H1 done, H2 not yet read
-        if(contTitle) contTitle.textContent = '<span lang="ko">시장에서</span> : Histoire 2';
-        if(contSub) contSub.textContent = 'Au marché ! Découvre 8 nouveaux mots et gagne jusqu\'à 30 XP.';
-        if(contBtn) {
-          contBtn.href = 'histoire2.html';
-          contBtn.innerHTML = `Lire l'Histoire 2<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      } else {
-        // Hangeul done, histoire not yet read
-        if(contTitle) contTitle.textContent = 'Hangeul maîtrisé';
-        if(contSub) contSub.textContent = 'Tu connais les 62 caractères ! Lis ton premier dialogue coréen dans Histoire 1.';
-        if(contBtn) {
-          contBtn.href = 'histoire1.html';
-          contBtn.innerHTML = `Lire l'Histoire 1<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>`;
-        }
-      }
+      if(contTitle) contTitle.textContent = 'Hangeul maîtrisé';
+      if(contSub) contSub.textContent = 'Tu connais tous les caractères. Continue avec le parcours A1.';
+      if(contBtn){ contBtn.href = 'cours.html'; contBtn.textContent = 'Continuer le parcours A1'; }
     } else {
       if(contBtn) {
         contBtn.href = activeLec.href;
@@ -2620,17 +2488,7 @@
         '<span lang="ko">너무 멋있어요</span> ! Sept leçons ! Tu connais plus de 40 caractères. <em>ㅌ, ㅍ et ㅑ</em>, et le mot <span lang="ko">파티</span> (fête) !',
         '<span lang="ko">정말 대단해요</span> ! Huit leçons ! Les voyelles doubles arrivent :<em>ㅘ, ㅝ et ㅕ</em>, tu vas dire <span lang="ko">봐요</span> (regarde !) !',
         '<span lang="ko">거의 다 왔어요</span> ! Neuf leçons ! Plus qu\'une, les consonnes tendues <em>ㄲ, ㄸ, ㅃ, ㅆ, ㅉ</em>. Finish strong !',
-        _h4m && localStorage.getItem('ks_h5')==='done'
-          ? '<span lang="ko">완벽해요</span> ! Hangeul + 5 histoires ! Tu es au niveau A1+ ! <em><span lang="ko">지하철에서</span></em> t\'attend, prends le métro !'
-          : _h4m
-          ? '<span lang="ko">대단해요</span> ! Hangeul + 4 histoires ! Maintenant <em><span lang="ko">편의점에서</span></em>, prochaine aventure : l\'épicerie !'
-          : _h3m
-            ? '<span lang="ko">대단해요</span> ! Hangeul + 3 histoires ! Maintenant <em><span lang="ko">카페에서</span></em>, prochaine aventure : le café !'
-            : _h2m
-              ? '<span lang="ko">대단해요</span> ! Hangeul + 2 histoires ! Maintenant <em><span lang="ko">식당에서</span></em>, prochaine aventure : le restaurant !'
-              : _h1m
-                ? '<span lang="ko">대단해요</span> ! Hangeul maîtrisé et Histoire 1 lue ! Maintenant <em><span lang="ko">시장에서</span></em>, prochaine aventure : le marché !'
-                : '<span lang="ko">축하해요</span> ! Tu as maîtrisé les 62 caractères du Hangeul ! <em>L\'Histoire 1 t\'attend.</em> Lis ton premier dialogue coréen !'
+        '<span lang="ko">축하해요</span> ! Tu as maîtrisé les 62 caractères du Hangeul ! <em>Le parcours A1 t\'attend.</em> Continue avec la première leçon.'
       ];
       minaMsg.innerHTML = minaLines[Math.min(doneCount, 10)];
     }
