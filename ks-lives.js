@@ -194,7 +194,7 @@
         '<br>• les leçons, histoires, dictionnaire et grammaire ne coûtent jamais de vie, et une leçon ne t\'en retire pas même si tu te trompes.' +
       '</div>' +
       '<a href="revision.html" style="display:block;width:100%;padding:13px;border-radius:12px;background:#C9A96E;color:#0a1220;font-weight:700;text-decoration:none;margin-bottom:10px;box-sizing:border-box;font-size:14px">Réviser et récupérer une vie →</a>' +
-      '<a href="histoires.html" style="display:block;width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);color:rgba(247,248,250,.8);text-decoration:none;margin-bottom:10px;box-sizing:border-box;font-size:13.5px">Lire une histoire</a>' +
+      '<a href="cours.html" style="display:block;width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);color:rgba(247,248,250,.8);text-decoration:none;margin-bottom:10px;box-sizing:border-box;font-size:13.5px">Lire une histoire</a>' +
       '<a href="cours.html" style="display:block;width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);color:rgba(247,248,250,.8);text-decoration:none;margin-bottom:10px;box-sizing:border-box;font-size:13.5px">Suivre une leçon (jamais de vie perdue)</a>' +
       '<a href="app.html" style="display:block;width:100%;padding:11px;border-radius:12px;color:rgba(255,255,255,.55);text-decoration:none;margin-bottom:14px;box-sizing:border-box;font-size:13.5px">Retour au tableau de bord</a>' +
       /* Le Premium passe APRES les voies gratuites et en petit : bloquer

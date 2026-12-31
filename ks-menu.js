@@ -58,7 +58,6 @@
        vertebrale. */
     { title:'Apprendre', items:[
       ['cours.html','Parcours',IC.learn,null,'À SUIVRE'],
-      ['histoires.html','Histoires',IC.book],
       ['vocabulaire.html','Vocabulaire par thème',IC.cards],
       ['dictionnaire.html','Dictionnaire',IC.dico],
       ['grammaire.html','Grammaire',IC.grammar]
@@ -262,7 +261,7 @@
   if (!document.querySelector('.ksm-link.on, .ksm-tile.on')) {
     var HUBS = [
       [/^exercice\d/,                                            'exercice.html'],
-      [/^histoire\d/,                                            'histoires.html'],
+      [/^histoire\d/,                                            'cours.html'],
       [/^(lecon|quiz\d|jeu\d|flash\d|conseil\d|anecdote\d|pro\d|lect-|prem-)/, 'cours.html']
     ];
     for (var hi = 0; hi < HUBS.length; hi++) {

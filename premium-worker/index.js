@@ -2334,7 +2334,7 @@ function rejoindreBlock() {
             <tr><td><img src="https://koreanstories.fr/img/email/nb/rejoindre.jpg" width="536" alt="Une case de la BD Korean Stories" style="display:block;width:100%;max-width:536px;height:auto;border:0"/></td></tr>
             <tr><td style="padding:22px 24px 24px;text-align:center">
               <p style="margin:0 0 8px;font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.35">Le parcours complet est gratuit,<br/>du tout premier mot au niveau B2</p>
-              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, des lectures, des podcasts, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
+              <p style="margin:0 0 18px;font-size:13.5px;color:#C9D2DE;line-height:1.6">250 activités, des jeux, un dictionnaire de 45 000 mots. Sans publicité, et sans carte bancaire.</p>
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto">
                 <tr><td style="background:#C9A96E;border-radius:999px">
                   <a href="https://koreanstories.fr/signup.html" style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:800;color:#0F1B2D;text-decoration:none">Créer mon compte gratuit</a>
@@ -3096,7 +3096,7 @@ function frDate(ts) {
 // n'ait jamais eu lieu (pas de moyen de paiement enregistré) : on évite de
 // parler de « résiliation » ou de remercier pour un soutien qui n'a pas eu lieu.
 async function sendCancellationEmail(email, env, endTs, trialOnly = false) {
-  const gratuit = eAside({ kicker: 'Rien ne change pour apprendre', title: 'Le parcours reste gratuit', text: 'Les leçons, les lectures, le dictionnaire et les jeux restent ouverts. Ta progression est gardée.', cta: 'Reprendre où j\'en étais', url: 'https://koreanstories.fr/cours.html' });
+  const gratuit = eAside({ kicker: 'Rien ne change pour apprendre', title: 'Le parcours reste gratuit', text: 'Les leçons, les exercices, le dictionnaire et les jeux restent ouverts. Ta progression est gardée.', cta: 'Reprendre où j\'en étais', url: 'https://koreanstories.fr/cours.html' });
   if (trialOnly) {
     const inner =
       eOpen({ kr: '또 만나요', krFr: 'À bientôt', title: 'Ton essai Premium est terminé.', lead: 'Aucun moyen de paiement n\'était enregistré : <strong>rien n\'a été prélevé</strong>, et rien ne le sera.' }) +
@@ -3260,7 +3260,7 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Beaucoup de dramas historiques coréens (« sageuk », 사극) se déroulent sous Joseon.</p>` },
     { subject: 'Les Trois Royaumes : aux origines de la Corée', hangeul: '삼국시대', title: 'Les Trois Royaumes',
       hook: 'Avant qu\'il n\'y ait « la Corée », il y en avait trois, qui se disputaient la péninsule depuis des siècles.',
-      related: { label: 'Découvre nos lectures et nos podcasts en coréen, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre le parcours complet, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>Avant l'unification, la péninsule coréenne était partagée entre trois royaumes rivaux, du 1er siècle avant J.-C. au 7e siècle : <strong>Goguryeo</strong> (au nord, le plus vaste, jusqu'en Mandchourie), <strong>Baekje</strong> (au sud-ouest, réputé pour son raffinement artistique) et <strong>Silla</strong> (au sud-est).</p>
        <p>C'est Silla qui finit par unifier la péninsule en 668, alliée à la dynastie chinoise Tang, donnant naissance à la période de « Silla unifié ».</p>
        <p>Cette ère a laissé un immense patrimoine : tombes royales de Gyeongju (ancienne capitale de Silla, aujourd'hui classée UNESCO), bouddhisme florissant, et les bases du système d'écriture et d'administration qui influenceront toute la suite de l'histoire coréenne.</p>
@@ -3274,14 +3274,14 @@ const NEWSLETTER_CONTENT = {
        <p style="font-size:13px;color:#475E78">Un sujet sensible et encore très présent dans la société sud-coréenne d'aujourd'hui.</p>` },
     { subject: 'Le mythe qui explique pourquoi la Corée existe depuis 4000 ans', hangeul: '단군', title: 'Dangun, le mythe fondateur',
       hook: 'Un ours transformé en femme, un fils du ciel, et un royaume vieux de plus de 4000 ans : voici comment naît la légende de la Corée.',
-      related: { label: 'Découvre nos lectures et nos podcasts en coréen, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre le parcours complet, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>Selon la légende fondatrice de la Corée, <strong>Hwanung</strong> (환웅), fils du roi céleste, descend sur terre. Un ours et un tigre, qui rêvent de devenir humains, lui demandent de l'aide, à condition de survivre 100 jours dans une grotte en ne mangeant que de l'armoise et de l'ail.</p>
        <p>Seul l'ours tient bon : il se transforme en femme, <strong>Ungnyeo</strong> (웅녀), épouse Hwanung, et leur fils <strong>Dangun</strong> (단군) fonde en 2333 av. J.-C. le royaume de <strong>Gojoseon</strong> (고조선), premier royaume coréen de l'histoire.</p>
        <p>Ce mythe, enseigné à tous les écoliers coréens, est célébré chaque 3 octobre lors du <strong>Gaecheonjeol</strong> (개천절, jour de la fondation nationale), un jour férié en Corée du Sud, encore aujourd'hui.</p>
        <p style="font-size:13px;color:#475E78">Les historiens débattent encore des dates exactes de Gojoseon, mais le mythe, lui, reste une pierre fondatrice de l'identité coréenne.</p>` },
     { subject: 'Le jour où toute la Corée a dit non, en même temps', hangeul: '삼일운동', title: 'Le mouvement du 1er mars',
       hook: 'Le 1er mars 1919, des millions de Coréens sont descendus dans la rue au même moment, dans tout le pays, pour dire un seul mot : liberté.',
-      related: { label: 'Découvre nos lectures et nos podcasts en coréen, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
+      related: { label: 'Découvre le parcours complet, du niveau A1 au B2.', cta: 'Explorer', url: 'https://koreanstories.fr/histoires.html', image: null }, html:
       `<p>En 1910, la Corée est annexée par le Japon, qui met fin à la dynastie Joseon. Le 1er mars 1919, 33 représentants coréens lisent publiquement à Séoul une <strong>déclaration d'indépendance</strong> (독립선언서), le point de départ d'un mouvement de protestation pacifique sans précédent.</p>
        <p>Des manifestations éclatent dans presque toutes les provinces du pays, réunissant selon les estimations près de deux millions de participants dans les semaines qui suivent, réprimées avec une grande brutalité par les autorités coloniales japonaises.</p>
        <p>Ce mouvement mène directement à la création d'un gouvernement provisoire coréen en exil à Shanghai. <strong>Yu Gwan-sun</strong> (유관순), lycéenne activiste morte en prison après y avoir participé, est aujourd'hui une héroïne nationale étudiée par tous les écoliers.</p>

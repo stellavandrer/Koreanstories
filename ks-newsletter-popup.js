@@ -37,8 +37,7 @@
        des surfaces de travail, et la personne qui les voit a deja un
        compte : on lui parlera autrement. La popup garde sa vraie cible,
        les 71 articles de blog, ou le visiteur est anonyme. */
-    'cours.html':1, 'app.html':1, 'histoires.html':1,
-    'revision.html':1, 'vocabulaire.html':1, 'mes-mots.html':1
+    'cours.html':1, 'app.html':1, 'revision.html':1, 'vocabulaire.html':1, 'mes-mots.html':1
   };
   var EXCLUDE_PREFIX = /^(lecon|exercice|jeu|quiz|histoire\d|chanson|conseil|anecdote|flash\d|podcast|presse\d|pro\d|lect-a|lect-b)/;
 

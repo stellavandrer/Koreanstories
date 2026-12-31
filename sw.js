@@ -43,6 +43,7 @@
 //        « Reprendre » par histoire (ks-stories.js), et progression +
 //        « Reprendre la lecture » sur les cartes du hub histoires.html
 //        (cartes désormais cliquables comme de vrais liens).
+// v9.51 (2026-12-31) : suppression de histoires.html (hub, lectures, podcasts, articles).
 // v9.50 (2026-12-31) : suppression de toute la BD (histoireN-bd/extrait, album, ks-bd.js).
 // v3.3 : illustrations IA des histoires (img/stories/histoireN.webp) —
 //        en-tête illustré sur chaque page histoire (chat + lecture) via
@@ -64,7 +65,7 @@
 //        d'onboarding désormais réservé à app.html (plus sur la landing).
 // v3.9 : nouveau dictionnaire intelligent (dictionnaire.html) — recherche
 //        FR⇄KR, audio, romanisation + conjugaison auto des verbes/adjectifs.
-const CACHE = 'ks-v9.50';
+const CACHE = 'ks-v9.51';
 const STATE_CACHE = 'ks-state'; // état partagé page ↔ SW (mix fait, notifs)
 
 const CORE = [
@@ -73,7 +74,6 @@ const CORE = [
   'index.html',
   'cours.html',
   'profil.html',
-  'histoires.html',
   'dictionnaire.html',
   'ks-dictionary.js',
   'exercice.html',
@@ -170,11 +170,9 @@ const CORE = [
 
   // Podcasts (transcription + lecture vocale + XP)
   'ks-podcast.js','ks-podcast.css',
-  'podcast1.html','podcast2.html','podcast3.html','podcast4.html','podcast5.html',
 
   // Lectures — articles de presse (modules partagés + nouveaux A1)
   'ks-presse.js','ks-presse.css',
-  'presse8.html','presse9.html',
 ];
 
 // ── Install : précharge les pages core ──
