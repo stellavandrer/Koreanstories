@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
-<script>try{var t=localStorage.getItem('ks_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>try{var t='light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="gate.js"></script>
 <script src="ks-account-gate.js"></script>
   <meta charset="UTF-8">
@@ -119,7 +119,7 @@ function endGame(){
   document.getElementById('finalMsg').textContent=score>=12?'Docteur Korean Stories !':score>=7?'Bien joué, continue !':'Encore un peu d\'entraînement.';
 }
 function finish(){if(typeof ksFinish==='function')ksFinish({key:'ks_b58',xp:10});else{if(typeof ksAddXP==='function')ksAddXP(10);if(typeof ksMarkDone==='function')ksMarkDone('ks_b58');location.href='cours.html';}}
-try{const t=localStorage.getItem('ks_theme')||'';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+try{const t='light'||'';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
 </script>
   <script src="ks-menu.js" defer></script>
 </body></html>

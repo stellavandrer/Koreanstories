@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>try{var t=localStorage.getItem('ks_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>try{var t='light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="gate.js"></script>
 <script src="ks-account-gate.js"></script>
   <meta charset="UTF-8"/>
@@ -333,22 +333,6 @@
     })();
     </script>
 
-    <!-- APPARENCE -->
-    <span class="rg-sec-lbl">Apparence</span>
-    <div class="rg-card">
-      <div class="rg-row">
-        <div class="rg-ic" style="color:var(--accent-purple)">
-          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-        </div>
-        <div class="rg-row-body">
-          <div class="rg-row-t">Mode sombre</div>
-          <div class="rg-row-s">Repose les yeux le soir</div>
-        </div>
-        <div class="rg-act">
-          <button class="rg-switch" id="themeSwitch" onclick="toggleThemeSetting()" aria-label="Mode sombre"></button>
-        </div>
-      </div>
-    </div>
 
     <!-- NOTIFICATIONS -->
     <span class="rg-sec-lbl">Notifications</span>
@@ -917,7 +901,7 @@
   /* ── Thème ── */
   function syncTheme(){
     var dark=document.documentElement.getAttribute('data-theme')==='dark';
-    document.getElementById('themeSwitch').classList.toggle('on',dark);
+    var sw=document.getElementById('themeSwitch'); if(sw) sw.classList.toggle('on',dark);
   }
   syncTheme();
   /* ── Tour guidé ─────────────────────────────────────────────── */
