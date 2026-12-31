@@ -65,7 +65,7 @@
 //        d'onboarding désormais réservé à app.html (plus sur la landing).
 // v3.9 : nouveau dictionnaire intelligent (dictionnaire.html) — recherche
 //        FR⇄KR, audio, romanisation + conjugaison auto des verbes/adjectifs.
-const CACHE = 'ks-v9.54';
+const CACHE = 'ks-v9.55';
 const STATE_CACHE = 'ks-state'; // état partagé page ↔ SW (mix fait, notifs)
 
 const CORE = [
@@ -147,6 +147,7 @@ const CORE = [
   'progression.html',   // Statistiques + Trophées + Records + Album, fusionnés le 2026-10-28
   'trophees.html',
   'ks-challenge.js',
+  'ks-lesson-nav.js',
   'ks-keyboard.js',
   'ks-offline-manifest.js',
   'lecon61.html','lecon62.html','lecon63.html',
