@@ -105,9 +105,12 @@ svg{display:block}
 .l-ex{flex:none;display:flex;align-items:center;gap:4px}
 .vit{height:34px;min-width:50px;padding:0 10px;border-radius:99px;border:2px solid var(--bord);font-weight:800;font-size:13px;background:#fff}
 .vit.lent{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mode{height:34px;padding:0 12px;border-radius:99px;border:2px solid var(--bord);font-weight:800;font-size:13px;background:#fff;white-space:nowrap}
+.mode.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:480px){.mode{padding:0 9px;font-size:12px;height:32px}.vit{min-width:42px;padding:0 8px;font-size:12px;height:32px}.l-ex{gap:6px}.l-img{display:none}}
 .l-dl{display:none}
 .l-t{display:none;font-size:12px;color:var(--gris);font-variant-numeric:tabular-nums;min-width:38px}
-.ib:focus-visible,.row:focus-visible,.pl:focus-visible,.vit:focus-visible,.dl:focus-visible,.gros:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.ib:focus-visible,.row:focus-visible,.pl:focus-visible,.vit:focus-visible,.mode:focus-visible,.dl:focus-visible,.gros:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .l-vide .l-ctl .ib:not(.pp){display:none}
 /* ordinateur */
 @media(min-width:900px){
@@ -173,6 +176,7 @@ svg{display:block}
   </div>
   <div class="l-mid"><span class="l-t" id="t1">0:00</span><div class="prog" id="prog2"><i></i></div><span class="l-t" id="t2">0:00</span></div>
   <div class="l-ex">
+   <button class="mode" id="mode" type="button" aria-label="Mode de lecture : suite automatique" title="Changer le mode de lecture">Suite</button>
    <button class="vit" id="vit" type="button" aria-label="Vitesse de lecture" title="Changer la vitesse">1×</button>
    <a class="ib l-dl" id="ldl" href="#" download aria-label="Télécharger cette histoire" title="Télécharger"><svg viewBox="0 0 24 24" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></a>
   </div>
@@ -182,6 +186,7 @@ svg{display:block}
 (function(){
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var lignes=$$('.t'),N=lignes.length,aud=new Audio(),cur=-1,rate=1,RATES=[1,0.85,0.7],ls=window.localStorage;
+var MODES=['suite','hasard','relecture'],mode='suite',hist=[],vus={};
 aud.preload='none';aud.preservesPitch=true;aud.webkitPreservesPitch=true;
 function T(n){return document.getElementById('h'+n)}
 function fmt(t){t=Math.floor(t||0);return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
@@ -201,10 +206,10 @@ function maj(){
  L.classList.toggle('lit',lit);
  lignes.forEach(function(l,i){l.classList.toggle('actif',i===cur);l.classList.toggle('pause',i===cur&&!lit)});
  $$('.partie').forEach(function(s){s.classList.toggle('joue',lit&&cur>-1&&String(partieDe(cur+1))===s.dataset.p)});
- $('#prev').disabled=cur<=0;$('#next').disabled=cur<0||cur>=N-1;
+ $('#prev').disabled=cur<0||(mode==='hasard'?hist.length<1&&aud.currentTime<=4:cur<=0);$('#next').disabled=cur<0||(mode==='hasard'?false:cur>=N-1);
 }
 function charge(i,lire){
- if(i<0||i>=N)return;cur=i;var n=i+1,l=lignes[i];
+ if(i<0||i>=N)return;cur=i;vus[i]=1;var n=i+1,l=lignes[i];
  aud.src='audio/'+('00'+n).slice(-3)+'.mp3';aud.playbackRate=rate;
  var ko=$('.ko',l).textContent,fr=$('.fr',l).textContent,p=partieDe(n),s=$('#p'+p);
  $('#lko').textContent=ko;$('#lfr').textContent='Histoire '+n+' · '+fr;$('#limg').textContent=n;
@@ -229,10 +234,38 @@ $$('.gros').forEach(function(g){g.addEventListener('click',function(){
  if(cur>-1&&partieDe(cur+1)===p)toggle();else charge(p===1?0:p===2?50:100,true);
 })});
 pp.addEventListener('click',toggle);
-$('#prev').addEventListener('click',function(){ if(aud.currentTime>4)aud.currentTime=0;else charge(cur-1,true)});
-$('#next').addEventListener('click',function(){charge(cur+1,true)});
+function suivante(){
+ if(mode==='hasard'){
+  var libres=[];for(var i=0;i<N;i++){if(!vus[i]&&i!==cur)libres.push(i)}
+  if(!libres.length){vus={};for(var j=0;j<N;j++){if(j!==cur)libres.push(j)}}
+  var k=libres[Math.floor(Math.random()*libres.length)];
+  if(cur>-1)hist.push(cur);return charge(k,true);
+ }
+ if(cur<N-1)charge(cur+1,true);else maj();
+}
+function precedente(){
+ if(aud.currentTime>4){aud.currentTime=0;return}
+ if(mode==='hasard'){if(hist.length)charge(hist.pop(),true);return}
+ charge(cur-1,true);
+}
+$('#prev').addEventListener('click',precedente);
+$('#next').addEventListener('click',suivante);
+/* mode de lecture : suite, au hasard, relecture de la même histoire */
+var mb=$('#mode'),LIB={suite:'Suite',hasard:'Hasard',relecture:'Répéter'},ARIA={suite:'suite automatique, histoire suivante',hasard:'au hasard',relecture:'relecture de la même histoire'};
+function setMode(m,save){
+ mode=m;mb.textContent=LIB[m];mb.classList.toggle('on',m!=='suite');
+ mb.setAttribute('aria-label','Mode de lecture : '+ARIA[m]);
+ aud.loop=false;
+ if(save){try{ls.setItem('ks_livre_mode',m)}catch(e){}}
+ maj();
+}
+mb.addEventListener('click',function(){setMode(MODES[(MODES.indexOf(mode)+1)%MODES.length],true)});
+try{var m0=ls.getItem('ks_livre_mode');if(MODES.indexOf(m0)>-1)setMode(m0,false)}catch(e){}
 aud.addEventListener('play',maj);aud.addEventListener('pause',maj);
-aud.addEventListener('ended',function(){ if(cur<N-1)charge(cur+1,true);else maj()});
+aud.addEventListener('ended',function(){
+ if(mode==='relecture'){aud.currentTime=0;var pr=aud.play();if(pr&&pr.catch)pr.catch(function(){maj()});return}
+ suivante();
+});
 aud.addEventListener('timeupdate',function(){
  if(!aud.duration)return;var p=100*aud.currentTime/aud.duration;
  $$('.prog i').forEach(function(x){x.style.width=p+'%'});
@@ -271,8 +304,8 @@ document.addEventListener('keydown',function(e){
 });
 if('mediaSession' in navigator){try{
  navigator.mediaSession.setActionHandler('play',toggle);navigator.mediaSession.setActionHandler('pause',toggle);
- navigator.mediaSession.setActionHandler('nexttrack',function(){charge(cur+1,true)});
- navigator.mediaSession.setActionHandler('previoustrack',function(){charge(cur-1,true)});
+ navigator.mediaSession.setActionHandler('nexttrack',suivante);
+ navigator.mediaSession.setActionHandler('previoustrack',precedente);
 }catch(e){}}
 /* départ : #h56 ouvre la bonne partie et met la piste en évidence */
 function cible(){
