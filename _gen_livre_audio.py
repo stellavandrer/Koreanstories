@@ -140,6 +140,11 @@ svg{display:block}
 .vide{display:none;text-align:center;color:var(--gris);padding:34px 0}
 .recherche .hero{display:none}
 .recherche .partie{margin-top:6px}
+.avis{margin:34px 0 6px;padding:22px;border-radius:20px;background:#fff;border:2px solid var(--bord);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.avis-tx{display:grid;gap:4px;flex:1 1 260px}.avis-tx b{font-family:'Spectral',Georgia,serif;font-size:21px;font-weight:600}.avis-tx span{color:var(--gris);font-size:15px}
+.avis-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.avis-btn:hover{background:#14302a}.avis-btn:focus-visible,.aide a:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+ .aide a{color:var(--creme);text-decoration:underline;text-underline-offset:3px}
 .foot{text-align:center;color:var(--gris);font-size:13px;padding:30px 0 10px}
 .foot a{color:var(--orf);font-weight:600}
 /* lecteur fixe */
@@ -222,11 +227,12 @@ svg{display:block}
  <label class="rech"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
  <input id="q" type="search" inputmode="search" placeholder="Numéro ou titre, ex. 56" aria-label="Chercher une histoire par numéro ou par titre" autocomplete="off"></label>
  <div class="menu" role="tablist" aria-label="Parties du livre">__MENU__</div>
- <div class="aide"><b>Comment faire ?</b><ol><li>Repère le numéro de l'histoire dans ton livre.</li><li>Tape-le dans la recherche, ou choisis-la dans la liste.</li><li>Appuie sur lecture. Tu peux ralentir la voix en bas.</li></ol></div>
+ <div class="aide"><b>Comment faire ?</b><ol><li>Repère le numéro de l'histoire dans ton livre.</li><li>Tape-le dans la recherche, ou choisis-la dans la liste.</li><li>Appuie sur lecture. Tu peux ralentir la voix en bas.</li><li>Et n'oublie pas de <a href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener">laisser un avis sur Amazon<span class="sr"> (s'ouvre dans un nouvel onglet)</span></a>.</li></ol></div>
 </aside>
 <main class="main" id="main">
 __SECTIONS__
 <p class="vide" id="vide">Aucune histoire ne correspond. Essaie un numéro entre 1 et 140.</p>
+<aside class="avis" aria-labelledby="avis-t"><div class="avis-tx"><b id="avis-t">Ce livre t'a plu ?</b><span>N'oublie pas de laisser un avis sur Amazon : ça aide d'autres apprenants à le trouver.</span></div><a class="avis-btn" href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener">Laisser un avis sur Amazon<span class="sr"> (s'ouvre dans un nouvel onglet)</span></a></aside>
 <p class="foot">Voix de synthèse · <a href="https://koreanstories.fr/">koreanstories.fr</a></p>
 </main>
 </div>
