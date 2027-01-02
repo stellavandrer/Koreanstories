@@ -11,8 +11,8 @@ DATA = '_livre_audio_coreen-au-quotidien.json'
 SORTIE = 'livres/coreen-au-quotidien/index.html'
 TITRE = 'Le coréen au quotidien'
 PARTIES = [  # id, nom, voix, de, à, couleur 1, couleur 2
-    (1, 'Débutant', 'Soojin', 1, 50, '#2F5B4E', '#5E8C7C'),
-    (2, 'Intermédiaire', 'Ian', 51, 100, '#B23A2B', '#CD5A49'),
+    (1, 'Débutant', 'Soojin', 1, 50, '#2F5B4E', '#527F70'),
+    (2, 'Intermédiaire', 'Ian', 51, 100, '#B23A2B', '#C04C3B'),
     (3, 'Avancé', 'Hoon', 101, 140, '#19302A', '#3F6558'),
 ]
 items = json.load(open(DATA, encoding='utf8'))
@@ -43,12 +43,12 @@ for pid, nom, voix, a, b, c1, c2 in PARTIES:
     tot = sum(i['d'] for i in sel)
     duree = f'{tot // 3600} h {(tot % 3600) // 60:02d}' if tot >= 3600 else f'{tot // 60} min'
     menu += (
-        f'<button class="pl" type="button" data-p="{pid}" style="--c1:{c1};--c2:{c2}">'
+        f'<button class="pl" type="button" id="pl{pid}" aria-controls="p{pid}" data-p="{pid}" style="--c1:{c1};--c2:{c2}">'
         f'<span class="pl-img"><b>{pid}</b></span>'
         f'<span class="pl-tx"><b>{nom}</b><span>Histoires {a} à {b}</span></span></button>'
     )
     sections += (
-        f'<section class="partie" id="p{pid}" data-p="{pid}" style="--c1:{c1};--c2:{c2}" hidden>'
+        f'<section class="partie" id="p{pid}" role="tabpanel" aria-labelledby="pl{pid}" data-p="{pid}" style="--c1:{c1};--c2:{c2}" hidden>'
         f'<div class="hero"><div class="hero-img"><b>{pid}</b></div><div class="hero-tx">'
         f'<span class="etiq">Partie {pid}</span><h2>{nom}</h2>'
         f'<p>{len(sel)} histoires · {duree} · voix de {voix}</p></div>'
@@ -69,7 +69,7 @@ PAGE = '''<!DOCTYPE html>
 <link rel="stylesheet" href="../../fonts/ks-fonts.css">
 <link rel="stylesheet" href="../../fonts/ks-fonts-kr.css">
 <style>
-:root{color-scheme:light;--ink:#1F3A32;--gris:#5C6B66;--or:#B23A2B;--orf:#B23A2B;--bord:rgba(27,54,49,.12);--carte:rgba(255,255,255,.8);--c1:#B23A2B;--c2:#CD5A49;--vert:#1F3A32;--creme:#F3EDE0;--sauge:#CFD8CF;--bar:76px}
+:root{color-scheme:light;--ink:#1F3A32;--gris:#5C6B66;--or:#B23A2B;--orf:#B23A2B;--bord:rgba(27,54,49,.12);--carte:rgba(255,255,255,.8);--c1:#B23A2B;--c2:#C04C3B;--vert:#1F3A32;--creme:#F3EDE0;--sauge:#CFD8CF;--bar:76px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 html,body{overflow-x:hidden}
@@ -163,11 +163,14 @@ svg{display:block}
 .pp .ic-pause{display:none}
 .lit .pp .ic-play{display:none}.lit .pp .ic-pause{display:block}
 .l-ex{flex:none;display:flex;align-items:center;gap:4px}
-.vit{height:34px;min-width:50px;padding:0 10px;border-radius:99px;border:2px solid var(--bord);font-weight:800;font-size:13px;background:#fff}
+.vit{min-height:44px;height:44px;min-width:50px;padding:0 10px;border-radius:99px;border:2px solid var(--bord);font-weight:800;font-size:13px;background:#fff}
 .vit.lent{background:var(--ink);color:#fff;border-color:var(--ink)}
-.mode{height:34px;padding:0 12px;border-radius:99px;border:2px solid var(--bord);font-weight:800;font-size:13px;background:#fff;white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--creme);color:var(--ink);padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--ink)}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mode{min-height:44px;height:44px;padding:0 12px;border-radius:99px;border:2px solid var(--bord);font-weight:800;font-size:13px;background:#fff;white-space:nowrap}
 .mode.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-@media(max-width:480px){.mode{padding:0 9px;font-size:12px;height:32px}.vit{min-width:42px;padding:0 8px;font-size:12px;height:32px}.l-ex{gap:6px}.l-img{display:none}}
+@media(max-width:480px){.mode{padding:0 9px;font-size:12px}.vit{min-width:44px;padding:0 8px;font-size:12px}.l-ex{gap:6px}.l-img{display:none}}
 .l-dl{display:none}
 .l-t{display:none;font-size:12px;color:var(--gris);font-variant-numeric:tabular-nums;min-width:38px}
 .ib:focus-visible,.row:focus-visible,.pl:focus-visible,.vit:focus-visible,.mode:focus-visible,.dl:focus-visible,.gros:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -211,6 +214,8 @@ svg{display:block}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Aller aux histoires</a>
+<div class="sr" id="statut" role="status" aria-live="polite"></div>
 <div class="app">
 <aside class="side">
  <div class="livre"><div class="stamp" lang="ko">한</div><p class="m">Coréen · Français · 140 histoires</p><h1>Le coréen<br>au quotidien</h1><p class="kr" lang="ko">일상 속 한국어</p><p class="s">Les audios du livre</p></div>
@@ -254,11 +259,17 @@ function partieDe(n){return n<=50?1:n<=100?2:3}
 /* parties */
 function montre(p,sansScroll){
  $$('.partie').forEach(function(s){s.hidden=String(s.dataset.p)!==String(p)});
- $$('.pl').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.p)===String(p));b.setAttribute('role','tab')});
+ $$('.pl').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.p)===String(p));b.setAttribute('role','tab');b.tabIndex=String(b.dataset.p)===String(p)?0:-1});
  try{ls.setItem('ks_livre_p',p)}catch(e){}
  if(!sansScroll&&window.innerWidth<900)window.scrollTo({top:0,behavior:'smooth'});
 }
-$$('.pl').forEach(function(b){b.addEventListener('click',function(){q.value='';filtre();montre(b.dataset.p)})});
+$$('.pl').forEach(function(b,i,all){
+ b.addEventListener('click',function(){q.value='';filtre();montre(b.dataset.p)});
+ b.addEventListener('keydown',function(e){
+  var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Home')d=-99;if(e.key==='End')d=99;if(!d)return;
+  e.preventDefault();var j=d===-99?0:d===99?all.length-1:(i+d+all.length)%all.length;all[j].focus();q.value='';filtre();montre(all[j].dataset.p,true);
+ });
+});
 /* lecteur */
 var L=$('#lecteur'),pp=$('#pp'),pb=$('#prog'),pb2=$('#prog2');
 function maj(){
@@ -278,6 +289,7 @@ function charge(i,lire){
  L.classList.remove('l-vide');
  $$('.prog i').forEach(function(x){x.style.width='0'});$('#t1').textContent='0:00';$('#t2').textContent=fmt(parseInt($('.du',l).dataset.s||0));
  try{ls.setItem('ks_livre_last',n)}catch(e){}
+ $('#statut').textContent='Histoire '+n+' : '+fr;
  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:ko+' · '+fr,artist:'Le coréen au quotidien',album:'Histoire '+n})}catch(e){}}
  if(lire){var pr=aud.play();if(pr&&pr.catch)pr.catch(function(){maj()})}
  maj();
@@ -315,6 +327,7 @@ var mb=$('#mode'),LIB={suite:'Suite',hasard:'Hasard',relecture:'Répéter'},ARIA
 function setMode(m,save){
  mode=m;mb.textContent=LIB[m];mb.classList.toggle('on',m!=='suite');
  mb.setAttribute('aria-label','Mode de lecture : '+ARIA[m]);
+ if(save)$('#statut').textContent='Mode de lecture : '+ARIA[m];
  aud.loop=false;
  if(save){try{ls.setItem('ks_livre_mode',m)}catch(e){}}
  maj();
@@ -329,7 +342,7 @@ aud.addEventListener('ended',function(){
 aud.addEventListener('timeupdate',function(){
  if(!aud.duration)return;var p=100*aud.currentTime/aud.duration;
  $$('.prog i').forEach(function(x){x.style.width=p+'%'});
- $('#t1').textContent=fmt(aud.currentTime);$('#t2').textContent=fmt(aud.duration);pb.setAttribute('aria-valuenow',Math.round(p));
+ $('#t1').textContent=fmt(aud.currentTime);$('#t2').textContent=fmt(aud.duration);pb.setAttribute('aria-valuenow',Math.round(p));pb.setAttribute('aria-valuetext',fmt(aud.currentTime)+' sur '+fmt(aud.duration));
 });
 aud.addEventListener('error',function(){$('#lfr').textContent='Piste indisponible, réessaie.'});
 function seek(e,el){var r=el.getBoundingClientRect();if(aud.duration)aud.currentTime=aud.duration*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))}
