@@ -227,13 +227,13 @@ svg{display:block}
  <label class="rech"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
  <input id="q" type="search" inputmode="search" placeholder="Numéro ou titre, ex. 56" aria-label="Chercher une histoire par numéro ou par titre" autocomplete="off"></label>
  <div class="menu" role="tablist" aria-label="Parties du livre">__MENU__</div>
- <div class="aide"><b>Comment faire ?</b><ol><li>Repère le numéro de l'histoire dans ton livre.</li><li>Tape-le dans la recherche, ou choisis-la dans la liste.</li><li>Appuie sur lecture. Tu peux ralentir la voix en bas.</li><li>Et n'oublie pas de <a href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener">laisser un avis sur Amazon<span class="sr"> (s'ouvre dans un nouvel onglet)</span></a>.</li></ol></div>
+ <div class="aide"><b>Comment faire ?</b><ol><li>Repère le numéro de l'histoire dans ton livre.</li><li>Tape-le dans la recherche, ou choisis-la dans la liste.</li><li>Appuie sur lecture. Tu peux ralentir la voix en bas.</li><li>Et n'oublie pas de <a href="https://www.amazon.fr/dp/B0HTKHY88N" target="_blank" rel="noopener">laisser un avis sur Amazon<span class="sr"> (s'ouvre dans un nouvel onglet)</span></a>.</li></ol></div>
 </aside>
 <main class="main" id="main">
 __SECTIONS__
 <p class="vide" id="vide">Aucune histoire ne correspond. Essaie un numéro entre 1 et 140.</p>
-<aside class="avis" aria-labelledby="avis-t"><div class="avis-tx"><b id="avis-t">Ce livre t'a plu ?</b><span>N'oublie pas de laisser un avis sur Amazon : ça aide d'autres apprenants à le trouver.</span></div><a class="avis-btn" href="https://www.amazon.fr/dp/B0HTK6XQFJ" target="_blank" rel="noopener">Laisser un avis sur Amazon<span class="sr"> (s'ouvre dans un nouvel onglet)</span></a></aside>
-<p class="foot">Voix de synthèse · <a href="https://koreanstories.fr/">koreanstories.fr</a></p>
+<aside class="avis" aria-labelledby="avis-t"><div class="avis-tx"><b id="avis-t">Ce livre t'a plu ?</b><span>N'oublie pas de laisser un avis sur Amazon : ça aide d'autres apprenants à le trouver.</span></div><a class="avis-btn" href="https://www.amazon.fr/dp/B0HTKHY88N" target="_blank" rel="noopener">Laisser un avis sur Amazon<span class="sr"> (s'ouvre dans un nouvel onglet)</span></a></aside>
+<p class="foot"><a href="https://koreanstories.fr/">koreanstories.fr</a></p>
 </main>
 </div>
 <div class="lecteur l-vide" id="lecteur" aria-label="Lecteur">
